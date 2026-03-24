@@ -1,0 +1,23 @@
+# File ROOT
+*.root
+*.dat
+*.data
+
+# File temporanei
+*.tmp
+
+# File di log
+*.log
+*.d
+*.pcm
+*.so
+*.tar
+*.png
+*.pdf
+*.zip
+
+# File di backup
+*~
+
+# directory
+CernBox/
