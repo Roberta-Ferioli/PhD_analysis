@@ -1,0 +1,71 @@
+canvas:
+  name: "comparison_canvas"
+  title: "Source comparison and Potential"
+  width: 1200
+  height: 1000
+  nx: 2
+  ny: 2
+
+axes:
+  title_x: "k* (MeV/c)"
+  title_y: "C(k*)"
+  xmin: 0
+  xmax: 400
+  ymin: 0
+  ymax: 6
+
+output:
+  root_file: "../output_files/ppCF_SourcePot.root"
+
+files:
+  - path: "../initial_test/multiradii_outputs/ppCF_results.root"
+    label: "Full"
+
+  - path: "../initial_test/multiradii_outputs/ppCF_results_OnlySI.root"
+    label: "Strong Interaction"
+
+  - path: "../initial_test/multiradii_outputs/ppCF_results_OnlyC.root"
+    label: "Coulomb Interaction"
+
+  - path: "../initial_test/multiradii_outputs/ppCF_results_OnlyQS.root"
+    label: "Quantum Statistics"
+
+graphs:
+  base_name: "hCFAV18_R"  # base_name concatenates directly with value, no underscore
+
+  values:
+    - value: "1.249"
+      color: 417
+      style: 1
+      width: 2
+      legend: "pp, r_{0} = 1.249 fm"
+
+    - value: "4.200"
+      color: 866
+      style: 1
+      width: 2
+      legend: "PbPb 30-50 %, r_{0} = 4.200 fm"
+
+    - value: "5.460"
+      color: 600
+      style: 1
+      width: 2
+      legend: "PbPb 10-30 %, r_{0} = 5.460 fm"
+
+    - value: "6.730"
+      color: 603
+      style: 1
+      width: 2
+      legend: "PbPb 0-10 %, r_{0} = 6.730 fm"
+
+legend:
+  x1: 0.55
+  y1: 0.65
+  x2: 0.88
+  y2: 0.88
+
+text:
+  - x: 0.18
+    y: 0.85
+    content: " "
+    size: 0.045

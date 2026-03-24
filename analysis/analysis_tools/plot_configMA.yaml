@@ -1,0 +1,75 @@
+input:
+  file: "../initial_test/multiradii_outputs/ppCF_results_Source.root"
+
+output:
+  directory: "plots"
+  filename: "comparison_sources_onlypp"
+  formats: ["png"]
+  save_root: true
+
+plot:
+  canvas_name: "Potential vs Sources"
+  width: 1300
+  height: 800
+
+axes:
+  x:
+    title: "r (fm)"
+    min: 0.0
+    max: 33.0
+    title_size: 0.1
+    label_size: 0.08
+    title_offset: 1.0
+    log: false
+
+  y_left:
+    title: "V(r) (MeV)"
+    min: -100.0
+    max: 100.0
+
+  y_right:
+    title: "4#pir^{2} S(r) (fm^{-1})"
+    min: 0.0
+    max: 0.4
+
+potential:
+  name: "hPotential_R6.730"
+  label: "Argonne #nu18 potential"
+  color: 807
+  linestyle: 1
+  linewidth: 2
+
+sources:
+
+  - name: "hSource_R1.249"
+    label: "pp, r0 = 1.249 fm"
+    color: 417
+    linestyle: 1
+    linewidth: 2
+
+  #- name: "hSource_R4.200"
+    #label: "PbPb 30-50 %, r0 = 4.200 fm"
+    #color: 866
+    #linestyle: 1
+    #linewidth: 2
+
+    #- name: "hSource_R5.460"
+    #label: "PbPb 10-30 %, r0 = 5.460 fm"
+    #color: 596
+    #linestyle: 1
+    #linewidth: 2
+
+   #- name: "hSource_R6.730"
+    #label: "PbPb 0-10 %, r0 = 6.730 fm"
+    #color: 603
+    #linestyle: 1
+    #linewidth: 2
+
+ 
+
+
+legend:
+  x1: 0.5
+  y1: 0.18
+  x2: 0.88
+  y2: 0.48
