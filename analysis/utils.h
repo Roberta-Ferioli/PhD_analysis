@@ -5,6 +5,8 @@
 #include <TGraph.h>
 #include <TCanvas.h>
 #include <TGraphErrors.h>
+#include <TF1.h>
+
 
 //**************Design of objects***********
 void SetGraphInfo(TGraphErrors* graph, const int& color, const int& markerStyle, const double& markerSize, const double& xMin, const double& xMax, const char* name, const char* xTitle, const char* yTitle, const int& linestyle);

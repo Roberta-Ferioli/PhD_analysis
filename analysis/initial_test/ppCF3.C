@@ -63,7 +63,7 @@ void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwa
 
 //---------------------------
 
-void ppCF2() {
+void ppCF3() {
 
 
     double m1 = 938.2720813; //mass of the proton in MeV from PDG
@@ -71,9 +71,9 @@ void ppCF2() {
     double mu12 = m1*m2/(m1+m2);
     double hbarc = 197.3269631;
 
-    const int nBins = 200;
+    const int nBins = 250;
     const double kmin = 0.;
-    const double kmax = 400.;
+    const double kmax = 1000.;
     const double SourceRadValue = 1.249; // Effective Source for pp in Run 2 data (pp collisions)
 
     cout<<"Solving for AV18"<<endl;
@@ -83,17 +83,11 @@ void ppCF2() {
     CATSparameters* cParSource = new CATSparameters(CATSparameters::tSource, 1, true);
     cParSource->SetParameter(0, SourceRadValue); 
     KittyAV18.SetAnaSource(GaussSource, *cParSource); // Set a Gaussian source with parameters saved in cParSource
-    KittyAV18.SetQ1Q2(0); // 1 same charge; 0 neutral charge; -1
+    KittyAV18.SetQ1Q2(1); // 1 same charge; 0 neutral charge; -1
     KittyAV18.SetQuantumStatistics(true); // set it to true if you want quantum statistics
     KittyAV18.SetRedMass(mu12);
-    CATS_pp_AV181_SwaveOnly(KittyAV18, true, true); 
+    CATS_pp_AV181_SwaveOnly(KittyAV18, false, false); 
     KittyAV18.KillTheCat(); 
-
-    
-
-    
-
-    // --- This part creates the graphs
 
     TGraph *hCFAV18 = new TGraph();
 
@@ -102,17 +96,38 @@ void ppCF2() {
         double kstarav18 = KittyAV18.GetMomentum(i);
 		    hCFAV18 -> SetPoint(i,kstarav18,CFav18);
 
-	}
+	  }
+
+    cParSource->SetParameter(0, SourceRadValue*1.2);
+    KittyAV18.SetAnaSource(GaussSource, *cParSource);
+    KittyAV18.FoldSourceAndWF();
+
+     TGraph *hCFAV181 = new TGraph();
+
+  	for (size_t i = 0; i < nBins; i++) {
+        double CFav181 = KittyAV18.GetCorrFun(i);
+        double kstarav18 = KittyAV18.GetMomentum(i);
+		    hCFAV181 -> SetPoint(i,kstarav18,CFav181);
+
+	  }
+    
+
+    
+
+    // --- This part creates the graphs
+
+   
 
     //-------------------------------------
 
 
     // --- This part create an output file and save the graphs
 
-    TFile *file = new TFile("ppCF_results_OnlyQS.root","recreate");
+    TFile *file = new TFile("ppCF_results_r0changing.root","recreate");
 
     file->cd();
         hCFAV18->Write("hCFAV18");
+        hCFAV181->Write("hCFAV181");
     file->Close();
 
 }
@@ -155,7 +170,7 @@ void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwa
     Kitty.SetSpin(1, 1);
     Kitty.SetChannelWeight(0, 1.0 / 4.0);
     Kitty.SetChannelWeight(1, 3.0 / 4.0);
-  } 
+  }
   //to set up the strong interaction, one can use the predefined functions available in DLM_Potentials.h
   //the main idea is to always pass the function fDlmPot but with different input parameters, based on which the interaction is set up automatically
   //this works not only for pp, but many other systems are included.
@@ -210,6 +225,5 @@ void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwa
   //if later on you would like to switch some contribution off, this can be done with:
   //Kitty.RemoveShortRangePotential(#WhichChannel,#WhichPartialWave);
 }
-
 
 

@@ -15,9 +15,9 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include "/home/feriorob/DLM/install/include/DLM_RootWrapper.h"
 #include "/home/feriorob/DLM/install/include/CommonAnaFunctions.h"
 
-#include "/home/feriorob/analysis/constants.h" // contains the constants used in the analysis, such as the mass of the proton, lambdapar etc.
-//#include "/home/feriorob/analysis/utils.h" // contains some utility functions, such as SetGraphStyle, GetColor etc.
-#include "/home/feriorob/analysis/utils.cpp"
+#include "/home/feriorob/PhD_analysis/analysis/constants.h" // contains the constants used in the analysis, such as the mass of the proton, lambdapar etc.
+//#include "/home/feriorob/PhD_analysis/analysis/utils.h" // contains some utility functions, such as SetGraphStyle, GetColor etc.
+#include "/home/feriorob/PhD_analysis/analysis/utils.cpp"
 
 #include <iostream>
 #include <complex>
@@ -45,6 +45,7 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include "TRandom.h"
 
 
+
 void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwaves);
 
 
@@ -60,9 +61,9 @@ void CF_proton_proton(){
     const double lambdaParGen = LambdaParameters_pp::LambdaPar_pp_Gen;
     const double lambdaParpp_lam = LambdaParameters_pp::LambdaPar_pp_lam;
 
-    const int nBins=150;
+    const int nBins=250;
     const double kMin=0.;
-    const double kMax=600.;
+    const double kMax=1000.;
 
     
     std::string fitType = "all"; //pol0, pol1, pol2, pol3, all
@@ -76,7 +77,7 @@ void CF_proton_proton(){
     CF_plambda.SetQuantumStatistics(false); 
 
     DLM_CommonAnaFunctions AnalysisObject_pL;
-    AnalysisObject_pL.SetCatsFilesFolder("/home/feriorob/analysis/initial_test/CernBox");
+    AnalysisObject_pL.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
     TFile *InputFileRes_pl = new TFile("inputfiles/ALICE_pp_13TeV_MEpL.root");
     TH2F* hResolution_pl = (TH2F*)InputFileRes_pl -> Get("h_RESO_pL_MeV");
     AnalysisObject_pL.SetUpCats_pL(CF_plambda,"Chiral_Coupled_SPD","Gauss",0,0);//NLO 13 cutoff 600 spd waves
@@ -104,19 +105,20 @@ void CF_proton_proton(){
     CATS KittyAV18;
     KittyAV18.SetMomBins(nBins,kMin,kMax);
     CATSparameters* cParSource = new CATSparameters(CATSparameters::tSource, 1, true);
-    //cParSource->SetParameter(0, SourceRadValue);
+    cParSource->SetParameter(0, SourceRadValue); 
+    KittyAV18.SetAnaSource(GaussSource, *cParSource);
 
     KittyAV18.SetQ1Q2(1);
     KittyAV18.SetQuantumStatistics(true);
     KittyAV18.SetRedMass(mu);
     DLM_CommonAnaFunctions AnalysisObject;
-    AnalysisObject.SetCatsFilesFolder("/home/feriorob/initial_test/CernBox");
+    AnalysisObject.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
 
     AnalysisObject.SetUpCats_pp(KittyAV18,"AV18","Gauss",0,0);
     KittyAV18.SetAnaSource(0, SourceRadValue);
     //KittyAV18.SetAnaSource(GaussSource, cParSource);
     //KittyAV18.SetNotifications(CATS::nError);
-    //CATS_pp_AV181_SwaveOnly(KittyAV18, true, true);
+    CATS_pp_AV181_SwaveOnly(KittyAV18, true, true);
 
     KittyAV18.KillTheCat();
 
@@ -312,6 +314,8 @@ void CF_proton_proton(){
     TF1* fit_pol3 = nullptr;
     if (fitType == "pol3" || fitType == "all") {
         TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x+[2]*x*x+[3]*x*x*x", 300, kMax);
+        //TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x*x+[2]*x*x*x", 300, kMax);
+        pol3_fit_nosignal->FixParameter(1, 0.);
         gData->Fit(pol3_fit_nosignal,"Q, S, N, R, M");
         baseFitArray[fit_index] = pol3_fit_nosignal;
         double baseline = pol3_fit_nosignal->GetParameter(0);
@@ -319,7 +323,7 @@ void CF_proton_proton(){
         double quad = pol3_fit_nosignal->GetParameter(2);
         double cubic = pol3_fit_nosignal->GetParameter(3);
         std::cout<<"Baseline from fit with pol3 in signal-free region: "<<baseline<<std::endl;
-        std::cout<<"Slope from fit with pol3 in signal-free region: "<<slope<<std::endl;
+        //std::cout<<"Slope from fit with pol3 in signal-free region: "<<slope<<std::endl;
         std::cout<<"Quadratic term from fit with pol3 in signal-free region: "<<quad<<std::endl;
         std::cout<<"Cubic term from fit with pol3 in signal-free region: "<<cubic<<std::endl;
         //delete pol3_fit_nosignal;
@@ -328,6 +332,7 @@ void CF_proton_proton(){
             [GraphForFit](double* x, double* par) {
                 double Mom = x[0];
                 return (par[0]+par[1]*Mom+par[2]*Mom*Mom+par[3]*Mom*Mom*Mom)*GraphForFit->EvalCk(Mom);
+                //return (par[0]+par[1]*Mom*Mom+par[2]*Mom*Mom*Mom)*GraphForFit->EvalCk(Mom);
                 },
             kfitMin, kfitMax, 4
         );
@@ -347,14 +352,14 @@ void CF_proton_proton(){
     
 
     // Plotting and set graphs configurations
-    SetGraphInfo(gCF_Gen, kRed, 20, 1.0,0.,500.,"Genuine CF", "k* (MeV/c)", "C(k*)",9);
+    SetGraphInfo(gCF_Gen, kBlack, 20, 1.0,0.,1000.,"Genuine CF", "k* (MeV/c)", "C(k*)",9);
     //SetGraphInfo(gCF_Gen_lambdaPar, kOrange, 20, 1.0,0.,500.,"Genuine CF with lambda parameter", "k* (MeV/c)", "C(k*)");
-    SetGraphInfo(gCF_feeddown, kBlue, 20, 1.0,0.,500.,"CF with feed-down and smearing", "k* (MeV/c)", "C(k*)",9);
-    SetGraphInfo(gCF_feeddown_no_res, kViolet, 20, 1.0,0.,500.,"CF with feed-down and no smearing", "k* (MeV/c)", "C(k*)", 9);
-    SetGraphInfo(gCF_feeddown_pL, kSpring-1, 20, 0.5,0.,500.,"CF with feed-down from p#Lambda and smearing", "k* (MeV/c)", "C(k*)");
+    SetGraphInfo(gCF_feeddown, kBlue, 20, 1.0,0.,1000.,"CF with feed-down and smearing", "k* (MeV/c)", "C(k*)",9);
+    SetGraphInfo(gCF_feeddown_no_res, kViolet, 20, 1.0,0.,1000.,"CF with feed-down and no smearing", "k* (MeV/c)", "C(k*)", 9);
+    SetGraphInfo(gCF_feeddown_pL, kSpring-1, 20, 0.5,0.,1000.,"CF with feed-down from p#Lambda and smearing", "k* (MeV/c)", "C(k*)");
 
     
-    TFile* outFile = new TFile("/home/feriorob/analysis/output_files/proton_proton_CF_fake.root","recreate");
+    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/proton_proton_CF_fake_test.root","recreate");
     outFile->cd();
     TCanvas* cCF = new TCanvas("cCF","cCF",800,600);
     gCF_Gen->Draw("AL");
@@ -418,6 +423,9 @@ void CF_proton_proton(){
     cout<<"done"<<endl;
 }
 
+
+
+
 void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwaves) {
   //the 4 channels for pp are:
   //s=0: 1S0 + 1D2
@@ -425,34 +433,34 @@ void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwa
   //s=1: 3P1
   //s=1: 3P2
   //note that for s=0 the p-waves are Pauli blocked, for s=1 these are the s and d waves
-    if (pwaves) {
-        Kitty.SetNumChannels(4);
-        if (dwaves) Kitty.SetNumPW(0, 3);
-        else Kitty.SetNumPW(0, 1);
-        Kitty.SetNumPW(1, 2);
-        Kitty.SetNumPW(2, 2);
-        Kitty.SetNumPW(3, 2);
-        Kitty.SetSpin(0, 0);
-        Kitty.SetSpin(1, 1);
-        Kitty.SetSpin(2, 1);
-        Kitty.SetSpin(3, 1);
-        Kitty.SetChannelWeight(0, 3. / 12.);
-        Kitty.SetChannelWeight(1, 1. / 12.);
-        Kitty.SetChannelWeight(2, 3. / 12.);
-        Kitty.SetChannelWeight(3, 5. / 12.);
-        } else {
-        //important: even with the p-waves switched off, physics wise the spin 1 state still exists and
-        //the p-waves are there, just in there asymptotic state (free wave). To include this in the computation,
-        //CATS still needs a second channel, even if it is `empty`!
-        Kitty.SetNumChannels(2);
-        if (dwaves) Kitty.SetNumPW(0, 3);
-        else Kitty.SetNumPW(0, 1);
-        Kitty.SetNumPW(1, 0);
-        Kitty.SetSpin(0, 0);
-        Kitty.SetSpin(1, 1);
-        Kitty.SetChannelWeight(0, 1.0 / 4.0);
-        Kitty.SetChannelWeight(1, 3.0 / 4.0);
-    } 
+  if (pwaves) {
+    Kitty.SetNumChannels(4);
+    if (dwaves) Kitty.SetNumPW(0, 3);
+    else Kitty.SetNumPW(0, 1);
+    Kitty.SetNumPW(1, 2);
+    Kitty.SetNumPW(2, 2);
+    Kitty.SetNumPW(3, 2);
+    Kitty.SetSpin(0, 0);
+    Kitty.SetSpin(1, 1);
+    Kitty.SetSpin(2, 1);
+    Kitty.SetSpin(3, 1);
+    Kitty.SetChannelWeight(0, 3. / 12.);
+    Kitty.SetChannelWeight(1, 1. / 12.);
+    Kitty.SetChannelWeight(2, 3. / 12.);
+    Kitty.SetChannelWeight(3, 5. / 12.);
+  } else {
+    //important: even with the p-waves switched off, physics wise the spin 1 state still exists and
+    //the p-waves are there, just in there asymptotic state (free wave). To include this in the computation,
+    //CATS still needs a second channel, even if it is `empty`!
+    Kitty.SetNumChannels(2);
+    if (dwaves) Kitty.SetNumPW(0, 3);
+    else Kitty.SetNumPW(0, 1);
+    Kitty.SetNumPW(1, 0);
+    Kitty.SetSpin(0, 0);
+    Kitty.SetSpin(1, 1);
+    Kitty.SetChannelWeight(0, 1.0 / 4.0);
+    Kitty.SetChannelWeight(1, 3.0 / 4.0);
+  } 
   //to set up the strong interaction, one can use the predefined functions available in DLM_Potentials.h
   //the main idea is to always pass the function fDlmPot but with different input parameters, based on which the interaction is set up automatically
   //this works not only for pp, but many other systems are included.
@@ -467,45 +475,45 @@ void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwa
   //5: total spin
   //6: l quantum number
   //7: j quantum number
-    CATSparameters cPars_pp_1S0(CATSparameters::tPotential, 8, true);
-    cPars_pp_1S0.SetParameter(0, NN_ReidV8); //choose the AV18
-    cPars_pp_1S0.SetParameter(1, v18_Coupled3P2); //default option, which takes the 3P2 channel from a coupled-channel computation, but in CATS only the first diagonal potential elements is used
-    cPars_pp_1S0.SetParameter(2, 1);
-    cPars_pp_1S0.SetParameter(3, 1);
-    cPars_pp_1S0.SetParameter(4, 1);
-    cPars_pp_1S0.SetParameter(5, 0);
-    cPars_pp_1S0.SetParameter(6, 0);
-    cPars_pp_1S0.SetParameter(7, 0);
-    //copy all settings from cPars_pp_1S0, and just change quantum numbers s,l,j
-    CATSparameters cPars_pp_3P0(cPars_pp_1S0);
-    cPars_pp_3P0.SetParameter(5, 1);
-    cPars_pp_3P0.SetParameter(6, 1);
-    cPars_pp_3P0.SetParameter(7, 0);
-    CATSparameters cPars_pp_3P1(cPars_pp_1S0);
-    cPars_pp_3P1.SetParameter(5, 1);
-    cPars_pp_3P1.SetParameter(6, 1);
-    cPars_pp_3P1.SetParameter(7, 1);
-    CATSparameters cPars_pp_3P2(cPars_pp_1S0);
-    cPars_pp_3P2.SetParameter(5, 1);
-    cPars_pp_3P2.SetParameter(6, 1);
-    cPars_pp_3P2.SetParameter(7, 2);
-    CATSparameters cPars_pp_1D2(cPars_pp_1S0);
-    cPars_pp_1D2.SetParameter(5, 0);
-    cPars_pp_1D2.SetParameter(6, 2);
-    cPars_pp_1D2.SetParameter(7, 2);
-    //plug in the strong potential for each channel and partial wave
-    //the arguments are: #WhichChannel,#WhichPartialWave,#PotentialFunction,#PotentialParameters
-    Kitty.SetShortRangePotential(0, 0, fDlmPot, cPars_pp_1S0); // comment from this to switch off the strong interaction in the s-wave
-    if (pwaves) {
-        Kitty.SetShortRangePotential(1, 1, fDlmPot, cPars_pp_3P0);
-        Kitty.SetShortRangePotential(2, 1, fDlmPot, cPars_pp_3P1);
-        Kitty.SetShortRangePotential(3, 1, fDlmPot, cPars_pp_3P2);
-    }
-    if (dwaves) {
-        Kitty.SetShortRangePotential(0, 2, fDlmPot, cPars_pp_1D2);
-    }
-    //if later on you would like to switch some contribution off, this can be done with:
-    //Kitty.RemoveShortRangePotential(#WhichChannel,#WhichPartialWave);
+  CATSparameters cPars_pp_1S0(CATSparameters::tPotential, 8, true);
+  cPars_pp_1S0.SetParameter(0, NN_ReidV8); //choose the AV18
+  cPars_pp_1S0.SetParameter(1, v18_Coupled3P2); //default option, which takes the 3P2 channel from a coupled-channel computation, but in CATS only the first diagonal potential elements is used
+  cPars_pp_1S0.SetParameter(2, 1);
+  cPars_pp_1S0.SetParameter(3, 1);
+  cPars_pp_1S0.SetParameter(4, 1);
+  cPars_pp_1S0.SetParameter(5, 0);
+  cPars_pp_1S0.SetParameter(6, 0);
+  cPars_pp_1S0.SetParameter(7, 0);
+  //copy all settings from cPars_pp_1S0, and just change quantum numbers s,l,j
+  CATSparameters cPars_pp_3P0(cPars_pp_1S0);
+  cPars_pp_3P0.SetParameter(5, 1);
+  cPars_pp_3P0.SetParameter(6, 1);
+  cPars_pp_3P0.SetParameter(7, 0);
+  CATSparameters cPars_pp_3P1(cPars_pp_1S0);
+  cPars_pp_3P1.SetParameter(5, 1);
+  cPars_pp_3P1.SetParameter(6, 1);
+  cPars_pp_3P1.SetParameter(7, 1);
+  CATSparameters cPars_pp_3P2(cPars_pp_1S0);
+  cPars_pp_3P2.SetParameter(5, 1);
+  cPars_pp_3P2.SetParameter(6, 1);
+  cPars_pp_3P2.SetParameter(7, 2);
+  CATSparameters cPars_pp_1D2(cPars_pp_1S0);
+  cPars_pp_1D2.SetParameter(5, 0);
+  cPars_pp_1D2.SetParameter(6, 2);
+  cPars_pp_1D2.SetParameter(7, 2);
+  //plug in the strong potential for each channel and partial wave
+  //the arguments are: #WhichChannel,#WhichPartialWave,#PotentialFunction,#PotentialParameters
+  Kitty.SetShortRangePotential(0, 0, fDlmPot, cPars_pp_1S0);
+  if (pwaves) {
+    Kitty.SetShortRangePotential(1, 1, fDlmPot, cPars_pp_3P0);
+    Kitty.SetShortRangePotential(2, 1, fDlmPot, cPars_pp_3P1);
+    Kitty.SetShortRangePotential(3, 1, fDlmPot, cPars_pp_3P2);
+  }
+  if (dwaves) {
+    Kitty.SetShortRangePotential(0, 2, fDlmPot, cPars_pp_1D2);
+  }
+  //if later on you would like to switch some contribution off, this can be done with:
+  //Kitty.RemoveShortRangePotential(#WhichChannel,#WhichPartialWave);
 }
 
 

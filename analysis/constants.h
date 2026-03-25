@@ -23,6 +23,8 @@ namespace ParticleMass {
 namespace LambdaParameters_pp {
     const double LambdaPar_pp_Gen = 0.67; // fm
     const double LambdaPar_pp_lam = 0.203;
+    const double LambdaPar_pp_Flat = 0.116;
+    const double LambdaPar_pp_Fake = 0.011;
 }
 
 #endif  
