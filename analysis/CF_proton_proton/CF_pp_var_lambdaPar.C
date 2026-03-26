@@ -230,9 +230,25 @@ void CF_pp_var_lambdaPar(){
 
 
     //**************************+ loop on variations *******************************
-    int nVariations = 3;
+    int nRepetition = 500;
     TRandom3 rand(0); // random seed, can be changed for different variations
-    for (int index_var=0; index_var<nVariations; index_var++){
+
+    TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x+[2]*x*x+[3]*x*x*x", 300, kMax); //side band region for fitting the baseline    
+    hData->Fit(pol3_fit_nosignal,"Q, S, N, R, M");
+    double bkg_baseline = pol3_fit_nosignal->GetParameter(0);
+    double bkg_slope = pol3_fit_nosignal->GetParameter(1);
+    double bkg_quad = pol3_fit_nosignal->GetParameter(2);
+    double bkg_cubic = pol3_fit_nosignal->GetParameter(3);
+
+    double kfitMin = 0;
+    double kfitMax = 375;
+
+    std::vector<std::vector<double>> final_fit_values(nRepetition, std::vector<double>(nBins));
+    TH1F* SystErr_point5 = new TH1F("SystErr_point5", "SystErr_point5", 10000,0.,5.);
+    TH1F* SystErr_point100= new TH1F("SystErr_point10", "SystErr_point100", 10000,0.,5.);
+    TH1F* SystErr_point200= new TH1F("SystErr_point20", "SystErr_point200", 10000,0.,5.);
+
+    for (int index_var=0; index_var<nRepetition; index_var++){
 
         double v_lGEN = GetRandomElement(LambdaParsCoeff, rand);
         double v_lpL = GetRandomElement(LambdaParsCoeff, rand);
@@ -258,9 +274,51 @@ void CF_pp_var_lambdaPar(){
         CkDec_pp.AddContribution(0,lam_pp[1],DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);//this is how you add the pL feed-down
         CkDec_pp.AddContribution(1,lam_pp[2],DLM_CkDecomposition::cFeedDown);
         CkDec_pp.AddContribution(2,lam_pp[3],DLM_CkDecomposition::cFake);
+
+        //fit
+        DLM_CkDecomposition* GraphForFit;
+        GraphForFit = &CkDec_pp;
+        TF1* fit_pol3 = new TF1(
+            "pol3",
+            [GraphForFit](double* x, double* par) {
+                double Mom = x[0];
+                return (par[0]+par[1]*Mom+par[2]*Mom*Mom+par[3]*Mom*Mom*Mom)*GraphForFit->EvalCk(Mom);
+                //return (par[0]+par[1]*Mom*Mom+par[2]*Mom*Mom*Mom)*GraphForFit->EvalCk(Mom);
+                },
+            kfitMin, kfitMax, 4
+          );
+        fit_pol3->FixParameter(0,bkg_baseline);
+        fit_pol3->FixParameter(1,bkg_slope);
+        fit_pol3->FixParameter(2,bkg_quad);
+        fit_pol3->FixParameter(3,bkg_cubic);
+        hData->Fit(fit_pol3,"Q, S, N, R, M");
+
+        TGraph* fitGraph = FitToGraph(fit_pol3, kfitMin, kfitMax, nBins);
+        for (int i=0; i<nBins; i++){
+            final_fit_values[index_var][i] = fitGraph->GetY()[i];
+        }
+        delete fit_pol3;
+        delete fitGraph;
     }
-
-
-
-
+    TGraph* gSystErr = new TGraph();
+    for (int point_index=0; point_index<nBins; point_index++){
+        TH1F* hPointValues = new TH1F(Form("hPointError_%d", point_index), Form("hPointError_%d", point_index), 10000,0.,5.);
+            for (int rep_index=0; rep_index<nRepetition; rep_index++){
+                hPointValues->Fill(final_fit_values[rep_index][point_index]);
+                if(point_index==5) SystErr_point5->Fill(final_fit_values[rep_index][point_index]);
+                if(point_index==100) SystErr_point100->Fill(final_fit_values[rep_index][point_index]);
+                if(point_index==200) SystErr_point200->Fill(final_fit_values[rep_index][point_index]);
+                }
+            double sysErr = hPointValues->GetStdDev();
+            gSystErr->SetPoint(point_index, kMin + point_index*(kMax-kMin)/nBins, sysErr);
+            delete hPointValues;
+    
+  }
+    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/pp_CF_SystErrors.root", "RECREATE");
+    outputFile->cd();
+    gSystErr->Write("gSystErr");
+    SystErr_point5->Write("SystErr_point5");
+    SystErr_point100->Write("SystErr_point100");
+    SystErr_point200->Write("SystErr_point200");
+    outputFile->Close();
 }
