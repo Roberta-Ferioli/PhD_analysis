@@ -61,7 +61,7 @@ void CF_proton_proton(){
     const double lambdaParGen = LambdaParameters_pp::LambdaPar_pp_Gen;
     const double lambdaParpp_lam = LambdaParameters_pp::LambdaPar_pp_lam;
 
-    const int nBins=125;
+    const int nBins=150;
     const double kMin=0.;
     const double kMax=600.;
 
@@ -95,7 +95,7 @@ void CF_proton_proton(){
     DLM_Ck Ck_pL(1,0, CF_plambda);
     Ck_pL.Update();
 
-    double lam_flat = lambdaParpp_lam*(15.7+19.0+17.6)/(100-0.6);
+    double lam_flat = (15.7+19.0+17.6)/(100-0.6);
     DLM_CkDecomposition CkDec_pL("pL",1,Ck_pL,NULL);
     CkDec_pL.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
     CkDec_pL.Update();
@@ -142,7 +142,6 @@ void CF_proton_proton(){
     Ck_pp_pL.Update();
 
     double lambdaParFlat = 1.-lambdaParGen-lambdaParpp_lam- 0.011;
-    cout<<"lambdaParFlat: "<<lambdaParFlat<<endl;
 
 
     TFile *InputFileME = new TFile("inputfiles/CFOutput_pp.root"); 
@@ -198,7 +197,7 @@ void CF_proton_proton(){
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0");
     TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
     SetGraphInfo(gData, kBlack, 20, 1.0,0.,600.,"Data", "k* (MeV/c)", "C(k*)");
-    double kfitMin = 0;
+    double kfitMin = 4.01;
     double kfitMax = 375; // from Mathis PhD thesis
     int colorArray[4] = {632,616,600,851}; // red, magenta, blue, cyan
     std::vector<TGraph*> GraphArray(n_fit, nullptr);
@@ -213,7 +212,7 @@ void CF_proton_proton(){
     if (fitType == "pol0" || fitType == "all") {
         TF1* pol0_fit_nosignal = new TF1("pol0_fit_nosignal","[0]", 300, kMax);
         pol0_fit_nosignal->SetParameter(0,1.);
-        gData->Fit(pol0_fit_nosignal,"Q, S, N, R, M");
+        //gData->Fit(pol0_fit_nosignal,"Q, S, N, R, M");
         double baseline = pol0_fit_nosignal->GetParameter(0);
         baseFitArray[fit_index] = pol0_fit_nosignal;
 
@@ -229,7 +228,7 @@ void CF_proton_proton(){
                 },
             kfitMin, kfitMax, 1
         );
-        fit_pol0->FixParameter(0,baseline);
+        //fit_pol0->FixParameter(0,baseline);
         gData->Fit(fit_pol0,"Q, S, N, R, M");
 
         double chi2= fit_pol0->GetChisquare();
@@ -245,7 +244,7 @@ void CF_proton_proton(){
     TF1* fit_pol1 = nullptr;
     if (fitType == "pol1" || fitType == "all") {
         TF1* pol1_fit_nosignal = new TF1("pol1_fit_nosignal","[0]+[1]*x", 300, kMax);
-        gData->Fit(pol1_fit_nosignal,"Q, S, N, R, M");
+        //gData->Fit(pol1_fit_nosignal,"Q, S, N, R, M");
         //pol1_fit_nosignal->SetParameter(0,1.);
         double baseline = pol1_fit_nosignal->GetParameter(0);
         double slope = pol1_fit_nosignal->GetParameter(1);
@@ -262,8 +261,8 @@ void CF_proton_proton(){
             kfitMin, kfitMax, 2
         );
         
-        fit_pol1->FixParameter(0,baseline);
-        fit_pol1->FixParameter(1,slope);
+        //fit_pol1->FixParameter(0,baseline);
+        //fit_pol1->FixParameter(1,slope);
 
         gData->Fit(fit_pol1,"Q, S, N, R, M");  
         double chi2= fit_pol1->GetChisquare();
@@ -279,12 +278,16 @@ void CF_proton_proton(){
     TF1* fit_pol2 = nullptr;
     if (fitType == "pol2" || fitType == "all") {
         TF1* pol2_fit_nosignal = new TF1("pol2_fit_nosignal","[0]+[1]*x+[2]*x*x", 300, kMax);
-        //pol2_fit_nosignal->SetParameter(0,1.);
+        pol2_fit_nosignal->SetParameter(0,1.);
         gData->Fit(pol2_fit_nosignal,"Q, S, N, R, M");
         baseFitArray[fit_index] = pol2_fit_nosignal;
         double baseline = pol2_fit_nosignal->GetParameter(0);
         double slope = pol2_fit_nosignal->GetParameter(1);
         double quad = pol2_fit_nosignal->GetParameter(2);
+
+        double baseline_err = pol2_fit_nosignal->GetParError(0);
+        double slope_err = pol2_fit_nosignal->GetParError(1);
+        double quad_err = pol2_fit_nosignal->GetParError(2);
         std::cout<<"Baseline from fit with pol2 in signal-free region: "<<baseline<<std::endl;
         std::cout<<"Slope from fit with pol2 in signal-free region: "<<slope<<std::endl;
         std::cout<<"Quadratic term from fit with pol2 in signal-free region: "<<quad<<std::endl;
@@ -297,9 +300,12 @@ void CF_proton_proton(){
                 },
             kfitMin, kfitMax, 3
         );
-        fit_pol2->FixParameter(0,baseline);
+        /*fit_pol2->FixParameter(0,baseline);
         fit_pol2->FixParameter(1,slope);
-        fit_pol2->FixParameter(2,quad);
+        fit_pol2->FixParameter(2,quad);*/
+        fit_pol2->SetParLimits(0,baseline-2*baseline_err, baseline+2*baseline_err);
+        fit_pol2->SetParLimits(1,slope-2*slope_err, slope+2*slope_err);
+        fit_pol2->SetParLimits(2,quad-2*quad_err, quad+2*quad_err);
 
         gData->Fit(fit_pol2,"Q, S, N, R, M");
         double chi2= fit_pol2->GetChisquare();
@@ -313,19 +319,26 @@ void CF_proton_proton(){
 
     TF1* fit_pol3 = nullptr;
     if (fitType == "pol3" || fitType == "all") {
-        //TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x+[2]*x*x+[3]*x*x*x", 300, kMax);
-        TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x*x+[2]*x*x*x", 300, kMax);
+        TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x+[2]*x*x+[3]*x*x*x", 300, kMax);
+        //TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x*x+[2]*x*x*x", 300, kMax);
         //pol3_fit_nosignal->FixParameter(1, 0.);
-        gData->Fit(pol3_fit_nosignal,"QRM+");
+        gData->Fit(pol3_fit_nosignal,"Q, S, N, R, M");
+        double chi2plo3_fit_nosignal = pol3_fit_nosignal->GetChisquare();
+        int ndffit_pol3_nosignal = pol3_fit_nosignal->GetNDF();
+        cout<<"Chi2/NDF for fit with pol3 in signal-free region: "<<chi2plo3_fit_nosignal<<"/"<<ndffit_pol3_nosignal<<" = "<<chi2plo3_fit_nosignal/ndffit_pol3_nosignal<<std::endl;
         baseFitArray[fit_index] = pol3_fit_nosignal;
         double baseline = pol3_fit_nosignal->GetParameter(0);
+        double baseline_err = pol3_fit_nosignal->GetParError(0);
         double slope = pol3_fit_nosignal->GetParameter(1);
+        double slope_err = pol3_fit_nosignal->GetParError(1);
         double quad = pol3_fit_nosignal->GetParameter(2);
-        //double cubic = pol3_fit_nosignal->GetParameter(3);
+        double quad_err = pol3_fit_nosignal->GetParError(2);
+        double cubic = pol3_fit_nosignal->GetParameter(3);
+        double cubic_err = pol3_fit_nosignal->GetParError(3);
         std::cout<<"Baseline from fit with pol3 in signal-free region: "<<baseline<<std::endl;
-        //std::cout<<"Slope from fit with pol3 in signal-free region: "<<slope<<std::endl;
+        std::cout<<"Slope from fit with pol3 in signal-free region: "<<slope<<std::endl;
         std::cout<<"Quadratic term from fit with pol3 in signal-free region: "<<quad<<std::endl;
-        //std::cout<<"Cubic term from fit with pol3 in signal-free region: "<<cubic<<std::endl;
+        std::cout<<"Cubic term from fit with pol3 in signal-free region: "<<cubic<<std::endl;
         //delete pol3_fit_nosignal;
         fit_pol3 = new TF1(
             "pol3",
@@ -336,10 +349,16 @@ void CF_proton_proton(){
                 },
             kfitMin, kfitMax, 4
         );
-        //fit_pol3->FixParameter(0,baseline);
+        /*fit_pol3->FixParameter(0,baseline);
         //fit_pol3->FixParameter(1,slope);
+        fit_pol3->FixParameter(1,quad);
         //fit_pol3->FixParameter(2,quad);
         //fit_pol3->FixParameter(3,cubic);
+        fit_pol3->FixParameter(2,cubic);*/
+        fit_pol3->SetParLimits(0,baseline-2*baseline_err, baseline+2*baseline_err);
+        fit_pol3->SetParLimits(1,slope-2*slope_err, slope+2*slope_err);
+        fit_pol3->SetParLimits(2,quad-2*quad_err, quad+2*quad_err);
+        fit_pol3->SetParLimits(3,cubic-2*cubic_err, cubic+2*cubic_err);
         gData->Fit(fit_pol3,"Q, S, N, R, M");
         double chi2= fit_pol3->GetChisquare();
         int ndf = fit_pol3->GetNDF();
@@ -359,7 +378,7 @@ void CF_proton_proton(){
     SetGraphInfo(gCF_feeddown_pL, kSpring-1, 20, 0.5,0.,600.,"CF with feed-down from p#Lambda and smearing", "k* (MeV/c)", "C(k*)");
 
     
-    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/proton_proton_CF_fake_test_noFixParpol2.root","recreate");
+    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/proton_proton_CF_noFixPar.root","recreate");
     outFile->cd();
     TCanvas* cCF = new TCanvas("cCF","cCF",800,600);
     gCF_Gen->Draw("AL");
@@ -409,7 +428,6 @@ void CF_proton_proton(){
         }   
     }
     cFit->Write("cFit");
-    cout<<"cout8"<<endl;
     TGraph *gCFPL = new TGraph();
 
   	for (size_t i = 0; i < nBins; i++) {
