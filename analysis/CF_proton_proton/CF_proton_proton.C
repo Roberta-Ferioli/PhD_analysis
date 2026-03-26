@@ -61,9 +61,9 @@ void CF_proton_proton(){
     const double lambdaParGen = LambdaParameters_pp::LambdaPar_pp_Gen;
     const double lambdaParpp_lam = LambdaParameters_pp::LambdaPar_pp_lam;
 
-    const int nBins=250;
+    const int nBins=125;
     const double kMin=0.;
-    const double kMax=1000.;
+    const double kMax=600.;
 
     
     std::string fitType = "all"; //pol0, pol1, pol2, pol3, all
@@ -197,7 +197,7 @@ void CF_proton_proton(){
     //Add baseline to fit
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0");
     TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
-    SetGraphInfo(gData, kBlack, 20, 1.0,0.,500.,"Data", "k* (MeV/c)", "C(k*)");
+    SetGraphInfo(gData, kBlack, 20, 1.0,0.,600.,"Data", "k* (MeV/c)", "C(k*)");
     double kfitMin = 0;
     double kfitMax = 375; // from Mathis PhD thesis
     int colorArray[4] = {632,616,600,851}; // red, magenta, blue, cyan
@@ -238,7 +238,7 @@ void CF_proton_proton(){
 
         FitArray[fit_index] = fit_pol0;
         GraphArray[fit_index] = FitToGraph(fit_pol0, kfitMin, kfitMax, nBins);
-        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,500.,"Fit with pol0 baseline", "k* (MeV/c)", "C(k*)");
+        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,600.,"Fit with pol0 baseline", "k* (MeV/c)", "C(k*)");
         fit_index++;
     }
 
@@ -272,7 +272,7 @@ void CF_proton_proton(){
 
         FitArray[fit_index] = fit_pol1;    
         GraphArray[fit_index] = FitToGraph(fit_pol1, kfitMin, kfitMax, nBins);
-        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,500.,"Fit with pol1 baseline", "k* (MeV/c)", "C(k*)");
+        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,600.,"Fit with pol1 baseline", "k* (MeV/c)", "C(k*)");
         fit_index++;
     }
 
@@ -307,25 +307,25 @@ void CF_proton_proton(){
         std::cout<<"Chi2/NDF for fit with pol2 baseline: "<<chi2<<"/"<<ndf<<" = "<<chi2/ndf<<std::endl;
         GraphArray[fit_index] = FitToGraph(fit_pol2, kfitMin, kfitMax, nBins);
         FitArray[fit_index] = fit_pol2;
-        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,500.,"Fit with pol2 baseline", "k* (MeV/c)", "C(k*)");
+        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,600.,"Fit with pol2 baseline", "k* (MeV/c)", "C(k*)");
         fit_index++;
     }
 
     TF1* fit_pol3 = nullptr;
     if (fitType == "pol3" || fitType == "all") {
-        TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x+[2]*x*x+[3]*x*x*x", 300, kMax);
-        //TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x*x+[2]*x*x*x", 300, kMax);
-        pol3_fit_nosignal->FixParameter(1, 0.);
-        gData->Fit(pol3_fit_nosignal,"Q, S, N, R, M");
+        //TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x+[2]*x*x+[3]*x*x*x", 300, kMax);
+        TF1* pol3_fit_nosignal = new TF1("pol3_fit_nosignal","[0]+[1]*x*x+[2]*x*x*x", 300, kMax);
+        //pol3_fit_nosignal->FixParameter(1, 0.);
+        gData->Fit(pol3_fit_nosignal,"QRM+");
         baseFitArray[fit_index] = pol3_fit_nosignal;
         double baseline = pol3_fit_nosignal->GetParameter(0);
         double slope = pol3_fit_nosignal->GetParameter(1);
         double quad = pol3_fit_nosignal->GetParameter(2);
-        double cubic = pol3_fit_nosignal->GetParameter(3);
+        //double cubic = pol3_fit_nosignal->GetParameter(3);
         std::cout<<"Baseline from fit with pol3 in signal-free region: "<<baseline<<std::endl;
         //std::cout<<"Slope from fit with pol3 in signal-free region: "<<slope<<std::endl;
         std::cout<<"Quadratic term from fit with pol3 in signal-free region: "<<quad<<std::endl;
-        std::cout<<"Cubic term from fit with pol3 in signal-free region: "<<cubic<<std::endl;
+        //std::cout<<"Cubic term from fit with pol3 in signal-free region: "<<cubic<<std::endl;
         //delete pol3_fit_nosignal;
         fit_pol3 = new TF1(
             "pol3",
@@ -336,30 +336,30 @@ void CF_proton_proton(){
                 },
             kfitMin, kfitMax, 4
         );
-        fit_pol3->FixParameter(0,baseline);
-        fit_pol3->FixParameter(1,slope);
-        fit_pol3->FixParameter(2,quad);
-        fit_pol3->FixParameter(3,cubic);
+        //fit_pol3->FixParameter(0,baseline);
+        //fit_pol3->FixParameter(1,slope);
+        //fit_pol3->FixParameter(2,quad);
+        //fit_pol3->FixParameter(3,cubic);
         gData->Fit(fit_pol3,"Q, S, N, R, M");
         double chi2= fit_pol3->GetChisquare();
         int ndf = fit_pol3->GetNDF();
         std::cout<<"Chi2/NDF for fit with pol3 baseline: "<<chi2<<"/"<<ndf<<" = "<<chi2/ndf<<std::endl;
         GraphArray[fit_index] = FitToGraph(fit_pol3, kfitMin, kfitMax, nBins);
         FitArray[fit_index] = fit_pol3;
-        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,500.,"Fit with pol3 baseline", "k* (MeV/c)", "C(k*)");
+        SetGraphInfo(GraphArray[fit_index], 600, 20, 1.0,0.,600.,"Fit with pol3 baseline", "k* (MeV/c)", "C(k*)");
         fit_index++;
     }
     
 
     // Plotting and set graphs configurations
-    SetGraphInfo(gCF_Gen, kBlack, 20, 1.0,0.,1000.,"Genuine CF", "k* (MeV/c)", "C(k*)",9);
-    //SetGraphInfo(gCF_Gen_lambdaPar, kOrange, 20, 1.0,0.,500.,"Genuine CF with lambda parameter", "k* (MeV/c)", "C(k*)");
-    SetGraphInfo(gCF_feeddown, kBlue, 20, 1.0,0.,1000.,"CF with feed-down and smearing", "k* (MeV/c)", "C(k*)",9);
-    SetGraphInfo(gCF_feeddown_no_res, kViolet, 20, 1.0,0.,1000.,"CF with feed-down and no smearing", "k* (MeV/c)", "C(k*)", 9);
-    SetGraphInfo(gCF_feeddown_pL, kSpring-1, 20, 0.5,0.,1000.,"CF with feed-down from p#Lambda and smearing", "k* (MeV/c)", "C(k*)");
+    SetGraphInfo(gCF_Gen, kBlack, 20, 1.0,0.,600.,"Genuine CF", "k* (MeV/c)", "C(k*)",9);
+    //SetGraphInfo(gCF_Gen_lambdaPar, kOrange, 20, 1.0,0.,600.,"Genuine CF with lambda parameter", "k* (MeV/c)", "C(k*)");
+    SetGraphInfo(gCF_feeddown, kBlue, 20, 1.0,0.,600.,"CF with feed-down and smearing", "k* (MeV/c)", "C(k*)",9);
+    SetGraphInfo(gCF_feeddown_no_res, kViolet, 20, 1.0,0.,600.,"CF with feed-down and no smearing", "k* (MeV/c)", "C(k*)", 9);
+    SetGraphInfo(gCF_feeddown_pL, kSpring-1, 20, 0.5,0.,600.,"CF with feed-down from p#Lambda and smearing", "k* (MeV/c)", "C(k*)");
 
     
-    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/proton_proton_CF_fake_test.root","recreate");
+    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/proton_proton_CF_fake_test_noFixParpol2.root","recreate");
     outFile->cd();
     TCanvas* cCF = new TCanvas("cCF","cCF",800,600);
     gCF_Gen->Draw("AL");
@@ -418,6 +418,9 @@ void CF_proton_proton(){
         gCFPL -> SetPoint(i,kstarav18,CFav18);
     }   
     gCFPL->Write("gCFPL");
+    gData->Write("gData");
+    GraphArray[3]->SetName("gFit_pol3");
+    GraphArray[3]->Write("gFit_pol3");
     outFile->Close();
 
     cout<<"done"<<endl;
