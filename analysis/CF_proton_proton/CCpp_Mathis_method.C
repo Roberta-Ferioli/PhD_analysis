@@ -43,6 +43,10 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include <TMinuit.h>
 #include <TCanvas.h>
 #include "TRandom.h"
+#include <TGraphErrors.h>
+#include <vector>
+
+//DLM_CkDecomposition* GraphForFit;
 
 
 
@@ -144,15 +148,9 @@ double GetRandomElement(const std::vector<double>& vec, TRandom3& rand) {
     return vec[index];
 }
 
-Double_t FitterH(double* x, double* par){
-    double& MOM = *x;
-    return par[0]*GraphForFit->EvalCk(MOM);
-}
-
-Double_t FitterH2(double* x, double* par){
-    double& MOM = *x;
-    return par[0]*(1+par[1]*MOM+par[2]*MOM*MOM)*GraphForFit->EvalCk(MOM);
-
+int GetRandomElement(const std::vector<int>& vec, TRandom3& rand) {
+    int index = rand.Integer(vec.size());
+    return vec[index];
 }
 
 
@@ -196,9 +194,11 @@ void CCpp_Mathis_method(){
     TH2F* hResolution_pp = (TH2F*)InputFileRes -> Get("h_RESO_pp_MeV"); //resolution matrix for pp
 
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0"); //data histogram for pp
+    TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
     //***************************** random variations *******************************
 
     std::vector<double> LambdaParsCoeff = {0.8, 0.84, 0.88, 0.92, 0.96, 1.00, 1.04, 1.08, 1.12, 1.16, 1.20};
+    std::vector<double> vlambdaTot = {0.56,0.60,0.64,0.68,0.72,0.76,0.80,0.84};
     std::vector<double> max_kstarvalue_fit = {350.,355.,360.,365.,370.,375.,380.,385.,390.,395.,400.};
     std::vector<int> boolean_options = {0,1}; 
 
@@ -237,8 +237,16 @@ void CCpp_Mathis_method(){
     CF_pp_gen.SetAnaSource(0, SourceRadValue);
     CF_pp_gen.SetNotifications(CATS::nError);
 
-    //CATS_pp_AV181_SwaveOnly(CF_pp_gen, true, true); // true true means p- and d-wabes included
+    CATS_pp_AV181_SwaveOnly(CF_pp_gen, true, true); // true true means p- and d-wabes included
     CF_pp_gen.KillTheCat();
+
+    TGraph *gCF_pp_gen = new TGraph(nBins);
+    for (int i=0; i<nBins; i++){
+        double cf_val=CF_pp_gen.GetCorrFun(i);
+        double kstar=CF_pp_gen.GetMomentum(i);
+        gCF_pp_gen->SetPoint(i, kstar, cf_val);
+    }
+
 
     DLM_Ck Ck_pp(1,8, CF_pp_gen);
     Ck_pp.Update();
@@ -247,30 +255,178 @@ void CCpp_Mathis_method(){
     double kfitMin = 0;
     double kfitMax = 375;
 
-    double v_lTOT = 0.7;
+    //double v_lTOT = 0.7; // correct this, or 1? 
+    double v_lTOT = 1.0; 
     double v_lGEN = 1.0;
     double v_lpL = 1.0;
     double v_lpSp = 1.0;
 
     double lam_flat = v_lTOT*(15.7+19.0+17.6)/(100-0.6);
 
+    double chi2ndf_default = 0.;
+
     DLM_CkDecomposition CkDec_pL("pL",1,Ck_pL,NULL);
     CkDec_pL.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
     CkDec_pL.Update();
 
     double lam_pp[] = {v_lGEN* lambdaParGen,v_lpL*lambdaParpp_lam,v_lpSp*lambdaPar_flat,1.-v_lGEN* lambdaParGen-v_lpL*lambdaParpp_lam-v_lpSp*lambdaPar_flat}; // FROM MATHIS DEFAULT
-    const double lambdaParGen = LambdaParameters_pp::LambdaPar_pp_Gen;
-    const double lambdaParpp_lam = LambdaParameters_pp::LambdaPar_pp_lam;
-    const double lambdaPar_flat = LambdaParameters_pp::LambdaPar_pp_Flat;
-    const double lambdaPar_fake = LambdaParameters_pp::LambdaPar_pp_Fake;
 
 
+    DLM_CkDecomposition CkDec_pp("pp",3,Ck_pp,hResolution_pp);
 
-    //**************************+ loop on variations *******************************
+    CkDec_pp.AddContribution(0,lam_pp[1],DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);//this is how you add the pL feed-down
+    CkDec_pp.AddContribution(1,lam_pp[2],DLM_CkDecomposition::cFeedDown);
+    CkDec_pp.AddContribution(2,lam_pp[3],DLM_CkDecomposition::cFake);
+    CkDec_pp.Update();
+    CkDec_pp.AddPhaseSpace(hPhaseSpace);
+
+    DLM_CkDecomposition* GraphForFit; 
+    GraphForFit = &CkDec_pp;
+    TGraph *gcheckDec = new TGraph(nBins);
+
+    for (int i=0; i<nBins; i++){
+        gcheckDec->SetPoint(i, CkDec_pp.GetCk()->GetBinCenter(0,i), CkDec_pp.EvalCk(CkDec_pp.GetCk()->GetBinCenter(0,i)));
+    }
+    TF1 *fit_pp = new TF1(
+            "pol0",
+            [GraphForFit](double* y, double* par) {
+                double Mom = *y;
+                return par[0]*GraphForFit->EvalCk(Mom);
+                },
+            kfitMin, kfitMax, 1
+    ); //side band region for fitting the baseline
+    fit_pp->SetParameter(0,1.);
+    gData->Fit(fit_pp,"Q, S, N, R, M");
+    double chi2 = fit_pp->GetChisquare();
+    int ndf = fit_pp->GetNDF();
+    double chi2ndf = chi2/ndf;
+    chi2ndf_default = chi2ndf;
+    std::cout << "Default fit: chi2/ndf = " << chi2ndf << std::endl;
+    TGraph *Ck_pp_fitted = FitToGraph(fit_pp, kfitMin, kfitMax, nBins);
+    cout<<"normalization default fit: "<<fit_pp->GetParameter(0)<<endl;
+    
+    //*************************** loop on variations *******************************
     int nRepetition = 500;
     TRandom3 rand(0);
+    std::vector<std::vector<double>> final_fit_values(nRepetition, std::vector<double>(nBins));
+    TH1F* SystErr_point5 = new TH1F("SystErr_point5", "SystErr_point5", 2500,0.,5.);
+    TH1F* SystErr_point100= new TH1F("SystErr_point100", "SystErr_point100", 2500,0.,5.);
+    TH1F* SystErr_point25= new TH1F("SystErr_point25", "SystErr_point25", 2500,0.,5.);
+    TH1F* SystErr_point50= new TH1F("SystErr_point50", "SystErr_point50", 2500,0.,5.);
+    std::vector<double> chi2ndf_values(nRepetition);
 
+    for(int index_rep=0; index_rep<nRepetition; index_rep++){
+        // set random variation
+        double v_lGEN = GetRandomElement(LambdaParsCoeff, rand);
+        double v_lpL = GetRandomElement(LambdaParsCoeff, rand);
+        double v_lpSp = GetRandomElement(LambdaParsCoeff, rand);
+        double v_lTOT = GetRandomElement(vlambdaTot, rand);
+     
+        //double lam_flat = v_lTOT*(15.7+19.0+17.6)/(100-0.6);
+        double lam_flat = 1.0*(15.7+19.0+17.6)/(100-0.6);
 
+        double kMaxFit = GetRandomElement(max_kstarvalue_fit, rand);
+        int FitType = GetRandomElement(boolean_options, rand);
+
+        DLM_CkDecomposition CkDec_pL("pL",1,Ck_pL,NULL);
+        CkDec_pL.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
+        CkDec_pL.Update();
+
+        double lam_pp[] = {v_lGEN*0.67,v_lpL*0.203,v_lpSp*0.116,1.-v_lGEN*0.67-v_lpL*0.203-v_lpSp*0.116};
+
+        if (1.-v_lGEN*0.67-v_lpL*0.203-v_lpSp*0.116<0) {
+            lam_pp[3] = 0.;
+        }
+
+        DLM_CkDecomposition CkDec_pp("pp",3,Ck_pp,hResolution_pp);
+
+        CkDec_pp.AddContribution(0,lam_pp[1],DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);//this is how you add the pL feed-down
+        CkDec_pp.AddContribution(1,lam_pp[2],DLM_CkDecomposition::cFeedDown);
+        CkDec_pp.AddContribution(2,lam_pp[3],DLM_CkDecomposition::cFake);
+
+        CkDec_pp.Update();
+        CkDec_pp.AddPhaseSpace(hPhaseSpace);
+
+        DLM_CkDecomposition* GraphForFitVar; 
+        GraphForFitVar = &CkDec_pp;
+        TF1* fit_ppVar = nullptr;
+
+        if(FitType==0){
+            fit_ppVar = new TF1(
+            "baseline_pol1",
+            [GraphForFitVar](double* y, double* par) {
+                double Mom = *y;
+                return (par[0]+par[1]*Mom)*GraphForFitVar->EvalCk(Mom);
+                },
+            kfitMin, kfitMax, 2
+          );
+            fit_ppVar->SetParameter(0,1.);
+        }
+        else{
+            fit_ppVar = new TF1(
+            "baseline_pol2",
+            [GraphForFitVar](double* x, double* par) {
+                double Mom = x[0];
+                return (par[0]+par[1]*Mom+par[2]*Mom*Mom)*GraphForFitVar->EvalCk(Mom);
+                },
+            kfitMin, kfitMax, 3
+        );
+    }
+
+        fit_ppVar->SetNpx(1024);
+        fit_ppVar->SetParameter(0,1.);
+        gData->Fit(fit_ppVar,"Q, S, N, R, M", "", kfitMin, kMaxFit);
+        double chi2 = fit_ppVar->GetChisquare();
+        int ndf = fit_ppVar->GetNDF();
+        double chi2ndf = chi2/ndf;
+        chi2ndf_values[index_rep] = chi2ndf;
+
+        
+        TGraph* fitGraphVar = FitToGraph(fit_ppVar, kfitMin, kMaxFit, nBins);
+
+        for (int i=0; i<nBins; i++){
+            final_fit_values[index_rep][i] = fitGraphVar->GetY()[i];
+        }
+        delete fit_ppVar;
+        delete fitGraphVar;
+    }
+
+    //*************************** compute systematic error *******************************
+    TGraph *gSystErr = new TGraph();
+    for (int point_index=0; point_index<nBins; point_index++){
+        TH1F* hPointValues = new TH1F(Form("hPointError_%d", point_index), Form("hPointError_%d", point_index), 2500,0.,5.);
+            for (int rep_index=0; rep_index<nRepetition; rep_index++){
+                if(chi2ndf_values[rep_index] < chi2ndf_default) { // apply a cut on chi2/ndf to exclude bad fits
+                    hPointValues->Fill(final_fit_values[rep_index][point_index]);
+                    if(point_index==5) SystErr_point5->Fill(final_fit_values[rep_index][point_index]);
+                    if(point_index==25) SystErr_point25->Fill(final_fit_values[rep_index][point_index]);
+                    if(point_index==50) SystErr_point50->Fill(final_fit_values[rep_index][point_index]);
+                    if(point_index==100) SystErr_point100->Fill(final_fit_values[rep_index][point_index]);
+                }
+            }
+            double sysErr = hPointValues->GetStdDev();
+            gSystErr->SetPoint(point_index, kMin + point_index*(kMax-kMin)/nBins, sysErr);
+            delete hPointValues;
+    }
+    
+    //*************************** Draw and save *******************************
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod.root","recreate");
+    OutputFile->cd();
+    Ck_pp_fitted->Write("Ck_pp_fitted");
+    gData->Write("gData");
+    gSystErr->Write("gSystErr");
+    SystErr_point5->GetXaxis()->SetTitle("C(k*) at k*=20 MeV/c");
+    SystErr_point5->Write("SystErr_point5");
+    SystErr_point25->GetXaxis()->SetTitle("C(k*) at k*=100MeV/c");
+    SystErr_point25->Write("SystErr_point25");
+    SystErr_point50->GetXaxis()->SetTitle("C(k*) at k*=200MeV/c");
+    SystErr_point50->Write("SystErr_point50");
+    SystErr_point100->GetXaxis()->SetTitle("C(k*) at k*=400 MeV/c");
+    SystErr_point100->Write("SystErr_point100");
+    gCF_pp_gen->Write("gCF_pp_gen");
+    gcheckDec->Write("checkDec");
+    OutputFile->Close();
 }
+
 
 
