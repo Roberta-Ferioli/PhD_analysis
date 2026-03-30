@@ -244,9 +244,10 @@ void CF_pp_var_lambdaPar(){
     double kfitMax = 375;
 
     std::vector<std::vector<double>> final_fit_values(nRepetition, std::vector<double>(nBins));
-    TH1F* SystErr_point5 = new TH1F("SystErr_point5", "SystErr_point5", 10000,0.,5.);
-    TH1F* SystErr_point100= new TH1F("SystErr_point10", "SystErr_point100", 10000,0.,5.);
-    TH1F* SystErr_point200= new TH1F("SystErr_point20", "SystErr_point200", 10000,0.,5.);
+    TH1F* SystErr_point5 = new TH1F("SystErr_point5", "SystErr_point5", 2500,0.,5.);
+    TH1F* SystErr_point100= new TH1F("SystErr_point100", "SystErr_point100", 2500,0.,5.);
+    TH1F* SystErr_point25= new TH1F("SystErr_point25", "SystErr_point25", 2500,0.,5.);
+    TH1F* SystErr_point50= new TH1F("SystErr_point50", "SystErr_point50", 2500,0.,5.);
 
     for (int index_var=0; index_var<nRepetition; index_var++){
 
@@ -275,6 +276,9 @@ void CF_pp_var_lambdaPar(){
         CkDec_pp.AddContribution(1,lam_pp[2],DLM_CkDecomposition::cFeedDown);
         CkDec_pp.AddContribution(2,lam_pp[3],DLM_CkDecomposition::cFake);
 
+        CkDec_pp.Update();
+        CkDec_pp.AddPhaseSpace(hPhaseSpace);
+
         //fit
         DLM_CkDecomposition* GraphForFit;
         GraphForFit = &CkDec_pp;
@@ -287,11 +291,14 @@ void CF_pp_var_lambdaPar(){
                 },
             kfitMin, kfitMax, 4
           );
-        fit_pol3->FixParameter(0,bkg_baseline);
-        fit_pol3->FixParameter(1,bkg_slope);
-        fit_pol3->FixParameter(2,bkg_quad);
-        fit_pol3->FixParameter(3,bkg_cubic);
+        fit_pol3->SetParameter(0,bkg_baseline);
+        fit_pol3->SetParameter(1,bkg_slope);
+        fit_pol3->SetParameter(2,bkg_quad);
+        fit_pol3->SetParameter(3,bkg_cubic);
         hData->Fit(fit_pol3,"Q, S, N, R, M");
+        double chi2 = fit_pol3->GetChisquare();
+        double ndf = fit_pol3->GetNDF();
+        cout<<"Variation "<<index_var<<": chi2/ndf = "<<chi2<<"/"<<ndf<<endl;
 
         TGraph* fitGraph = FitToGraph(fit_pol3, kfitMin, kfitMax, nBins);
         for (int i=0; i<nBins; i++){
@@ -302,12 +309,13 @@ void CF_pp_var_lambdaPar(){
     }
     TGraph* gSystErr = new TGraph();
     for (int point_index=0; point_index<nBins; point_index++){
-        TH1F* hPointValues = new TH1F(Form("hPointError_%d", point_index), Form("hPointError_%d", point_index), 10000,0.,5.);
+        TH1F* hPointValues = new TH1F(Form("hPointError_%d", point_index), Form("hPointError_%d", point_index), 2500,0.,5.);
             for (int rep_index=0; rep_index<nRepetition; rep_index++){
                 hPointValues->Fill(final_fit_values[rep_index][point_index]);
                 if(point_index==5) SystErr_point5->Fill(final_fit_values[rep_index][point_index]);
+                if(point_index==25) SystErr_point25->Fill(final_fit_values[rep_index][point_index]);
+                if(point_index==50) SystErr_point50->Fill(final_fit_values[rep_index][point_index]);
                 if(point_index==100) SystErr_point100->Fill(final_fit_values[rep_index][point_index]);
-                if(point_index==200) SystErr_point200->Fill(final_fit_values[rep_index][point_index]);
                 }
             double sysErr = hPointValues->GetStdDev();
             gSystErr->SetPoint(point_index, kMin + point_index*(kMax-kMin)/nBins, sysErr);
@@ -317,8 +325,13 @@ void CF_pp_var_lambdaPar(){
     TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/pp_CF_SystErrors.root", "RECREATE");
     outputFile->cd();
     gSystErr->Write("gSystErr");
+    SystErr_point5->GetXaxis()->SetTitle("C(k*) at k*=20 MeV/c");
     SystErr_point5->Write("SystErr_point5");
+    SystErr_point25->GetXaxis()->SetTitle("C(k*) at k*=100MeV/c");
+    SystErr_point25->Write("SystErr_point25");
+    SystErr_point50->GetXaxis()->SetTitle("C(k*) at k*=200MeV/c");
+    SystErr_point50->Write("SystErr_point50");
+    SystErr_point100->GetXaxis()->SetTitle("C(k*) at k*=400 MeV/c");
     SystErr_point100->Write("SystErr_point100");
-    SystErr_point200->Write("SystErr_point200");
     outputFile->Close();
 }
