@@ -63,12 +63,10 @@ void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwa
 
 //---------------------------
 
-void ppCF3() {
+void ppCF() {
 
-
-    double m1 = 938.2720813; //mass of the proton in MeV from PDG
-    double m2 = 938.2720813; //mass of the proton in MeV from PDG
-    double mu12 = m1*m2/(m1+m2);
+    const double massProton = ParticleMass::MassProton;
+    const double mu12=massProton/2.; // m1*m2/(m1+m2) //mass of the proton in MeV from PDG
     double hbarc = 197.3269631;
 
     const int nBins = 250;
@@ -110,9 +108,6 @@ void ppCF3() {
 		    hCFAV181 -> SetPoint(i,kstarav18,CFav181);
 
 	  }
-    
-
-    
 
     // --- This part creates the graphs
 
@@ -123,7 +118,7 @@ void ppCF3() {
 
     // --- This part create an output file and save the graphs
 
-    TFile *file = new TFile("ppCF_results_r0changing.root","recreate");
+    TFile *file = new TFile("ppCF_results.root","recreate");
 
     file->cd();
         hCFAV18->Write("hCFAV18");
