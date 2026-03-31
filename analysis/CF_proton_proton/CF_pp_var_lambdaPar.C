@@ -259,7 +259,7 @@ void CF_pp_var_lambdaPar(){
         double lam_flat = v_lTOT*(15.7+19.0+17.6)/(100-0.6);
         if(lam_flat >1) lam_flat = 1.;
     
-        DLM_CkDecomposition CkDec_pL("pL",1,Ck_pL,NULL);
+        mattermost CkDec_pL("pL",1,Ck_pL,NULL);
         CkDec_pL.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
         CkDec_pL.Update();
 

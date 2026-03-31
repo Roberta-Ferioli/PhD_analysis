@@ -291,15 +291,15 @@ void ppCF(double r0, double v_lTOT, double v_lGEN,double v_lpL, double v_lpSp, i
 
     const double SourceRadValue_pL = 1.2; 
 
-    CATS AB_pL;
+    CATS AB_pL; // fc plambda
     AB_pL.SetMomBins(nBins, kmin, kmax);
     AB_pL.SetQ1Q2(0); // 1 same charge; 0 neutral charge; -1
     AB_pL.SetQuantumStatistics(false); // set it to true if you want quantum statistics
 //    AnalysisObject_pL.SetUpCats_pL(AB_pL,"Chiral_Coupled_SPD","Gauss",11600,0);//NLO 19 cutoff 600
     AnalysisObject_pL.SetUpCats_pL(AB_pL,"Chiral_Coupled_SPD","Gauss",0,0);//NLO 13 cutoff 600 spd waves
 //    AnalysisObject_pL.SetUpCats_pL(AB_pL,"Chiral_Coupled_SPD","Gauss",-11600,0);//LO 13 cutoff 600
-    double CuspWeight = 0.33;//0.54
-    AB_pL.SetChannelWeight(7,1./4.*CuspWeight);//1S0 SN(s) -> LN(s)
+    double CuspWeight = 0.33;//0.54 tiene in conto del picchettino 
+    AB_pL.SetChannelWeight(7,1./4.*CuspWeight);//1S0 SN(s) -> LN(s) // 
     AB_pL.SetChannelWeight(8,3./4.*CuspWeight);//3S1 SN(s) -> LN(s)
     AB_pL.SetChannelWeight(10,3./4.*CuspWeight);//3S1 SN(d) -> LN(s)
     AB_pL.SetChannelWeight(13,3./20.*CuspWeight);//3D1 SN(d) -> LN(d)
@@ -367,7 +367,6 @@ void ppCF(double r0, double v_lTOT, double v_lGEN,double v_lpL, double v_lpSp, i
     //TH1F *hPS = (TH1F*)InputFile -> Get("MEDist_Particle0_Particle0");
     TH1F *hPS = (TH1F*)InputFile -> Get("h_RESO_pp_MeV");
     hPS->GetXaxis()->SetLimits(hPS->GetXaxis()->GetXmin()*1000.,hPS->GetXaxis()->GetXmax()*1000.);
-    TH1F *hPS1 = new TH1F("hPS1","",1000,0,1000);
 
     
 

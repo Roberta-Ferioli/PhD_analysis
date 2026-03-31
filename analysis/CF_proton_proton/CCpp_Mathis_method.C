@@ -200,7 +200,17 @@ void CCpp_Mathis_method(){
     std::vector<double> LambdaParsCoeff = {0.8, 0.84, 0.88, 0.92, 0.96, 1.00, 1.04, 1.08, 1.12, 1.16, 1.20};
     std::vector<double> vlambdaTot = {0.56,0.60,0.64,0.68,0.72,0.76,0.80,0.84};
     std::vector<double> max_kstarvalue_fit = {350.,355.,360.,365.,370.,375.,380.,385.,390.,395.,400.};
-    std::vector<int> boolean_options = {0,1}; 
+    std::vector<int> fit_options = {0,1,2}; 
+
+    double chi2min= 1000.;
+    double vlambdaTot_Best = 0.;
+    double lambdaParpp_lam_Best = 0.;
+    double lambdaParpp_flat_Best = 0.;
+    double lambdaParpp_fake_Best = 0.;
+    double vlambdagen_Best = 0.;
+    double max_kstarvalue_fit_Best = 0.;
+    int best_fit_type = 0;
+
 
         //***************************** CF plambda *****************************************
     CATS CF_plambda;
@@ -261,7 +271,7 @@ void CCpp_Mathis_method(){
     double v_lpL = 1.0;
     double v_lpSp = 1.0;
 
-    double lam_flat = v_lTOT*(15.7+19.0+17.6)/(100-0.6);
+    double lam_flat = 0.7*(15.7+19.0+17.6)/(100-0.6);
 
     double chi2ndf_default = 0.;
 
@@ -323,10 +333,10 @@ void CCpp_Mathis_method(){
         double v_lTOT = GetRandomElement(vlambdaTot, rand);
      
         //double lam_flat = v_lTOT*(15.7+19.0+17.6)/(100-0.6);
-        double lam_flat = 1.0*(15.7+19.0+17.6)/(100-0.6);
+        double lam_flat =   v_lTOT*(15.7+19.0+17.6)/(100-0.6);
 
         double kMaxFit = GetRandomElement(max_kstarvalue_fit, rand);
-        int FitType = GetRandomElement(boolean_options, rand);
+        int FitType = GetRandomElement(fit_options, rand);
 
         DLM_CkDecomposition CkDec_pL("pL",1,Ck_pL,NULL);
         CkDec_pL.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
@@ -353,25 +363,38 @@ void CCpp_Mathis_method(){
 
         if(FitType==0){
             fit_ppVar = new TF1(
-            "baseline_pol1",
+            "baseline_pol0",
             [GraphForFitVar](double* y, double* par) {
                 double Mom = *y;
-                return (par[0]+par[1]*Mom)*GraphForFitVar->EvalCk(Mom);
+                return par[0]*GraphForFitVar->EvalCk(Mom);
                 },
-            kfitMin, kfitMax, 2
-          );
+            kfitMin, kfitMax, 1
+            );
             fit_ppVar->SetParameter(0,1.);
         }
         else{
-            fit_ppVar = new TF1(
-            "baseline_pol2",
-            [GraphForFitVar](double* x, double* par) {
-                double Mom = x[0];
-                return (par[0]+par[1]*Mom+par[2]*Mom*Mom)*GraphForFitVar->EvalCk(Mom);
-                },
-            kfitMin, kfitMax, 3
-        );
-    }
+            if(FitType==1){
+                fit_ppVar = new TF1(
+                "baseline_pol1",
+                [GraphForFitVar](double* y, double* par) {
+                    double Mom = *y;
+                    return (par[0]+par[1]*Mom)*GraphForFitVar->EvalCk(Mom);
+                    },
+                kfitMin, kfitMax, 2
+                );
+                fit_ppVar->SetParameter(0,1.);
+            }
+            else{
+                fit_ppVar = new TF1(
+                "baseline_pol2",
+                [GraphForFitVar](double* x, double* par) {
+                    double Mom = x[0];
+                    return (par[0]+par[1]*Mom+par[2]*Mom*Mom)*GraphForFitVar->EvalCk(Mom);
+                    },
+                kfitMin, kfitMax, 3
+                );
+            }
+        }
 
         fit_ppVar->SetNpx(1024);
         fit_ppVar->SetParameter(0,1.);
@@ -380,23 +403,91 @@ void CCpp_Mathis_method(){
         int ndf = fit_ppVar->GetNDF();
         double chi2ndf = chi2/ndf;
         chi2ndf_values[index_rep] = chi2ndf;
-
-        
-        TGraph* fitGraphVar = FitToGraph(fit_ppVar, kfitMin, kMaxFit, nBins);
-
-        for (int i=0; i<nBins; i++){
-            final_fit_values[index_rep][i] = fitGraphVar->GetY()[i];
+        if(chi2ndf < chi2min){
+            chi2min = chi2ndf;
+            vlambdaTot_Best = v_lTOT;
+            lambdaParpp_lam_Best = v_lpL;
+            lambdaParpp_flat_Best = v_lpSp;
+            lambdaParpp_fake_Best = 1.-v_lGEN*0.67-v_lpL*0.203-v_lpSp*0.116;
+            max_kstarvalue_fit_Best = kMaxFit;
+            vlambdagen_Best = v_lGEN;
+            best_fit_type = FitType;
         }
-        delete fit_ppVar;
-        delete fitGraphVar;
+        TGraph* fitGraph = FitToGraph(fit_ppVar, kfitMin, kfitMax, nBins);
+        for (int i=0; i<nBins; i++){
+            final_fit_values[index_rep][i] = fitGraph->GetY()[i];
+        }
     }
+    //**************************** Obtain best fit *********************************+*****
+    cout<<"Best fit: chi2/ndf = "<<chi2min<<endl; 
+    v_lGEN= vlambdagen_Best;
+    v_lpL = lambdaParpp_lam_Best;
+    v_lpSp = lambdaParpp_flat_Best;
+    v_lTOT = vlambdaTot_Best;
+    lam_flat = v_lTOT*(15.7+19.0+17.6)/(100-0.6);
+    double lam_ppbest[] = {v_lGEN*0.67,v_lpL*0.203,v_lpSp*0.116,1.-v_lGEN*0.67-v_lpL*0.203-v_lpSp*0.116};
+    DLM_CkDecomposition CkDec_pL_best("pL",1,Ck_pL,NULL);
+    CkDec_pL_best.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
+    CkDec_pL_best.Update();  
+
+    DLM_CkDecomposition CkDec_pp_best("pp",3,Ck_pp,hResolution_pp);
+    CkDec_pp_best.AddContribution(0,lam_ppbest[1],DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);//this is how you add the pL feed-down
+    CkDec_pp_best.AddContribution(1,lam_ppbest[2],DLM_CkDecomposition::cFeedDown);
+    CkDec_pp_best.AddContribution(2,lam_ppbest[3],DLM_CkDecomposition::cFake);
+    CkDec_pp_best.Update();
+    CkDec_pp_best.AddPhaseSpace(hPhaseSpace);
+    DLM_CkDecomposition* GraphForFitBest;
+    GraphForFitBest = &CkDec_pp_best;
+
+    TF1* fit_ppBest = nullptr;
+    if(best_fit_type==0){
+        fit_ppBest = new TF1(
+        "baseline_pol0",
+        [GraphForFitBest](double* y, double* par) {
+            double Mom = *y;
+            return par[0]*GraphForFitBest->EvalCk(Mom);
+            },
+        kfitMin, kfitMax, 1
+        );
+        fit_ppBest->SetParameter(0,1.);
+    }
+    else{
+        if(best_fit_type==1){
+            fit_ppBest = new TF1(
+            "baseline_pol1",
+            [GraphForFitBest](double* y, double* par) {
+                double Mom = *y;
+                return (par[0]+par[1]*Mom)*GraphForFitBest->EvalCk(Mom);
+                },
+            kfitMin, kfitMax, 2
+            );
+            fit_ppBest->SetParameter(0,1.);
+        }
+        else{
+            fit_ppBest = new TF1(
+            "baseline_pol2",
+            [GraphForFitBest](double* x, double* par) {
+                double Mom = x[0];
+                return (par[0]+par[1]*Mom+par[2]*Mom*Mom)*GraphForFitBest->EvalCk(Mom);
+                },
+            kfitMin, kfitMax, 3
+            );
+        }
+    }
+    fit_ppBest->SetNpx(1024);
+    fit_ppBest->SetParameter(0,1.);
+    gData->Fit(fit_ppBest,"Q, S, N, R, M", "", kfitMin, max_kstarvalue_fit_Best);
+    cout<<"best chi2 check: "<<fit_ppBest->GetChisquare()/fit_ppBest->GetNDF()<<endl;
+    TGraph *Ck_pp_fitted_Best = FitToGraph(fit_ppBest, kfitMin, kfitMax, nBins);    
+
 
     //*************************** compute systematic error *******************************
     TGraph *gSystErr = new TGraph();
     for (int point_index=0; point_index<nBins; point_index++){
         TH1F* hPointValues = new TH1F(Form("hPointError_%d", point_index), Form("hPointError_%d", point_index), 2500,0.,5.);
             for (int rep_index=0; rep_index<nRepetition; rep_index++){
-                if(chi2ndf_values[rep_index] < chi2ndf_default) { // apply a cut on chi2/ndf to exclude bad fits
+                //if(chi2ndf_values[rep_index]<chi2ndf_default) { // apply a cut on chi2/ndf to exclude bad fits
+                if(chi2ndf_values[rep_index] > 0.) { 
                     hPointValues->Fill(final_fit_values[rep_index][point_index]);
                     if(point_index==5) SystErr_point5->Fill(final_fit_values[rep_index][point_index]);
                     if(point_index==25) SystErr_point25->Fill(final_fit_values[rep_index][point_index]);
@@ -410,7 +501,7 @@ void CCpp_Mathis_method(){
     }
     
     //*************************** Draw and save *******************************
-    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod.root","recreate");
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root","recreate");
     OutputFile->cd();
     Ck_pp_fitted->Write("Ck_pp_fitted");
     gData->Write("gData");
@@ -425,6 +516,7 @@ void CCpp_Mathis_method(){
     SystErr_point100->Write("SystErr_point100");
     gCF_pp_gen->Write("gCF_pp_gen");
     gcheckDec->Write("checkDec");
+    Ck_pp_fitted_Best->Write("Ck_pp_fitted_Best");
     OutputFile->Close();
 }
 

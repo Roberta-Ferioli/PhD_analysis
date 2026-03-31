@@ -5,50 +5,46 @@ canvas:
   height: 600
 
 output:
-  root_file: "../output_files/ppCF.root"
+  root_file: "../output_files/ppPartialWaves.root"
 
 axes:
   x_title: "k* (MeV/c)"
   y_title: "C(k*)"
-  x_range: [0,400]
+  x_range: [0,1000]
   y_range: [0,6]
 
 legend:
-  position: [0.6,0.7,0.9,0.9]
+  position: [0.6,0.3,0.9,0.5]
 
 text:
-  - x: 0.2
+  - x: 0.6
     y: 0.85
     content: "pp"
     size: 0.04
 
-  - x: 0.2
+  - x: 0.6
     y: 0.80
     content: "r_{0} = 1.25 fm"
     size: 0.04
 
 plots:
 
-  - file: "../initial_test/ppCF_resultsTotal.root"
+  - file: "../initial_test/ppCF_results_OnlyS.root"
     object: "hCFAV18"
-    legend: "Full"
-    color: 600
+    legend: "Only s wave"
+    color: 861
     linestyle: 1
 
-  - file: "../initial_test/ppCF_results_OnlyC.root"
+  - file: "../initial_test/ppCF_results_SP.root"
     object: "hCFAV18"
-    legend: "Coulomb Interaction"
-    color: 861
-    linestyle: 7
+    legend: "s + p waves"
+    color: 1
+    linestyle: 1
 
-  - file: "../initial_test/ppCF_results_OnlyQS.root"
+  - file: "../initial_test/ppCF_results_All.root"
     object: "hCFAV18"
-    legend: "Quantum Statistics"
-    color: 866
-    linestyle: 7
+    legend: "s + p + d waves"
+    color: 632
+    linestyle: 1
 
-  - file: "../initial_test/ppCF_resultsNoCNoQS_true.root"
-    object: "hCFAV18"
-    legend: "Strong interaction"
-    color: 432
-    linestyle: 7
+

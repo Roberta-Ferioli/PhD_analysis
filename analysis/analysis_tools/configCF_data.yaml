@@ -1,0 +1,44 @@
+files:
+  g1: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root"
+  g2: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root"
+  gData: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root"
+objects:
+  g1: "Ck_pp_fitted_Best"
+  g2: "gSystErr"
+  gData: "gData"
+
+output:
+  root_file: "../output_files/CF_pp_outputs/CF_pp_final_results/CF_pp_data_fitMathisMethod_test.root"
+  canvas_name: "c1"
+  save_pdf: false
+
+style:
+  g1:
+    color: 861
+    marker: 20
+    size: 1.
+    line_width: 1
+    fill_color: 861
+    fill_style: 3001  
+
+  gData:
+    color: 1
+    marker: 20
+    size: 1.
+    line_width: 2
+
+legend:
+  position: [0.6, 0.7, 0.88, 0.88]
+  g1_label: "Full Corr. Function"
+  gData_label: "Data, pp #sqrt{s} = 13 TeV"
+
+title:
+  main: "Comparison final model pp data"
+  x: "k* (MeV/c)"
+  y: "C(k*)"
+
+latex:
+  draw: true
+  text: "pp, r_{0} = 1.249 fm"
+  x: 0.2
+  y: 0.85
