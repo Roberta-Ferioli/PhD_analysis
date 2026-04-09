@@ -2,6 +2,7 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 
 
 #include "/home/feriorob/DLM/install/include/CATS.h"
+#include "/home/feriorob/DLM/install/include/CATSconstants.h"
 #include "/home/feriorob/DLM/install/include/DLM_Histo.h"
 #include "/home/feriorob/DLM/install/include/DLM_Ck.h"
 #include "/home/feriorob/DLM/install/include/DLM_CkDecomposition.h"
@@ -18,6 +19,7 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include "/home/feriorob/PhD_analysis/analysis/constants.h" // contains the constants used in the analysis, such as the mass of the proton, lambdapar etc.
 //#include "/home/feriorob/PhD_analysis/analysis/utils.h" // contains some utility functions, such as SetGraphStyle, GetColor etc.
 #include "/home/feriorob/PhD_analysis/analysis/utils.cpp"
+#include "/home/feriorob/PhD_analysis/analysis/utils_physics.cpp"
 
 #include <iostream>
 #include <complex>
@@ -54,6 +56,8 @@ void CFpp_Get_WF_Source()
     const int nBins = 200;
     const double kmin = 0.;
     const double kmax = 400.;
+    const int nRadBins = 400;
+    double rmax = SourceRadValue*5.;
 
     CATS Kitty;
     Kitty.SetMomBins(nBins, kmin, kmax);
@@ -63,6 +67,7 @@ void CFpp_Get_WF_Source()
     Kitty.SetQ1Q2(1); // 1 same charge; 0 neutral charge; -1
     Kitty.SetQuantumStatistics(true); // set it to true if you want quantum statistics
     Kitty.SetRedMass(mu12);
+    Use_P_D_waves(Kitty, true, true); // true true means p- and d-waves included
     Kitty.KillTheCat(); 
 
     TGraph *gCFpp = new TGraph(); //more simple possible ppCF
@@ -73,24 +78,41 @@ void CFpp_Get_WF_Source()
     }
 
     // obtain the total wave function
-    unsigned numGridPoints = Kitty.NumGridPts;
-    unsigned numMomBins = Kitty.NumMomBins;
-    unsigned short numChannels = Kitty.NumCh;
+    unsigned short NumChannels=Kitty.GetNumChannels();
+    double weighList[NumChannels];
+    if(NumChannels==2){
+        weighList[0] = 0.25;
+        weighList[1] = 0.75; // weights for the two channels, in case of no p-waves
+    }
+    if(NumChannels==4){
+        weighList[0] = 3./12.;
+        weighList[1] = 1./12.;
+        weighList[2] = 3./12.;
+        weighList[3] = 5./12.; // weights for the four channels, in case of p-waves
+    }
+    if(NumChannels!=2 && NumChannels!=4){
+        std::cerr << "Error: unexpected number of channels: " << NumChannels << std::endl;
+        return;
+    }
 
-    TGraph *gWFpp = new TGraph(); //total wave function
-    for (unsigned short iMom=0; iMom<numMomBins; iMom++){
-        double WF_value = 0;
-        for(unsigned iGrid=0; iGrid<numGridPoints; iGrid++){
-            for (unsigned iCh=0; iCh<numChannels; iCh++){
-                WF_value += Kitty.WaveFunction2[iMom][iGrid][iCh]*Kitty.ChannelWeight[iCh];
+    TH2D *hWFpp = new TH2D("hWFpp","hWFpp",nRadBins,0.,rmax,nBins,kmin,kmax);
+    for (unsigned short iMom=0; iMom<nBins; iMom++){
+        for (unsigned short iRad=0; iRad<nRadBins; iRad++){
+            double radius=hWFpp->GetXaxis()->GetBinCenter(iRad+1);
+            double WFvalue=0.;
+            for (unsigned short usCh=0; usCh<NumChannels; usCh++){
+                WFvalue+=Kitty.EvalWaveFun2(iMom,radius,usCh)*weighList[usCh];
+                }
+                hWFpp->SetBinContent(iRad+1,iMom+1,WFvalue);
             }
         }
-        double kstar = Kitty.GetMomentum(iMom);
-        gWFpp->SetPoint(iMom, kstar, WF_value);
-    }
 
     TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_WF_Source.root","recreate");
     OutputFile->cd();
     gCFpp->Write("gCFpp");
-    gWFpp->Write("gWFpp");
+    hWFpp->GetXaxis()->SetTitle("r (fm)");
+    hWFpp->GetYaxis()->SetTitle("k* (MeV/c)");
+    hWFpp->SetTitle("pp, AV18, |#psi|^{2} ");
+    hWFpp->Write("hWFpp");
+    OutputFile->Close();
 }
