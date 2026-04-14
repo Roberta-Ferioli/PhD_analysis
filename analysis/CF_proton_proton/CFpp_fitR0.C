@@ -105,6 +105,7 @@ void CFpp_fitR0() // "main" function
     TH2F* hResolution_pp = (TH2F*)InputFileRes -> Get("h_RESO_pp_MeV"); //resolution matrix for pp
 
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0"); //data histogram for pp
+    TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
 
     //***************************** CF plambda *****************************************
     CATS CF_plambda;
@@ -155,12 +156,13 @@ void CFpp_fitR0() // "main" function
     double kfitMin = 0;
     double kfitMax = 375;
 
-    TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]*(1+[1]*x*x+[2]*x*x*x)", 4., 600.);  // baseline fit
+    TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]*(1+[1]*x*x+[2]*x*x*x+[3]*x)", 300., 800.);  // baseline fit
     pol3_nolinear->SetParameter(0,1.);
-    hData->Fit(pol3_nolinear,"Q, S, N, R, M");
+    gData->Fit(pol3_nolinear,"Q, S, N, R, M");
     double bkg_baseline = pol3_nolinear->GetParameter(0);
     double bkg_quad = pol3_nolinear->GetParameter(1);
     double bkg_cubic = pol3_nolinear->GetParameter(2);
+    double bkg_linear = pol3_nolinear->GetParameter(3);
     //pol3_nolinear->SetLineColor(kRed);
     //fitFunctions.push_back(pol3_nolinear); // store the baseline fit function for later use in plotting
 
@@ -176,9 +178,10 @@ void CFpp_fitR0() // "main" function
     edges[0] = r0_variations[0] - (edges[1] - r0_variations[0]);
     edges[43] = r0_variations[42] + (r0_variations[42] - edges[42]);
     
-    TH1F *hPosterior_r0 = new TH1F("hPosterior_r0", "hPosterior_r0", 43, edges); // to store the posterior distribution of r0 values after the variations
+    TGraph *gPosterior_r0 = new TGraph(); // to store the posterior distribution of r0 values after the variations
     for(int index_r=0; index_r<n_r0var; index_r++){
         r0_val = r0_variations[index_r];
+        double posterior_sum = 0;
         for(int index_rep=0; index_rep<nRep; index_rep++){
             std::cout<<"Starting repetition "<<index_rep+1<<" out of "<<nRep<<"for r0 = "<<r0_val<<std::endl;
             //SetParValues(rand, lambda_variations, lGenCoeff, lppLamCoeff, lFlatCoeff, lFakeCoeff,r0_val, indip_var);
@@ -186,7 +189,7 @@ void CFpp_fitR0() // "main" function
             LppLVal=lCoeff*lParpp_lam;
             LFlatVal=lCoeff*lParFlat;
             LFakeVal=lCoeff*lParFake;
-            if(LGenVal+LppLVal+LFlatVal>1) { // no physics case
+            if(LFakeVal+LppLVal+LFlatVal>1) { // no physics case
                 LFakeVal = lParFake;
                 LppLVal = lParpp_lam;
                 LFlatVal = lParFlat;
@@ -199,11 +202,10 @@ void CFpp_fitR0() // "main" function
             CF_pp_gen.SetQuantumStatistics(true);
             DLM_CommonAnaFunctions AnalysisObject;
             AnalysisObject.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
+            Use_P_D_waves(CF_pp_gen, true, true);// true true means p- and d-wabes included
             AnalysisObject.SetUpCats_pp(CF_pp_gen,"AV18","Gauss",0,0);
             CF_pp_gen.SetAnaSource(0, r0_val);
-            Use_P_D_waves(CF_pp_gen, true, true); // true true means p- and d-wabes included
             CF_pp_gen.KillTheCat();
-
             DLM_Ck Ck_pp(1,8, CF_pp_gen);
             Ck_pp.Update();
 
@@ -213,7 +215,7 @@ void CFpp_fitR0() // "main" function
             CkDec_pp.AddContribution(1,LFlatVal,DLM_CkDecomposition::cFeedDown);
             CkDec_pp.AddContribution(2,LFakeVal,DLM_CkDecomposition::cFake);
 
-            CkDec_pp.AddPhaseSpace(hPhaseSpace);
+            CkDec_pp.AddPhaseSpace(0,hPhaseSpace);
             CkDec_pp.Update();
             //DLM_CkDecomposition CkDec_pp = ComputeTot_ppCF(hResolution_pp,hResidual_pp_pL,hPhaseSpace, CkDec_PL, LppLVal, LFlatVal, LFakeVal, r0_val, nBins, kMin, kMax);
             
@@ -221,18 +223,20 @@ void CFpp_fitR0() // "main" function
             TF1* fit_pp = new TF1("fit_pp", // fit with a neutered pol3, no linear term
                 [&](double* x, double* par) {
                     double MOM = x[0];
-                    return par[0] *(1 + par[1]*MOM*MOM + par[2]*MOM*MOM*MOM) *CkDec_pp.EvalCk(MOM);
+                    return par[0] *(1 + par[1]*MOM*MOM + par[2]*MOM*MOM*MOM+par[3]*MOM) *CkDec_pp.EvalCk(MOM);
                 },
-                kfitMin, kfitMax, 3);
+                kfitMin, kfitMax, 4);
             fit_pp->SetNpx(1024);
             fit_pp->SetParameter(0,bkg_baseline);
             fit_pp->SetParameter(1, bkg_quad);
             fit_pp->SetParameter(2, bkg_cubic);
+            fit_pp->SetParameter(3, bkg_linear);
             fit_pp->SetParLimits(0, 0.5*bkg_baseline, 2*bkg_baseline);
             fit_pp->SetParLimits(1,0.5*bkg_quad, 2*bkg_quad);
             fit_pp->SetParLimits(2,0.5*bkg_cubic, 2*bkg_cubic);
+            fit_pp->SetParLimits(3,0.5*bkg_linear, 2*bkg_linear);
 
-            hData->Fit(fit_pp,"Q, S, N, R, M");
+            gData->Fit(fit_pp,"Q, S, N, R, M");
             /*TGraph* fitGraph = FitToGraph(fit_pp, kfitMin, kfitMax, nBins);
             fitGraph->SetLineColor(kBlue);
             fitGraph->SetLineWidth(2);
@@ -249,13 +253,14 @@ void CFpp_fitR0() // "main" function
             double chi2 = fit_pp->GetChisquare();
             cout<<"Chi2 = "<<chi2<<std::endl;
             //double ndf = fit_pp->GetNDF();
-            hPosterior_r0->Fill(r0_val,(1./nRep)*TMath::Exp(-0.5*chi2));
-            std::cout<<"posterior value for r0 = "<<r0_val<<" is "<<(1./nRep)*TMath::Exp(-0.5*chi2)<<std::endl;
+            posterior_sum +=TMath::Exp(-0.5*chi2);
+            std::cout<<"posterior value for r0 = "<<r0_val<<" is "<<posterior_sum<<std::endl;
         }
+        gPosterior_r0->SetPoint(index_r, r0_val, posterior_sum/nRep);
     }
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_1000.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_375max.root", "RECREATE");
     outputFile->cd();
-    hPosterior_r0->Write();
+    gPosterior_r0->Write();
     /*for(int i=0; i<fitGraphs.size(); i++){
         TCanvas *cFit = new TCanvas(Form("cFit_%d", i), Form("cFit_%d", i), 800, 600);
         fitGraphs[i]->SetTitle(Form("Fit for repetition %d", i+1));
