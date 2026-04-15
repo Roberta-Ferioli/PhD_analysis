@@ -2,50 +2,34 @@ import ROOT
 from ROOT import TGraph, TH1F, TFile
 import numpy as np
 
-def shortest_interval(graph, alpha=0.68):
-    n_points = graph.GetN()
-    x = np.array([g.GetPointX(i) for i in range(n)])
-    y = np.array([g.GetPointY(i) for i in range(n)])
-    #sort by x
-    idx = np.argsort(x)
-    x = x[idx]
-    y = y[idx]
-    #comulate integral 
-    cum = np.zeros(n)
+import ROOT
 
-    for i in range(1, n):
-        dx = x[i] - x[i-1]
-        area = 0.5 * (y[i] + y[i-1]) * dx
-        cum[i] = cum[i-1] + area
-
-    total = cum[-1]
+def shortest_interval_hist(h, alpha=0.68):
+    total = h.Integral()
     target = alpha * total
-    
-    #scan for shortest interval
-    min_width =float('inf')
+
+    nbins = h.GetNbinsX()
+
+    min_width = float('inf')
     best_low, best_high = None, None
 
-    for i in range(n-1):
+    for i in range(1, nbins + 1):
+        integral = 0.0
 
-        for j in range(i+1, n):
+        for j in range(i, nbins + 1):
+            integral += h.GetBinContent(j)
 
-            area = cum[j] - cum[i]
+            if integral >= target:
+                excess = integral - target
+                bin_content = h.GetBinContent(j)
 
-            if area >= target:
-
-                # interpolazione sull'ultimo segmento
-                excess = area - target
-
-                dx = x[j] - x[j-1]
-                avg_height = 0.5 * (y[j] + y[j-1])
-
-                if avg_height > 0:
-                    delta_x = excess / avg_height
+                if bin_content > 0:
+                    frac = excess / bin_content
                 else:
-                    delta_x = 0.0
+                    frac = 0.0
 
-                high = x[j] - delta_x
-                low = x[i]
+                low = h.GetBinLowEdge(i)
+                high = h.GetBinLowEdge(j + 1) - frac * h.GetBinWidth(j)
 
                 width = high - low
 
@@ -89,21 +73,87 @@ def TGraphToHist(graph):
 
 if __name__ == '__main__':
     inputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_375max.root", "READ")
-    gPosterior_r0 = ROOT.TGraph(inputFile.Get("1"))
-    low, high = shortest_interval(gPosterior_r0, alpha=0.68)
-    print(f"68% shortest interval: [{low:.2f}, {high:.2f}]")
+    if not inputFile or inputFile.IsZombie():
+        raise RuntimeError("File not found or could not be opened")
+    inputFile.ls()
+    keys = inputFile.GetListOfKeys()
+
+    for key in keys:
+        print("Name:", key.GetName(), "Class:", key.GetClassName())
+
+    gPosterior_r0 = key.ReadObj()
+    if not gPosterior_r0:
+        print("Graph not found in the file")
+    print(type(gPosterior_r0))
     hPosterior_r0 = TGraphToHist(gPosterior_r0)
+    low, high = shortest_interval_hist(hPosterior_r0, alpha=0.68)
+    print(f"68% shortest interval: [{low:.4f}, {high:.4f}]")
+
     hPosterior_r0.SetTitle("Posterior distribution for r0 histogram")
     probs = np.array([0.16, 0.84], dtype='d')
     quantiles = np.zeros(2, dtype='d')
 
     hPosterior_r0.GetQuantiles(2, quantiles, probs)
+    mean= hPosterior_r0.GetMean()
+    mode= hPosterior_r0.GetBinCenter(hPosterior_r0.GetMaximumBin())
+    print(f"Mean: {mean:.4f}")
+    print(f"Mode: {mode:.4f}")
+    
 
     q16 = quantiles[0]
     q84 = quantiles[1]
-    print(f"16th percentile: {q16:.2f}")
-    print(f"84th percentile: {q84:.2f}")
+    print(f"16th percentile: {q16:.4f}")
+    print(f"84th percentile: {q84:.4f}")
     print("done")
     
+    outputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/EvalModeUncertanties375.root", "RECREATE")
+    hPosterior_r0.GetXaxis().SetTitle("r (fm)")
+    hPosterior_r0.GetYaxis().SetTitle("P(r0)")
+    hPosterior_r0.Write("hPosterior_r0")
+    gPosterior_r0.Write("gPosterior_r0")
+    canvas=ROOT.TCanvas("c1", "c1", 800, 600)
+    hPosterior_r0.Draw("HIST")
+    lineq16 = ROOT.TLine(q16, 0, q16, hPosterior_r0.GetMaximum())
+    lineq84 = ROOT.TLine(q84, 0, q84, hPosterior_r0.GetMaximum())
+    lineq16.SetLineColor(ROOT.kRed)
+    lineq84.SetLineColor(ROOT.kRed)
+    lineq16.SetLineStyle(2)
+    lineq84.SetLineStyle(9)
+    lineq16.SetLineWidth(2)
+    lineq84.SetLineWidth(2)
+    lineq16.Draw("SAME")
+    lineq84.Draw("SAME")
+    linelow = ROOT.TLine(low, 0, low, hPosterior_r0.GetMaximum())
+    linehigh = ROOT.TLine(high, 0, high, hPosterior_r0.GetMaximum())
+    linelow.SetLineColor(ROOT.kAzure+1)
+    linehigh.SetLineColor(ROOT.kAzure+1)
+    linelow.SetLineStyle(2)
+    linehigh.SetLineStyle(9)
+    linehigh.SetLineWidth(2)
+    linelow.SetLineWidth(2)
+    linelow.Draw("SAME")
+    linehigh.Draw("SAME")
+    linemean = ROOT.TLine(mean, 0, mean, hPosterior_r0.GetMaximum())
+    linemode = ROOT.TLine(mode, 0, mode, hPosterior_r0.GetMaximum())
+    linemean.SetLineColor(ROOT.kGreen+2)
+    linemode.SetLineColor(ROOT.kMagenta+2)
+    linemean.SetLineStyle(1)
+    linemode.SetLineStyle(1)
+    linemean.SetLineWidth(2)
+    linemode.SetLineWidth(2)
+    linemean.Draw("SAME")
+    linemode.Draw("SAME")
+    
+    legend = ROOT.TLegend(0.6, 0.7, 0.9, 0.9)
+    legend.AddEntry(lineq16, "16th percentile", "l")
+    legend.AddEntry(lineq84, "84th percentile", "l")
+    legend.AddEntry(linelow, "0.68 min interval low", "l")
+    legend.AddEntry(linehigh, "0.68 min interval high", "l")
+    legend.AddEntry(linemean, "Mean", "l")
+    legend.AddEntry(linemode, "Mode", "l")
+    legend.Draw("SAME")
+    canvas.Write("Posterior_with_quantiles")
+    outputFile.Close()
+    print("done")
     
     
