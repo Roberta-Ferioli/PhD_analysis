@@ -50,7 +50,7 @@ void BasicFit()
 {
     const double massProton = ParticleMass::MassProton;
     const double mu=massProton/2.; // m1*m2/(m1+m2)
-    const double SourceRadValue=1.249;
+    const double SourceRadValue=1.29;
     const double SourceRadValue_pL = 1.2;
     
     const double lambdaParGen = LambdaParameters_pp::LambdaPar_pp_Gen;
@@ -174,10 +174,10 @@ void BasicFit()
     genModelGraph->SetLineWidth(2);
 
     double kfitMin = 4;
-    double kfitMax = 375;
+    double kfitMax = 375.;
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0");
     TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
-    TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]*(1+[1]*x*x+[2]*x*x*x+[3]*x)", 300., 800.);  // baseline fit
+    TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 300., 800.);  // baseline fit
     pol3_nolinear->SetParameter(0,1.);
     //pol3_nolinear->SetParameter(3,0.);
     gData->Fit(pol3_nolinear,"Q, S, N, R, M");
@@ -198,18 +198,36 @@ void BasicFit()
    
     TF1* fit_pp = new TF1("fit_pp",[&](double* x, double* par) {
             double MOM = x[0];
-            return par[0] *(1 + par[1]*MOM*MOM + par[2]*MOM*MOM*MOM+par[3]*MOM ) *CkDec_pp_Tot.EvalCk(MOM);
+            return (par[0] + par[1]*MOM*MOM/1000000.+ par[2]*MOM*MOM*MOM/1000000000.+par[3]*MOM/1000.) *CkDec_pp_Tot.EvalCk(MOM);
         },
         kfitMin, kfitMax, 4);
+
     fit_pp->SetNpx(1024);
     fit_pp->SetParameter(0,bkg_baseline);
     fit_pp->SetParameter(1, bkg_quad);
     fit_pp->SetParameter(2, bkg_cubic);
     fit_pp->SetParameter(3, linear);
-    fit_pp->SetParLimits(0, 0.5*bkg_baseline, 2*bkg_baseline);
-    fit_pp->SetParLimits(1,0.5*bkg_quad, 2*bkg_quad);
-    fit_pp->SetParLimits(2,0.5*bkg_cubic, 2*bkg_cubic);
-    fit_pp->SetParLimits(3, 0.5*linear, 2*linear);
+    if(fit_pp->GetParameter(0) > 0) {
+        fit_pp->SetParLimits(0, 0.1*bkg_baseline, 10*bkg_baseline);
+    } else {
+        fit_pp->SetParLimits(0, 10*bkg_baseline, 0.1*bkg_baseline);
+    }
+    if(fit_pp->GetParameter(1) > 0) {
+        fit_pp->SetParLimits(1, 0.1*bkg_quad, 10*bkg_quad);
+    } else {
+        fit_pp->SetParLimits(1, 10*bkg_quad, 0.1*bkg_quad);
+    }
+    if(fit_pp->GetParameter(2) > 0) {
+        fit_pp->SetParLimits(2, 0.1*bkg_cubic, 10*bkg_cubic);
+    } else {
+        fit_pp->SetParLimits(2, 10*bkg_cubic, 0.1*bkg_cubic);
+    }
+    if(fit_pp->GetParameter(3) > 0) {
+        fit_pp->SetParLimits(3, 0.1*linear, 10*linear);
+    } else {
+        fit_pp->SetParLimits(3, 10*linear, 0.1*linear);
+    }
+   
 
     gData->Fit(fit_pp,"QMRN+", "", kfitMin, kfitMax);
     std::cout << "Fit parameters: " << std::endl;
@@ -223,7 +241,7 @@ void BasicFit()
     fitGraph->SetLineColor(kBlue);
     fitGraph->SetLineWidth(2);
 
-    TF1* pol3_updated = new TF1("pol3_updated", "[0]*(1+[1]*x*x+[2]*x*x*x+[3]*x)", 4., 600.);
+    TF1* pol3_updated = new TF1("pol3_updated", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 4., 600.);
 
     pol3_updated->SetParameter(0, fit_pp->GetParameter(0));
     pol3_updated->SetParameter(1, fit_pp->GetParameter(1));
@@ -233,7 +251,7 @@ void BasicFit()
     pol3_updated->SetLineColor(kRed);
     pol3_updated->SetLineWidth(2);
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/BasicFitPol3.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/BasicFitPol3New129.root", "RECREATE");
     outputFile->cd();
     gCF_Gen->Write("gCF_Gen");
     genModelGraph->Write("genModelGraph");
