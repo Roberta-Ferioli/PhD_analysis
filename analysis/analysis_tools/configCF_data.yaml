@@ -1,14 +1,14 @@
 files:
-  g1: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root"
-  g2: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root"
-  gData: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_test.root"
+  g1: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_NewErr.root"
+  g2: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_NewErr.root"
+  gData: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_NewErr.root"
 objects:
-  g1: "Ck_pp_fitted_Best"
+  g1: "Ck_pp_fitted"
   g2: "gSystErr"
   gData: "gData"
 
 output:
-  root_file: "../output_files/CF_pp_outputs/CF_pp_final_results/CF_pp_data_fitMathisMethod_test.root"
+  root_file: "../output_files/CF_pp_outputs/CF_pp_final_results/CF_pp_data_fitMathisMethod_NewErr.root"
   canvas_name: "c1"
   save_pdf: false
 

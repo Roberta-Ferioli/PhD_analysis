@@ -1,0 +1,56 @@
+input:
+  band_file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult.root"
+  data_file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_NewErr.root"
+
+objects:
+  data: "gData"
+
+bands:
+  - name: "Baseline"
+    min: "minBaseline"
+    max: "maxBaseline"
+    color: 807
+    alpha: 0.7
+
+  - name: "#splitline{CF model:}{#splitline{pp interaction: Coulomb + AV18}{{p#Lambda interaction: NLO19 (600)}}}"
+    type: "graph"
+    min: "genGraphMin"
+    max: "genGraphMax"
+    color: 819
+    alpha: 0.7
+
+  - name: "Model x Baseline"
+    type: "graph"
+    min: "fitGraphMin"
+    max: "fitGraphMax"
+    color: 862
+    alpha: 0.7
+
+plot:
+  n_points: 250
+  x_range: [0, 1000]
+  y_range: [0., 5.]
+
+axes:
+  title: "Comparison plot"
+  x_title: "k* (MeV/c)"
+  y_title: "C(k*)"
+
+style:
+  data:
+    marker_style: 20
+    marker_size: 1.5
+    color: 1
+
+legend:
+  position: [0.6, 0.7, 0.88, 0.88]
+
+annotation:
+  text: "r^{p-p}_{eff} = 1.245^{+0.014}_{-0.009} fm"
+  x: 0.15
+  y: 0.85
+  size: 0.02
+  color: 1
+
+output:
+  file: "../output_files/CF_pp_outputs/CF_pp_final_results/CF_pp_FinalResults1.root"
