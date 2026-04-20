@@ -72,16 +72,16 @@ def TGraphToHist(graph):
 
 
 if __name__ == '__main__':
-    inputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_140max.root", "READ")
+    inputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_325max_BaselineSavedFinal.root", "READ")
     if not inputFile or inputFile.IsZombie():
         raise RuntimeError("File not found or could not be opened")
-    inputFile.ls()
-    keys = inputFile.GetListOfKeys()
 
-    for key in keys:
-        print("Name:", key.GetName(), "Class:", key.GetClassName())
+    graph_name = "gPosterior_r0"  # ← metti qui il nome vero
 
-    gPosterior_r0 = key.ReadObj()
+    gPosterior_r0 = inputFile.Get(graph_name)
+
+    if not gPosterior_r0:   
+        raise RuntimeError(f"Object '{graph_name}' not found in file")
     if not gPosterior_r0:
         print("Graph not found in the file")
     print(type(gPosterior_r0))
@@ -106,7 +106,7 @@ if __name__ == '__main__':
     print(f"84th percentile: {q84:.4f}")
     print("done")
     
-    outputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/EvalModeUncertanties140.root", "RECREATE")
+    outputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/EvalModeUncertanties325bis.root", "RECREATE")
     hPosterior_r0.GetXaxis().SetTitle("r (fm)")
     hPosterior_r0.GetYaxis().SetTitle("P(r0)")
     hPosterior_r0.Write("hPosterior_r0")

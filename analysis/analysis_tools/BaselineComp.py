@@ -54,11 +54,11 @@ def draw_panel(pad, title, g_prefit, g_lamm, g_lam0, g_lamp):
     legends.append(leg)
 
 def main():
-    f = ROOT.TFile.Open("../output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_375max_BaselineSavedFinal.root")
+    f = ROOT.TFile.Open("../output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_325max_BaselineSavedFinal.root")
     if not f or f.IsZombie():
         raise RuntimeError("File not found")
 
-    output_file = ROOT.TFile("BaselineComparison.root", "RECREATE")
+    output_file = ROOT.TFile("BaselineComparison325.root", "RECREATE")
     output_file.cd()
 
     c = ROOT.TCanvas("c", "c", 1200, 1000)
