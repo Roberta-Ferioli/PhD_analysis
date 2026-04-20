@@ -161,8 +161,8 @@ void CFpp_fitR0() // "main" function
     double LFakeVal=0;
 
     double kfitMin = 0;
-    double kfitMax = 375.;
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_375max_BaselineSavedFinal.root", "RECREATE");
+    double kfitMax = 435.;
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_425max_BaselineSavedFinal.root", "RECREATE");
     outputFile->cd();
 
     TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 300., 800.);  // baseline fit
