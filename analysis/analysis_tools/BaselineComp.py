@@ -33,9 +33,9 @@ def draw_panel(pad, title, g_prefit, g_lamm, g_lam0, g_lamp):
     g_prefit.Draw("A3")
 
     if title == "Baseline":
-        g_prefit.GetYaxis().SetRangeUser(0.90, 1.2)
+        g_prefit.GetYaxis().SetRangeUser(1.22, 1.28)
     else:
-        g_prefit.GetYaxis().SetRangeUser(-0.001, 0.001)
+        g_prefit.GetYaxis().SetRangeUser(-10., 10.)
 
     g_lamm.Draw("P SAME")
     g_lam0.Draw("P SAME")
@@ -54,17 +54,18 @@ def draw_panel(pad, title, g_prefit, g_lamm, g_lam0, g_lamp):
     legends.append(leg)
 
 def main():
-    f = ROOT.TFile.Open("../output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_425max_BaselineSavedFinal.root")
+    f = ROOT.TFile.Open("../output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_375max_Pol3castHist.root")
     if not f or f.IsZombie():
         raise RuntimeError("File not found")
 
-    output_file = ROOT.TFile("../output_files/CF_pp_outputs/CF_pp_final_steps/BaselineComparison425.root", "RECREATE")
+    output_file = ROOT.TFile("../output_files/CF_pp_outputs/CF_pp_final_results/BaselineComparison375HistPol3cast.root", "RECREATE")
     output_file.cd()
 
     c = ROOT.TCanvas("c", "c", 1200, 1000)
     c.Divide(2, 2)
 
-    base_names = ["Baseline", "Quadratic", "Cubic", "Linear"]
+    #base_names = ["Baseline", "Quadratic", "Cubic", "Linear"] #complete pol3
+    base_names = ["Baseline", "Quadratic", "Cubic"] #without linear term pol3
 
     for i, base in enumerate(base_names, start=1):
         pad = c.cd(i)

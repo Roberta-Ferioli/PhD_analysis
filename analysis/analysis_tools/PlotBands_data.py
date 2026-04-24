@@ -1,16 +1,29 @@
 import ROOT
 import yaml
+import ctypes
 
+
+# =========================
+# YAML
+# =========================
 def load_yaml(path):
     with open(path, "r") as f:
         return yaml.safe_load(f)
 
+
+# =========================
+# ROOT GETTER
+# =========================
 def get_obj(f, name):
     obj = f.Get(name)
     if not obj:
-        raise RuntimeError(f"Object '{name}' not found")
+        raise RuntimeError(f"Object '{name}' not found in file {f.GetName()}")
     return obj
 
+
+# =========================
+# BAND
+# =========================
 def make_band(obj_min, obj_max, n_points, xmin, xmax):
     xs = [xmin + i*(xmax-xmin)/(n_points-1) for i in range(n_points)]
 
@@ -30,89 +43,234 @@ def make_band(obj_min, obj_max, n_points, xmin, xmax):
 
     return g
 
+
 def style_band(g, color, alpha):
     g.SetFillColorAlpha(color, alpha)
     g.SetLineColor(color)
 
+
+# =========================
+# DATA STYLE
+# =========================
 def style_data(g, cfg):
     g.SetMarkerStyle(cfg["marker_style"])
     g.SetMarkerSize(cfg["marker_size"])
     g.SetMarkerColor(cfg["color"])
     g.SetLineColor(cfg["color"])
-    
-def draw_annotation(cfg):
-    ann = cfg.get("annotation", None)
-    if not ann:
-        return
 
-    latex = ROOT.TLatex()
-    latex.SetNDC(True)
 
-    latex.SetTextSize(ann.get("size", 0.03))
-    latex.SetTextColor(ann.get("color", 1))
-    latex.DrawLatex(ann["x"], ann["y"], ann["text"])
+# =========================
+# MODEL GRAPH
+# =========================
+def band_to_graph_errors(obj_min, obj_max, g_data):
+    n = g_data.GetN()
+    g_model = ROOT.TGraphErrors(n)
 
+    for i in range(n):
+        x = ctypes.c_double(0.0)
+        y = ctypes.c_double(0.0)
+
+        g_data.GetPoint(i, x, y)
+        x_val = float(x.value)
+
+        ymin = obj_min.Eval(x_val)
+        ymax = obj_max.Eval(x_val)
+
+        ymid = 0.5 * (ymin + ymax)
+        err = 0.5 * abs(ymax - ymin)
+
+        g_model.SetPoint(i, x_val, ymid)
+        g_model.SetPointError(i, 0, err)
+
+    return g_model
+
+
+# =========================
+# PULL
+# =========================
+def make_pull_graph(g_data, g_model):
+    n = g_data.GetN()
+    g_pull = ROOT.TGraph(n)
+
+    for i in range(n):
+
+        x = ctypes.c_double(0.0)
+        y_d = ctypes.c_double(0.0)
+        y_m = ctypes.c_double(0.0)
+
+        g_data.GetPoint(i, x, y_d)
+        g_model.GetPoint(i, x, y_m)
+
+        x_val = float(x.value)
+        yd = float(y_d.value)
+        ym = float(y_m.value)
+
+        err_data = g_data.GetErrorY(i) if hasattr(g_data, "GetErrorY") else 0.0
+        err_model = g_model.GetErrorY(i)
+
+        sigma = (err_data**2 + err_model**2) ** 0.5
+
+        pull = (yd - ym) / sigma if sigma > 0 else 0.0
+
+        g_pull.SetPoint(i, x_val, pull)
+
+    return g_pull
+
+
+# =========================
+# MAIN
+# =========================
 def main():
+
     cfg = load_yaml("PlotBands_data.yaml")
 
-    f_band = ROOT.TFile.Open(cfg["input"]["band_file"])
+    # ===== DATA =====
     f_data = ROOT.TFile.Open(cfg["input"]["data_file"])
-
     g_data = get_obj(f_data, cfg["objects"]["data"])
 
     n = cfg["plot"]["n_points"]
-    xmin, xmax = cfg["plot"]["x_range"]
+    xmin_plot, xmax_plot = cfg["plot"]["x_range"]
 
-    # crea tutte le bande dinamicamente
-    band_objects = []
+    # ===== FILE CACHE =====
+    file_cache = {}
+
+    def get_file(path):
+        if path not in file_cache:
+            f = ROOT.TFile.Open(path)
+            if not f or f.IsZombie():
+                raise RuntimeError(f"Cannot open file: {path}")
+            file_cache[path] = f
+        return file_cache[path]
+
+    # =========================
+    # LOAD BANDS
+    # =========================
+    bands = []
 
     for band_cfg in cfg["bands"]:
+
+        f_band = get_file(band_cfg["file"])
         obj_min = get_obj(f_band, band_cfg["min"])
         obj_max = get_obj(f_band, band_cfg["max"])
 
-        band = make_band(obj_min, obj_max, n, xmin, xmax)
+        band = make_band(obj_min, obj_max, n, xmin_plot, xmax_plot)
         style_band(band, band_cfg["color"], band_cfg["alpha"])
 
-        band_objects.append((band, band_cfg["name"]))
+        bands.append((band, band_cfg))
+
+    # =========================
+    # CANVAS
+    # =========================
+    c = ROOT.TCanvas("c", cfg["axes"]["title"], 900, 800)
+
+    pad1 = ROOT.TPad("pad1", "", 0, 0.30, 1, 1.0)
+    pad2 = ROOT.TPad("pad2", "", 0, 0.00, 1, 0.30)
+
+    pad1.SetBottomMargin(0.02)
+    pad2.SetTopMargin(0.02)
+    pad2.SetBottomMargin(0.30)
+
+    pad1.Draw()
+    pad2.Draw()
+
+    # =========================
+    # PAD 1
+    # =========================
+    pad1.cd()
 
     style_data(g_data, cfg["style"]["data"])
-
-    c = ROOT.TCanvas("c", cfg["axes"]["title"], 800, 600)
 
     g_data.SetTitle(cfg["axes"]["title"])
     g_data.GetXaxis().SetTitle(cfg["axes"]["x_title"])
     g_data.GetYaxis().SetTitle(cfg["axes"]["y_title"])
 
+    g_data.GetXaxis().SetLimits(xmin_plot, xmax_plot)
+
     if "y_range" in cfg["plot"]:
         g_data.GetYaxis().SetRangeUser(*cfg["plot"]["y_range"])
-    if "x_range" in cfg["plot"]:
-        g_data.GetXaxis().SetLimits(*cfg["plot"]["x_range"])
 
     g_data.Draw("AP")
 
-    # disegna bande (ordine YAML = ordine layering)
-    for band, _ in band_objects:
+    for band, _ in bands:
         band.Draw("F SAME")
 
     g_data.Draw("P SAME")
 
-    # legenda
-    x1,y1,x2,y2 = cfg["legend"]["position"]
-    leg = ROOT.TLegend(x1,y1,x2,y2)
+    leg = ROOT.TLegend(*cfg["legend"]["position"])
     leg.SetBorderSize(0)
     leg.SetFillStyle(0)
 
     leg.AddEntry(g_data, "Data", "pe")
-    for band, name in band_objects:
-        leg.AddEntry(band, name, "f")
+    for band, cfg_band in bands:
+        leg.AddEntry(band, cfg_band["name"], "f")
 
     leg.Draw()
-    draw_annotation(cfg)
 
+    # =========================
+    # PAD 2 (FIXED)
+    # =========================
+    pad2.cd()
+    pad2.SetGridy()
+
+    # frame
+    frame = ROOT.TH1F("frame_pull", "", 100, xmin_plot, xmax_plot)
+    frame.SetMinimum(-5)
+    frame.SetMaximum(5)
+
+    frame.GetXaxis().SetTitle(cfg["axes"]["x_title"])
+    frame.GetYaxis().SetTitle("n#sigma")
+
+    frame.GetXaxis().SetLabelSize(0.10)
+    frame.GetXaxis().SetTitleSize(0.12)
+    frame.GetYaxis().SetLabelSize(0.08)
+    frame.GetYaxis().SetTitleSize(0.10)
+
+    frame.Draw()
+
+    # store graphs
+    pull_graphs = []
+
+    for band, cfg_band in bands:
+
+        f_band = get_file(cfg_band["file"])
+        obj_min = get_obj(f_band, cfg_band["min"])
+        obj_max = get_obj(f_band, cfg_band["max"])
+
+        g_model = band_to_graph_errors(obj_min, obj_max, g_data)
+        g_pull = make_pull_graph(g_data, g_model)
+
+        g_pull.SetMarkerStyle(20)
+        g_pull.SetMarkerSize(0.9)
+        g_pull.SetMarkerColor(cfg_band["color"])
+        g_pull.SetLineColor(cfg_band["color"])
+
+        pull_graphs.append((g_pull, cfg_band["name"]))
+
+    # draw all
+    legend_pull = ROOT.TLegend(0.7, 0.6, 0.88, 0.88)
+    legend_pull.SetBorderSize(0)
+    legend_pull.SetFillStyle(0)
+
+    for g_pull, name in pull_graphs:
+        g_pull.Draw("P SAME")
+        legend_pull.AddEntry(g_pull, name, "p")
+
+    # zero line
+    line = ROOT.TLine(xmin_plot, 0, xmax_plot, 0)
+    line.SetLineStyle(2)
+    line.Draw()
+
+    legend_pull.Draw()
+
+    # =========================
+    # OUTPUT
+    # =========================
     fout = ROOT.TFile(cfg["output"]["file"], "RECREATE")
     c.Write()
     fout.Close()
+
     print("done")
+
 
 if __name__ == "__main__":
     main()

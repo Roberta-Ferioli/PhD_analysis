@@ -1,33 +1,60 @@
 input:
-  band_file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult.root"
   data_file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_NewErr.root"
 
 objects:
   data: "gData"
 
 bands:
-  - name: "Baseline"
-    min: "minBaseline"
-    max: "maxBaseline"
-    color: 807
-    alpha: 0.7
+  # - name: "Baseline - pol3"
+  #   file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHist.root"
+  #   min: "baselineMin"
+  #   max: "baselineMax"
+  #   color: 807
+  #   alpha: 0.7
 
-  - name: "#splitline{CF model:}{#splitline{pp interaction: Coulomb + AV18}{{p#Lambda interaction: NLO19 (600)}}}"
-    type: "graph"
+  # - name: "Baseline - pol3 no linear term"
+  #   file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistcast.root"
+  #   min: "baselineMin"
+  #   max: "baselineMax"
+  #   color: 800
+  #   alpha: 0.7
+    # - name: "#splitline{CF model r0 with pol3 without linear term:}{#splitline{pp interaction: Coulomb + AV18}{{p#Lambda interaction: NLO19 (600)}}}"
+  #   file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistcast.root"
+  #   min: "genGraphMin"
+  #   max: "genGraphMax"
+  #   color: 819
+  #   alpha: 0.7
+
+  - name: "#splitline{CF model}{#splitline{pp interaction: Coulomb + AV18}{{p#Lambda interaction: NLO19 (600)}}}"
+    file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistTotSyst.root"
     min: "genGraphMin"
     max: "genGraphMax"
     color: 819
     alpha: 0.7
 
   - name: "Model x Baseline"
-    type: "graph"
+    file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistTotSyst.root"
     min: "fitGraphMin"
     max: "fitGraphMax"
     color: 862
     alpha: 0.7
 
+  - name: "Baseline: pol3"
+    file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistTotSyst.root"
+    min: "baselineMin"
+    max: "baselineMax"
+    color: 807
+    alpha: 0.7
+
+  - name: "Baseline: pol3 WoLT"
+    file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistTotSyst.root"
+    min: "baselineMinNoLin"
+    max: "baselineMaxNoLin"
+    color: 800
+    alpha: 0.7
+
 plot:
-  n_points: 250
+  n_points: 250   # FIXED (was 250e)
   x_range: [0, 1000]
   y_range: [0., 5.]
 
@@ -46,11 +73,26 @@ legend:
   position: [0.6, 0.7, 0.88, 0.88]
 
 annotation:
-  text: "r^{p-p}_{eff} = 1.245^{+0.014}_{-0.009} fm"
-  x: 0.15
-  y: 0.85
-  size: 0.02
-  color: 1
+  - text: "r^{p-p}_{eff} = 1.267^{+0.005}_{-0.007} fm (with pol3 baseline)"
+    x: 0.15
+    y: 0.85
+    size: 0.02
+    color: 1
+
+  - text: "r^{p-p}_{eff} = 1.233^{+0.004}_{-0.002} fm (with pol3 baseline without linear term)"
+    x: 0.15
+    y: 0.80
+    size: 0.02
+    color: 1
+
+chi2:
+  enabled: true
+
+  # Options:
+  # - specific band name → compute only that
+  # - "ALL" → compute for all bands (recommended)
+  band: "Model x Baseline"
+  x_range: [4.0, 375.]
 
 output:
-  file: "../output_files/CF_pp_outputs/CF_pp_final_results/CF_pp_FinalResults1.root"
+  file: "../output_files/CF_pp_outputs/CF_pp_final_results/CF_pp_FinalResults_FinalFit.root"
