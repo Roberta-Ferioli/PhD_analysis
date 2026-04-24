@@ -46,7 +46,7 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 
 void FinalResult()
 {
-        const double massProton = ParticleMass::MassProton;
+    const double massProton = ParticleMass::MassProton;
     const double mu12=massProton/2.; // m1*m2/(m1+m2)
     const double SourceRadValue_pL = 1.2;
 
@@ -114,16 +114,20 @@ void FinalResult()
 
     //***************************** CF proton-proton max and min values *****************************************
     std::vector<double> lambda_variations = {0.9,1.0,1.1}; //lambdapar
+    //std::vector<double> lambda_variations = {1.0}; //lambdapar
     const int nRep=3;
     double lCOeff=0;
     std::vector<double> r0Values = {1.233,1.2672};//{1.2356,1.2563}; //r0
+    const int n_r0var = r0Values.size();
     double r0_val=0;
     std::vector<double> fitParMinlin = {1.04,0.7,-0.05,-0.3}; //4 paramters pol3
     std::vector<double> fitParMaxlin = {1.1,1.8,-1.,-0.8}; //4 parameters pol3
     std::vector<double> fitParMinNolin = {1.02,-1.3,2.2};  //3 parameters pol3 without linear term
     std::vector<double> fitParMaxNolin = {1.04,-0.8,3.}; //3 parameters pol
     std::vector<double> fit_range_max = {375., 325.,425.}; //max fit range for the two r0 values
-    const int nIntervals =3;
+    const int nIntervals = fit_range_max.size();
+    const int nTypeFits = 2; // fit with pol3 with and without linear term    
+
 
     TFile *outfile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistTotSyst.root", "RECREATE");
     outfile->cd();
@@ -150,6 +154,7 @@ void FinalResult()
     TGraph* baselineMax = new TGraph(nBins);
     TGraph* baselineMinNoLin = new TGraph(nBins);
     TGraph* baselineMaxNoLin = new TGraph(nBins);
+    TH2F* hCf_kstar = new TH2F("hCf_kstar","hCf_kstar", nBins, kMin, kMax, 200, 0., 4.); // histogram to store the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final result    
 
     for(int index_r=0; index_r<r0Values.size(); index_r++){
          r0_val = r0Values[index_r];
@@ -253,7 +258,7 @@ void FinalResult()
                     //std::cout<<"Fit results for r0: "<<r0_val<<" and lambda variation: "<<lCoeff<<std::endl;
                     //std::cout<<"Baseline: "<<fit_pp->GetParameter(0)<<" Quadratic: "<<fit_pp->GetParameter(1)<<" Cubic: "<<fit_pp->GetParameter(2)<<" Linear: "<<fit_pp->GetParameter(3)<<std::endl;
                 
-                    TGraph* fitGraph = FitToGraph(fit_pp, kfitMin, kfitMax, nBins);
+                    TGraph* fitGraph = FitToGraph(fit_pp, 0., 1000., nBins);
                     fitGraphs.push_back(fitGraph);
 
                     //delete fit_pp;
@@ -264,28 +269,39 @@ void FinalResult()
             }
         }
     }
+    std::cout<<"numbero of graph"<<fitGraphs.size()<<std::endl;
+    std::cout<<"numero di modelli"<<genModelGraphs.size()<<std::endl;
+    std::cout<<"number of fit functions with linear term: "<<fitBaselineFuncPol3.size()<<std::endl;
+    std::cout<<"number of fit functions without linear term: "<<fitBaselineFuncPol3NoLin.size()<<std::endl;
     std::cout<<"finished loop on variations"<<std::endl;
     // take minimun and maximun of each point of CF and model
     for(int index_point=0; index_point<nBins; index_point++){
         double genMin = 999;
         double genMax = -999;
-        double fitMin = 999;
-        double fitMax = -999;
+        //double fitMin = 999;
+        //double fitMax = -999;
         double baselineMinVal = 999;
         double baselineMinValnolin = 999;
         double baselineMaxVal = -999;
         double baselineMaxValnolin = -999;
-        for(int index_graph=0; index_graph<genModelGraphs.size(); index_graph++){
-            double genVal = genModelGraphs[index_graph]->Eval(genModelGraphs[index_graph]->GetX()[index_point]);
+        for(int index_graph=0; index_graph<fitGraphs.size(); index_graph++){
+            if(index_graph < genModelGraphs.size()){
+                double genVal = genModelGraphs[index_graph]->Eval(genModelGraphs[index_graph]->GetX()[index_point]);
+                if(genVal<genMin) genMin=genVal;
+                if(genVal>genMax) genMax=genVal;
+            }
             double fitVal = fitGraphs[index_graph]->Eval(fitGraphs[index_graph]->GetX()[index_point]);
             //TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
             //fitFuncBaseline->SetParameter(3, fitBaselineFunc[index_graph]->GetParameter(3));
-            if(genVal<genMin) genMin=genVal;
-            if(genVal>genMax) genMax=genVal;
-            if(fitVal<fitMin) fitMin=fitVal;
-            if(fitVal>fitMax) fitMax=fitVal;
-
+            //if(fitVal<fitMin) fitMin=fitVal; //for total CF better take quantiles of obtained distribution
+            //if(fitVal>fitMax) fitMax=fitVal;
             double x=fitGraphs[index_graph]->GetX()[index_point];
+            printf("%d %d %.2f\n", index_point, index_graph, x);
+            hCf_kstar->Fill(x, fitVal); // fill the histogram with the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final result
+
+
+
+            
 
             if(baselineType[index_graph]==0){ // if the fit type is the one with the linear term
                 TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
@@ -309,8 +325,8 @@ void FinalResult()
         }
         genGraphMin->SetPoint(index_point, genModelGraphs[0]->GetX()[index_point], genMin);
         genGraphMax->SetPoint(index_point, genModelGraphs[0]->GetX()[index_point], genMax);
-        fitGraphMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMin);
-        fitGraphMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMax);
+        //fitGraphMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMin);
+        //fitGraphMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMax);
         baselineMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMinVal);
         baselineMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMaxVal);
         baselineMinNoLin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMinValnolin);
@@ -332,6 +348,7 @@ void FinalResult()
     baselineMaxNoLin->SetName("baselineMaxNoLin");
     baselineMinNoLin->Write("baselineMinNoLin");
     baselineMaxNoLin->Write("baselineMaxNoLin");
+    hCf_kstar->Write("hCf_kstar");
     outfile->Close();
     std::cout<<"finished saving graphs"<<std::endl;
 }
