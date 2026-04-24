@@ -116,20 +116,17 @@ void FinalResult()
     std::vector<double> lambda_variations = {0.9,1.0,1.1}; //lambdapar
     const int nRep=3;
     double lCOeff=0;
-    std::vector<double> r0Values = {1.2356,1.2598}; //r0
+    std::vector<double> r0Values = {1.233,1.2672};//{1.2356,1.2563}; //r0
     double r0_val=0;
-    std::vector<double> fitParMin = {1.0723,1.051,-0.162,-0.518};
-    std::vector<double> fitParMax = {1.082,1.478,-0.60,-0.626};
+    std::vector<double> fitParMinlin = {1.04,0.7,-0.05,-0.3}; //4 paramters pol3
+    std::vector<double> fitParMaxlin = {1.1,1.8,-1.,-0.8}; //4 parameters pol3
+    std::vector<double> fitParMinNolin = {1.02,-1.3,2.2};  //3 parameters pol3 without linear term
+    std::vector<double> fitParMaxNolin = {1.04,-0.8,3.}; //3 parameters pol
+    std::vector<double> fit_range_max = {375., 325.,425.}; //max fit range for the two r0 values
+    const int nIntervals =3;
 
-    TFile *outfile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult.root", "RECREATE");
+    TFile *outfile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultHistTotSyst.root", "RECREATE");
     outfile->cd();
-
-    TF1 *minBaseline = new TF1("minBaseline","[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000. +[3]*x/1000.",kMin,kMax); //to save max different in baseline
-    TF1 *maxBaseline = new TF1("maxBaseline","[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000. +[3]*x/1000.",kMin,kMax);
-    minBaseline->SetParameters(fitParMin.data());
-    maxBaseline->SetParameters(fitParMax.data());
-    minBaseline->Write("minBaseline");
-    maxBaseline->Write("maxBaseline");
 
     double LGenVal=0;
     double LppLVal=0;
@@ -137,14 +134,22 @@ void FinalResult()
     double LFakeVal=0;
 
     double kfitMin = 0;
-    double kfitMax = 375.;
+    double kfitMax = 375.;//std::min(fit_range_max[0], fit_range_max[1]); // to have the same fit range for the two r0 values, we take the minimum of the two max fit ranges. This is to ensure that the fit results are comparable, as the fit range can have an impact on the fit results. For the final result, we can then choose to use different fit ranges for the two r0 values, based on the stability of the fit results in different ranges.
+    //double kfitMax = 375.;
 
     std::vector<TGraph*> genModelGraphs;
     std::vector<TGraph*> fitGraphs;
+    std::vector<TF1*> fitBaselineFuncPol3;
+    std::vector<TF1*> fitBaselineFuncPol3NoLin;
+    std::vector<double> baselineType;
     TGraph* genGraphMin = new TGraph(nBins);
     TGraph* genGraphMax = new TGraph(nBins);
     TGraph* fitGraphMin = new TGraph(nBins);
     TGraph* fitGraphMax = new TGraph(nBins);
+    TGraph* baselineMin = new TGraph(nBins);
+    TGraph* baselineMax = new TGraph(nBins);
+    TGraph* baselineMinNoLin = new TGraph(nBins);
+    TGraph* baselineMaxNoLin = new TGraph(nBins);
 
     for(int index_r=0; index_r<r0Values.size(); index_r++){
          r0_val = r0Values[index_r];
@@ -188,31 +193,76 @@ void FinalResult()
                 genModelGraph->SetPoint(index_point, CkDec_pp.GetCk()->GetBinCenter(0,index_point),CkDec_pp.EvalCk(CkDec_pp.GetCk()->GetBinCenter(0,index_point)));
             }
             genModelGraphs.push_back(genModelGraph);
+            for(int index_interval=0; index_interval<nIntervals; index_interval++){
+                kfitMax = fit_range_max[index_interval];
+                for(int index_fit=0; index_fit<=1; index_fit++){ 
+                    TF1* fit_pp = nullptr;
+                    if(index_fit==0){
+                        fit_pp = new TF1("fit_pp", // fit with a neutered pol3 complete
+                            [&](double* x, double* par) {
+                                double MOM = x[0];
+                                return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM*MOM*MOM/1000000000. + par[3]*MOM/1000.) *CkDec_pp.EvalCk(MOM);
+                            //return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM*MOM*MOM/1000000000.) *CkDec_pp.EvalCk(MOM);
+                        }, 
+                        kfitMin, kfitMax, 4);
+                        fit_pp->SetNpx(1024);
+                        fit_pp->SetParameter(0, (fitParMinlin[0]+ fitParMaxlin[0])/2.); // start from the middle of the range for the baseline parameter
+                        fit_pp->SetParameter(1, (fitParMinlin[1]+ fitParMaxlin[1])/2.); // start from the middle of the range for the quadratic parameter
+                        fit_pp->SetParameter(2, (fitParMinlin[2]+ fitParMaxlin[2])/2.); // start from the middle of the range for the cubic parameter
+                        fit_pp->SetParameter(3, (fitParMinlin[3]+ fitParMaxlin[3])/2.); // start from the middle of the range for the linear parameter
+                        if(fitParMaxlin[3]>fitParMinlin[3]) fit_pp->SetParLimits(3, fitParMinlin[3], fitParMaxlin[3]);
+                        else fit_pp->SetParLimits(3, fitParMaxlin[3], fitParMinlin[3]);
+                        if(fitParMaxlin[0]>fitParMinlin[0]) fit_pp->SetParLimits(0, fitParMinlin[0], fitParMaxlin[0]);
+                        else fit_pp->SetParLimits(0, fitParMaxlin[0], fitParMinlin[0]);
+                        if(fitParMaxlin[1]>fitParMinlin[1]) fit_pp->SetParLimits(1, fitParMinlin[1], fitParMaxlin[1]);
+                        else fit_pp->SetParLimits(1, fitParMaxlin[1], fitParMinlin[1]);
+                        if(fitParMaxlin[2]>fitParMinlin[2]) fit_pp->SetParLimits(2, fitParMinlin[2], fitParMaxlin[2]);
+                        else fit_pp->SetParLimits(2, fitParMaxlin[2], fitParMinlin[2]);
+                        baselineType.push_back(0); // to identify the fit type for the final plot of the baseline variation
+                    }else{
+                    fit_pp = new TF1("fit_pp", // fit with a plo3 without linear term
+                        [&](double* x, double* par) {
+                            double MOM = x[0];
+                            return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM*MOM*MOM/1000000000.) *CkDec_pp.EvalCk(MOM);
+                        }, 
+                        kfitMin, kfitMax, 3);
 
-            TF1* fit_pp = new TF1("fit_pp", // fit with a neutered pol3, no linear term
-                [&](double* x, double* par) {
-                    double MOM = x[0];
-                    return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM*MOM*MOM/1000000000. + par[3]*MOM/1000.) *CkDec_pp.EvalCk(MOM);
-                }, 
-                kfitMin, kfitMax, 4);
-            fit_pp->SetNpx(1024);
-            fit_pp->SetParameter(0, (fitParMin[0]+fitParMax[0])/2.); // start from the middle of the range for the baseline parameter
-            fit_pp->SetParameter(1, (fitParMin[1]+fitParMax[1])/2.); // start from the middle of the range for the quadratic parameter
-            fit_pp->SetParameter(2, (fitParMin[2]+fitParMax[2])/2.); // start from the middle of the range for the cubic parameter
-            fit_pp->SetParameter(3, (fitParMin[3]+fitParMax[3])/2.); // start from the middle of the range for the linear parameter
+                        fit_pp->SetNpx(1024);
+                        fit_pp->SetParameter(0, (fitParMinNolin[0]+ fitParMaxNolin[0])/2.); // start from the middle of the range for the baseline parameter
+                        fit_pp->SetParameter(1, (fitParMinNolin[1]+ fitParMaxNolin[1])/2.); // start from the middle of the range for the quadratic parameter
+                        fit_pp->SetParameter(2, (fitParMinNolin[2]+ fitParMaxNolin[2])/2.); // start from the middle of the range for the cubic parameter
+                            
 
-            gData->Fit(fit_pp,"Q, S, N, R, M");
-            std::cout<<"Fit results for r0: "<<r0_val<<" and lambda variation: "<<lCoeff<<std::endl;
-            std::cout<<"Baseline: "<<fit_pp->GetParameter(0)<<" Quadratic: "<<fit_pp->GetParameter(1)<<" Cubic: "<<fit_pp->GetParameter(2)<<" Linear: "<<fit_pp->GetParameter(3)<<std::endl;
-        
-            TGraph* fitGraph = FitToGraph(fit_pp, kfitMin, kfitMax, nBins);
-            fitGraphs.push_back(fitGraph);
+                        if(fitParMaxNolin[0]>fitParMinNolin[0]) fit_pp->SetParLimits(0, fitParMinNolin[0], fitParMaxNolin[0]);
+                        else fit_pp->SetParLimits(0, fitParMaxNolin[0], fitParMinNolin[0]);
+                        if(fitParMaxNolin[1]>fitParMinNolin[1]) fit_pp->SetParLimits(1, fitParMinNolin[1], fitParMaxNolin[1]);
+                        else fit_pp->SetParLimits(1, fitParMaxNolin[1], fitParMinNolin[1]);
+                        if(fitParMaxNolin[2]>fitParMinNolin[2]) fit_pp->SetParLimits(2, fitParMinNolin[2], fitParMaxNolin[2]);
+                        else fit_pp->SetParLimits(2, fitParMaxNolin[2], fitParMinNolin[2]);
+                        baselineType.push_back(1); // to identify the fit type for the final plot of the baseline variation
+                    }
+             
+                    hData->Fit(fit_pp,"Q, S, N, R, M");
+                    if (index_fit == 0) {
+                        fitBaselineFuncPol3.push_back(fit_pp); // save the baseline function for later use in the final plot of the baseline variation
+                        fitBaselineFuncPol3NoLin.push_back(nullptr); // to keep the same size of the two vectors for the baseline functions, we push a nullptr in the vector of the fit functions without linear term when the fit function has the linear term
+                    } else {
+                        fitBaselineFuncPol3NoLin.push_back(fit_pp); // save the baseline function for later use in the final plot of the baseline variation
+                        fitBaselineFuncPol3.push_back(nullptr); // to keep the same size of the two vectors for the baseline functions, we push a nullptr in the vector of the fit functions with linear term when the fit function has no linear term
+                    }
+                    //std::cout<<"Fit results for r0: "<<r0_val<<" and lambda variation: "<<lCoeff<<std::endl;
+                    //std::cout<<"Baseline: "<<fit_pp->GetParameter(0)<<" Quadratic: "<<fit_pp->GetParameter(1)<<" Cubic: "<<fit_pp->GetParameter(2)<<" Linear: "<<fit_pp->GetParameter(3)<<std::endl;
+                
+                    TGraph* fitGraph = FitToGraph(fit_pp, kfitMin, kfitMax, nBins);
+                    fitGraphs.push_back(fitGraph);
 
-            //delete fit_pp;
-            //delete genModelGraph;
-            //delete fitGraph;
-            std::cout<<"finished fit for r0: "<<r0_val<<" and lambda variation: "<<lCoeff<<std::endl;
-         }
+                    //delete fit_pp;
+                    //delete genModelGraph;
+                    //delete fitGraph;
+                    std::cout<<"finished fit for r0: "<<r0_val<<" and lambda variation: "<<lCoeff<<" and fit range max: "<<kfitMax<<"and fit type: "<<index_fit<<std::endl;
+                }
+            }
+        }
     }
     std::cout<<"finished loop on variations"<<std::endl;
     // take minimun and maximun of each point of CF and model
@@ -221,18 +271,50 @@ void FinalResult()
         double genMax = -999;
         double fitMin = 999;
         double fitMax = -999;
+        double baselineMinVal = 999;
+        double baselineMinValnolin = 999;
+        double baselineMaxVal = -999;
+        double baselineMaxValnolin = -999;
         for(int index_graph=0; index_graph<genModelGraphs.size(); index_graph++){
             double genVal = genModelGraphs[index_graph]->Eval(genModelGraphs[index_graph]->GetX()[index_point]);
             double fitVal = fitGraphs[index_graph]->Eval(fitGraphs[index_graph]->GetX()[index_point]);
+            //TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
+            //fitFuncBaseline->SetParameter(3, fitBaselineFunc[index_graph]->GetParameter(3));
             if(genVal<genMin) genMin=genVal;
             if(genVal>genMax) genMax=genVal;
             if(fitVal<fitMin) fitMin=fitVal;
             if(fitVal>fitMax) fitMax=fitVal;
+
+            double x=fitGraphs[index_graph]->GetX()[index_point];
+
+            if(baselineType[index_graph]==0){ // if the fit type is the one with the linear term
+                TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
+                fitFuncBaseline->SetParameter(0, fitBaselineFuncPol3[index_graph]->GetParameter(0));
+                fitFuncBaseline->SetParameter(1, fitBaselineFuncPol3[index_graph]->GetParameter(1));
+                fitFuncBaseline->SetParameter(2, fitBaselineFuncPol3[index_graph]->GetParameter(2));
+                fitFuncBaseline->SetParameter(3, fitBaselineFuncPol3[index_graph]->GetParameter(3));
+                double baselineVal = fitFuncBaseline->Eval(x);
+                if(baselineVal<baselineMinVal) baselineMinVal=baselineVal;
+                if(baselineVal>baselineMaxVal) baselineMaxVal=baselineVal;
+
+            }else{ // if the fit type is the one without the linear term
+                TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000.", kfitMin, kfitMax);
+                fitFuncBaseline->SetParameter(0, fitBaselineFuncPol3NoLin[index_graph]->GetParameter(0));
+                fitFuncBaseline->SetParameter(1, fitBaselineFuncPol3NoLin[index_graph]->GetParameter(1));
+                fitFuncBaseline->SetParameter(2, fitBaselineFuncPol3NoLin[index_graph]->GetParameter(2));
+                double baselineVal = fitFuncBaseline->Eval(x);
+                if(baselineVal<baselineMinValnolin) baselineMinValnolin=baselineVal;
+                if(baselineVal>baselineMaxValnolin) baselineMaxValnolin=baselineVal;
+            }
         }
         genGraphMin->SetPoint(index_point, genModelGraphs[0]->GetX()[index_point], genMin);
         genGraphMax->SetPoint(index_point, genModelGraphs[0]->GetX()[index_point], genMax);
         fitGraphMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMin);
         fitGraphMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMax);
+        baselineMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMinVal);
+        baselineMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMaxVal);
+        baselineMinNoLin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMinValnolin);
+        baselineMaxNoLin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMaxValnolin);
     }
     genGraphMin->SetName("genGraphMin");
     genGraphMax->SetName("genGraphMax");
@@ -242,6 +324,14 @@ void FinalResult()
     genGraphMax->Write("genGraphMax");
     fitGraphMin->Write("fitGraphMin");
     fitGraphMax->Write("fitGraphMax");
+    baselineMin->SetName("baselineMin");
+    baselineMax->SetName("baselineMax");
+    baselineMin->Write("baselineMin");
+    baselineMax->Write("baselineMax");
+    baselineMinNoLin->SetName("baselineMinNoLin");
+    baselineMaxNoLin->SetName("baselineMaxNoLin");
+    baselineMinNoLin->Write("baselineMinNoLin");
+    baselineMaxNoLin->Write("baselineMaxNoLin");
     outfile->Close();
     std::cout<<"finished saving graphs"<<std::endl;
 }
