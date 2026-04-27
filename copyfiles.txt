@@ -1,0 +1,8 @@
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0388548160_tf0007254148_b7s04p7078/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b7s04p7078_AO2D.root 
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0391206592_tf0007337224_b9s07p4666/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b9s07p4666_AO2D.root
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0389024640_tf0007269038_b7s02p0106/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b7s02p0106_AO2D.root
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0388199328_tf0007243247_b9p07p0927/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b9p07p0927_AO2D.root
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0391530464_tf0007347345_b9s08p3087/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b9s08p3087_AO2D.root
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0386029248_tf0007175432_b9p19p4166/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b9p19p4166_AO2D.root
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0389636416_tf0007288156_b7s01p0440/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b7s01p0440_AO2D.root
+alien:///alice/data/2024/LHC24af/550731/apass1_skimmed/1800/o2_ctf_run00550731_orbit0385955872_tf0007173139_b9p06p7091/001/AO2D.root file:/home/feriorob/PhD_analysis/data/b9p06p7091_AO2D.root

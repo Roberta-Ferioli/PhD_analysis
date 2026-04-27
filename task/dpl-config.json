@@ -1,0 +1,2318 @@
+{
+    "internal-dpl-clock": "",
+    "internal-dpl-aod-reader": {
+        "aod-file-private": "@input_data.txt",
+        "aod-max-io-rate": "0",
+        "time-limit": "0",
+        "orbit-offset-enumeration": "0",
+        "orbit-multiplier-enumeration": "0",
+        "start-value-enumeration": "0",
+        "end-value-enumeration": "-1",
+        "step-value-enumeration": "1"
+    },
+    "internal-dpl-aod-spawner": "",
+    "internal-dpl-aod-index-builder": "",
+    "tracks-extra-v002-converter": {
+        "processV000ToV002": "false",
+        "processV001ToV002": "true"
+    },
+    "tracks-extra-spawner": "",
+    "eventselection-run3": {
+        "timestamp": {
+            "verbose": "false",
+            "fatalOnInvalidTimestamp": "false",
+            "rct-path": "RCT\/Info\/RunInformation",
+            "orbit-reset-path": "CTP\/Calib\/OrbitReset",
+            "isRun2MC": "-1"
+        },
+        "bcselOpts": {
+            "amIneeded": "-1",
+            "triggerBcShift": "0",
+            "ITSROFrameStartBorderMargin": "-1",
+            "ITSROFrameEndBorderMargin": "-1",
+            "TimeFrameStartBorderMargin": "-1",
+            "TimeFrameEndBorderMargin": "-1",
+            "checkRunDurationLimits": "false",
+            "maxInactiveChipsPerLayer": {
+                "values": [
+                    "8",
+                    "8",
+                    "8",
+                    "111",
+                    "111",
+                    "195",
+                    "195"
+                ]
+            },
+            "NumberOfOrbitsPerTF": "-1"
+        },
+        "evselOpts": {
+            "amIneeded": "-1",
+            "muonSelection": "0",
+            "maxDiffZvtxFT0vsPV": "3",
+            "isMC": "-1",
+            "confSigmaBCforHighPtTracks": "4",
+            "TimeIntervalForOccupancyCalculationMin": "-40",
+            "TimeIntervalForOccupancyCalculationMax": "100",
+            "TimeRangeVetoOnCollStrict": "10",
+            "TimeRangeVetoOnCollNarrow": "0.25",
+            "FT0CamplPerCollCutVetoOnCollInTimeRange": "8000",
+            "FT0CamplPerCollCutVetoOnCollInROF": "5000",
+            "EpsilonVzDiffVetoInROF": "0.300000012",
+            "UseWeightsForOccupancyEstimator": "true",
+            "NumberOfOrbitsPerTF": "-1",
+            "VzDiffNsigma": "3",
+            "VzDiffMargin": "0.200000003"
+        },
+        "lumiOpts": {
+            "amIneeded": "-1"
+        },
+        "ccdburl": "http:\/\/alice-ccdb.cern.ch"
+    },
+    "pid-tpc-service": {
+        "ccdburl": "http:\/\/alice-ccdb.cern.ch",
+        "pidTPC": {
+            "param-file": "",
+            "ccdbPath": "Analysis\/PID\/TPC\/Response",
+            "recoPass": "",
+            "ccdb-timestamp": "0",
+            "useNetworkCorrection": "false",
+            "autofetchNetworks": "true",
+            "skipTPCOnly": "-1",
+            "devicesRequiringTPCOnlyPID": {
+                "values": [
+                    "photon-conversion-builder"
+                ]
+            },
+            "networkPathLocally": "network.onnx",
+            "networkPathCCDB": "Analysis\/PID\/TPC\/ML",
+            "enableNetworkOptimizations": "false",
+            "networkSetNumThreads": "0",
+            "savedEdxsCorrected": "-1",
+            "useCorrecteddEdx": "false",
+            "pid-full-el": "-1",
+            "pid-full-mu": "-1",
+            "pid-full-pi": "-1",
+            "pid-full-ka": "-1",
+            "pid-full-pr": "-1",
+            "pid-full-de": "-1",
+            "pid-full-tr": "-1",
+            "pid-full-he": "-1",
+            "pid-full-al": "-1",
+            "pid-tiny-el": "-1",
+            "pid-tiny-mu": "-1",
+            "pid-tiny-pi": "-1",
+            "pid-tiny-ka": "-1",
+            "pid-tiny-pr": "-1",
+            "pid-tiny-de": "-1",
+            "pid-tiny-tr": "-1",
+            "pid-tiny-he": "-1",
+            "pid-tiny-al": "-1",
+            "enableTuneOnDataTable": "-1",
+            "useNetworkEl": "1",
+            "useNetworkMu": "0",
+            "useNetworkPi": "1",
+            "useNetworkKa": "1",
+            "useNetworkPr": "1",
+            "useNetworkDe": "0",
+            "useNetworkTr": "0",
+            "useNetworkHe": "0",
+            "useNetworkAl": "0",
+            "networkBetaGammaCutoff": "0.449999988",
+            "ccdb-path-grplhcif": "GLO\/Config\/GRPLHCIF"
+        },
+        "processTracksIU": "true",
+        "processTracksIUWithTracksQA": "false",
+        "processTracksMCIU": "false"
+    },
+    "ft0-corrected-table": {
+        "resoFT0A": "20",
+        "resoFT0C": "20",
+        "addHistograms": "false",
+        "collisionSystem": "-2",
+        "ccdb-url": "http:\/\/alice-ccdb.cern.ch",
+        "ccdb-path-grplhcif": "GLO\/Config\/GRPLHCIF",
+        "ccdb-timestamp": "-1",
+        "processStandard": "true",
+        "processWithBypassFT0timeInMC": "false"
+    },
+    "propagation-service": {
+        "ccdburl": "http:\/\/alice-ccdb.cern.ch",
+        "ccdb": {
+            "ccdb-url": "http:\/\/alice-ccdb.cern.ch",
+            "lutPath": "GLO\/Param\/MatLUTInner",
+            "grpmagPath": "GLO\/Config\/GRPMagField",
+            "grpPath": "GLO\/GRP\/GRP",
+            "mVtxPath": "GLO\/Calib\/MeanVertex"
+        },
+        "enabledTables": {
+            "labels_rows": [
+                "V0Indices",
+                "V0CoresBase",
+                "V0Covs",
+                "CascIndices",
+                "KFCascIndices",
+                "TraCascIndices",
+                "StoredCascCores",
+                "StoredKFCascCores",
+                "StoredTraCascCores",
+                "CascCovs",
+                "KFCascCovs",
+                "TraCascCovs",
+                "V0TrackXs",
+                "CascTrackXs",
+                "CascBBs",
+                "V0DauCovs",
+                "V0DauCovIUs",
+                "V0TraPosAtDCAs",
+                "V0TraPosAtIUs",
+                "V0Ivanovs",
+                "McV0Labels",
+                "V0MCCores",
+                "V0CoreMCLabels",
+                "V0MCCollRefs",
+                "McCascLabels",
+                "McKFCascLabels",
+                "McTraCascLabels",
+                "McCascBBTags",
+                "CascMCCores",
+                "CascCoreMCLabels",
+                "CascMCCollRefs",
+                "CascToTraRefs",
+                "CascToKFRefs",
+                "TraToCascRefs",
+                "KFToCascRefs",
+                "V0FoundTags",
+                "CascFoundTags"
+            ],
+            "labels_cols": [
+                "enable"
+            ],
+            "values": [
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ]
+            ]
+        },
+        "deduplicationAlgorithm": "1",
+        "useV0BufferForCascades": "false",
+        "mc_findableMode": "0",
+        "refitWithMaterialCorrection": "false",
+        "v0BuilderOpts": {
+            "generatePhotonCandidates": "false",
+            "moveTPCOnlyTracks": "true",
+            "minCrossedRows": "50",
+            "dcanegtopv": "0.0500000007",
+            "dcapostopv": "0.0500000007",
+            "v0cospa": "0.94999999999999996",
+            "dcav0dau": "1",
+            "v0radius": "0.899999976",
+            "maxDaughterEta": "5",
+            "mc_populateV0MCCoresSymmetric": "true",
+            "mc_populateV0MCCoresAsymmetric": "false",
+            "mc_treatPiToMuDecays": "true",
+            "mc_rapidityWindow": "0.5",
+            "mc_keepOnlyPhysicalPrimary": "false",
+            "mc_addGeneratedK0Short": "true",
+            "mc_addGeneratedLambda": "true",
+            "mc_addGeneratedAntiLambda": "true",
+            "mc_addGeneratedGamma": "false",
+            "mc_addGeneratedGammaMakeCollinear": "true",
+            "mc_findableDetachedV0": "false"
+        },
+        "cascadeBuilderOpts": {
+            "useCascadeMomentumAtPrimVtx": "false",
+            "minCrossedRows": "50",
+            "dcabachtopv": "0.0500000007",
+            "cascradius": "0.899999976",
+            "casccospa": "0.949999988",
+            "dcacascdau": "1",
+            "lambdaMassWindow": "0.00999999978",
+            "maxDaughterEta": "5",
+            "kfTuneForOmega": "false",
+            "kfConstructMethod": "2",
+            "kfUseV0MassConstraint": "true",
+            "kfUseCascadeMassConstraint": "false",
+            "kfDoDCAFitterPreMinimV0": "true",
+            "kfDoDCAFitterPreMinimCasc": "true",
+            "mc_populateCascMCCoresSymmetric": "true",
+            "mc_populateCascMCCoresAsymmetric": "false",
+            "mc_addGeneratedXiMinus": "true",
+            "mc_addGeneratedXiPlus": "true",
+            "mc_addGeneratedOmegaMinus": "true",
+            "mc_addGeneratedOmegaPlus": "true",
+            "mc_treatPiToMuDecays": "true",
+            "mc_rapidityWindow": "0.5",
+            "mc_keepOnlyPhysicalPrimary": "false",
+            "mc_findableDetachedCascade": "false"
+        },
+        "preSelectOpts": {
+            "preselectOnlyDesiredV0s": "false",
+            "preselectOnlyDesiredCascades": "false",
+            "lifetimeCut": {
+                "labels_rows": "",
+                "labels_cols": [
+                    "lifetimeCutK0S",
+                    "lifetimeCutLambda",
+                    "lifetimeCutXi",
+                    "lifetimeCutOmega"
+                ],
+                "values": [
+                    [
+                        "20",
+                        "60",
+                        "40",
+                        "20"
+                    ]
+                ]
+            },
+            "massCutPhoton": "0.300000012",
+            "massCutK0": {
+                "labels_rows": "",
+                "labels_cols": [
+                    "constant",
+                    "linear",
+                    "expoConstant",
+                    "expoRelax"
+                ],
+                "values": [
+                    [
+                        "0.00281882007",
+                        "0.00114057004",
+                        "0.00172138005",
+                        "0.500262022"
+                    ]
+                ]
+            },
+            "massCutLambda": {
+                "labels_rows": "",
+                "labels_cols": [
+                    "constant",
+                    "linear",
+                    "expoConstant",
+                    "expoRelax"
+                ],
+                "values": [
+                    [
+                        "0.00117517996",
+                        "0.000124098995",
+                        "0.00547936978",
+                        "0.308008999"
+                    ]
+                ]
+            },
+            "massCutXi": {
+                "labels_rows": "",
+                "labels_cols": [
+                    "constant",
+                    "linear",
+                    "expoConstant",
+                    "expoRelax"
+                ],
+                "values": [
+                    [
+                        "0.00143209996",
+                        "0.000203560994",
+                        "0.00243186997",
+                        "0.799668014"
+                    ]
+                ]
+            },
+            "massCutOm": {
+                "labels_rows": "",
+                "labels_cols": [
+                    "constant",
+                    "linear",
+                    "expoConstant",
+                    "expoRelax"
+                ],
+                "values": [
+                    [
+                        "0.00143209996",
+                        "0.000203560994",
+                        "0.00243186997",
+                        "0.799668014"
+                    ]
+                ]
+            },
+            "massWindownumberOfSigmas": "20",
+            "massWindowSafetyMargin": "0.00100000005",
+            "maxTPCpidNsigma": "5"
+        },
+        "trackTuner": {
+            "debugInfo": "false",
+            "updateTrackDCAs": "false",
+            "updateTrackCovMat": "false",
+            "updateCurvature": "false",
+            "updateCurvatureIU": "false",
+            "updatePulls": "false",
+            "isInputFileFromCCDB": "false",
+            "pathInputFile": "",
+            "nameInputFile": "",
+            "pathFileQoverPt": "",
+            "nameFileQoverPt": "",
+            "usePvRefitCorrections": "false",
+            "qOverPtMC": "-1",
+            "qOverPtData": "-1",
+            "nPhiBins": "0",
+            "autoDetectDcaCalib": "false"
+        },
+        "trackPropagation": {
+            "minPropagationDistance": "5",
+            "useTrackTuner": "false",
+            "useTrkPid": "false",
+            "fillTrackTunerTable": "false",
+            "trackTunerConfigSource": "1",
+            "trackTunerParams": "debugInfo=0|updateTrackDCAs=1|updateTrackCovMat=1|updateCurvature=0|updateCurvatureIU=0|updatePulls=0|isInputFileFromCCDB=1|pathInputFile=Users\/m\/mfaggin\/test\/inputsTrackTuner\/PbPb2022|nameInputFile=trackTuner_DataLHC22sPass5_McLHC22l1b2_run529397.root|pathFileQoverPt=Users\/h\/hsharma\/qOverPtGraphs|nameFileQoverPt=D0sigma_Data_removal_itstps_MC_LHC22b1b.root|usePvRefitCorrections=0|qOverPtMC=-1.|qOverPtData=-1.",
+            "axisPtQA": {
+                "values": [
+                    "0",
+                    "0",
+                    "0.10000000149011612",
+                    "0.20000000298023224",
+                    "0.30000001192092896",
+                    "0.4000000059604645",
+                    "0.5",
+                    "0.6000000238418579",
+                    "0.699999988079071",
+                    "0.800000011920929",
+                    "0.8999999761581421",
+                    "1",
+                    "1.100000023841858",
+                    "1.2000000476837158",
+                    "1.2999999523162842",
+                    "1.399999976158142",
+                    "1.5",
+                    "1.600000023841858",
+                    "1.7000000476837158",
+                    "1.7999999523162842",
+                    "1.899999976158142",
+                    "2",
+                    "2.200000047683716",
+                    "2.4000000953674316",
+                    "2.5999999046325684",
+                    "2.799999952316284",
+                    "3",
+                    "3.200000047683716",
+                    "3.4000000953674316",
+                    "3.5999999046325684",
+                    "3.799999952316284",
+                    "4",
+                    "4.400000095367432",
+                    "4.800000190734863",
+                    "5.199999809265137",
+                    "5.599999904632568",
+                    "6",
+                    "6.5",
+                    "7",
+                    "7.5",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "17",
+                    "19",
+                    "21",
+                    "23",
+                    "25",
+                    "30",
+                    "35",
+                    "40",
+                    "50"
+                ]
+            }
+        },
+        "processRealData": "true",
+        "processMonteCarlo": "false",
+        "processRealDataWithPID": "false",
+        "processMonteCarloWithPID": "false"
+    },
+    "mult-cent-table": {
+        "enabledTables": {
+            "labels_rows": [
+                "FV0Mults",
+                "FV0AOuterMults",
+                "FT0Mults",
+                "FDDMults",
+                "ZDCMults",
+                "TrackletMults",
+                "TPCMults",
+                "PVMults",
+                "MultsExtra",
+                "MultSelections",
+                "FV0MultZeqs",
+                "FT0MultZeqs",
+                "FDDMultZeqs",
+                "PVMultZeqs",
+                "GlobalMultZeqs",
+                "MFTMultZeqs",
+                "MultMCExtras",
+                "Mult2MCExtras",
+                "MFTMults",
+                "MultsGlobal",
+                "CentRun2V0Ms",
+                "CentRun2V0As",
+                "CentRun2SPDTrks",
+                "CentRun2SPDClss",
+                "CentRun2CL0s",
+                "CentRun2CL1s",
+                "CentFV0As",
+                "CentFT0Ms",
+                "CentFT0As",
+                "CentFT0Cs",
+                "CentFT0CVariant1s",
+                "CentFT0CVariant2s",
+                "CentFDDMs",
+                "CentNTPVs",
+                "CentNGlobals",
+                "CentMFTs",
+                "BCCentFT0Ms",
+                "BCCentFT0As",
+                "BCCentFT0Cs"
+            ],
+            "labels_cols": [
+                "enable"
+            ],
+            "values": [
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ],
+                [
+                    "-1"
+                ]
+            ]
+        },
+        "autoConfigureProcess": "false",
+        "doVertexZeq": "1",
+        "minPtGlobalTrack": "0.150000006",
+        "maxPtGlobalTrack": "1e+10",
+        "minNclsITSGlobalTrack": "5",
+        "minNclsITSibGlobalTrack": "1",
+        "ccdbPathVtxZ": "Centrality\/Calibration",
+        "ccdbPathCentrality": "Centrality\/Estimators",
+        "reconstructionPass": "",
+        "generatorName": "",
+        "embedINELgtZEROselection": "false",
+        "ccdburl": "http:\/\/alice-ccdb.cern.ch",
+        "processRun2": "false",
+        "processRun3": "true",
+        "processRun3WithGlobalCounters": "false",
+        "processMFT": "false",
+        "processMonteCarlo": "false",
+        "processMonteCarlo2Mults": "false",
+        "processCentralityRun2": "false",
+        "processCentralityRun3": "true"
+    },
+    "calo-cluster-producer": {
+        "isMC": "false",
+        "useCoreE": "false",
+        "skipL1phase": "false",
+        "nonlinType": "1",
+        "cpvMinE": {
+            "values": [
+                "20",
+                "50",
+                "50"
+            ]
+        },
+        "badMapPath": "PHS\/Calib\/BadMap",
+        "calibPath": "PHS\/Calib\/CalibParams",
+        "l1phasePath": "PHS\/Calib\/L1phase",
+        "processStandalone": "false",
+        "processStandaloneMC": "false",
+        "processFull": "true",
+        "processFullMC": "false"
+    },
+    "tof-signal": {
+        "enableQaHistograms": "false",
+        "ccdb-url": "http:\/\/alice-ccdb.cern.ch",
+        "ccdb-path-grplhcif": "GLO\/Config\/GRPLHCIF",
+        "ccdb-timestamp": "-1",
+        "timeShiftCCDBPathPos": "Analysis\/PID\/TOFOffsetPos",
+        "timeShiftCCDBPathNeg": "Analysis\/PID\/TOFOffsetPos",
+        "timeShiftCCDBPathPosMC": "",
+        "timeShiftCCDBPathNegMC": "",
+        "paramFileName": "",
+        "parametrizationPath": "TOF\/Calib\/Params",
+        "reconstructionPass": "metadata",
+        "reconstructionPassDefault": "unanchored",
+        "fatalOnPassNotAvailable": "false",
+        "enableTimeDependentResponse": "true",
+        "collisionSystem": "-1",
+        "autoSetProcessFunctions": "true",
+        "processRun3": "true",
+        "processRun2": "false"
+    },
+    "tof-event-time": {
+        "minMomentum": "0.5",
+        "maxMomentum": "2",
+        "maxEvTimeTOF": "100000",
+        "sel8TOFEvTime": "false",
+        "computeEvTimeWithTOF": "1",
+        "computeEvTimeWithFT0": "1",
+        "maxNtracksInSet": "10",
+        "processRun2": "false",
+        "processRun3": "true"
+    },
+    "tof-pid-merge": {
+        "enableQaHistograms": "false",
+        "enableTOFParamsForBetaMass": "false",
+        "enableParticle": {
+            "labels_rows": [
+                "El",
+                "Mu",
+                "Pi",
+                "Ka",
+                "Pr",
+                "De",
+                "Tr",
+                "He",
+                "Al"
+            ],
+            "labels_cols": [
+                "Enable",
+                "EnableFull"
+            ],
+            "values": [
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ],
+                [
+                    "-1",
+                    "-1"
+                ]
+            ]
+        },
+        "processRun3": "true",
+        "processRun2": "false",
+        "processRun2BetaM": "false",
+        "processRun3BetaM": "true"
+    },
+    "femto-producer": {
+        "ConfCcdb": {
+            "ccdbUrl": "http:\/\/alice-ccdb.cern.ch",
+            "grpPath": "GLO\/Config\/GRPMagField",
+            "triggerPath": "EventFiltering\/Zorro\/",
+            "magFieldForced": "0"
+        },
+        "CollisionTables": {
+            "produceCollisions": "1",
+            "produceCollisionMasks": "1",
+            "producePositions": "-1",
+            "produceSphericities": "-1",
+            "produceMults": "-1",
+            "produceCents": "-1",
+            "produceQns": "-1"
+        },
+        "CollisionFilter": {
+            "vtxZMin": "-10",
+            "vtxZMax": "10",
+            "multMin": "0",
+            "multMax": "5000",
+            "centMin": "0",
+            "centMax": "999",
+            "sphericityMin": "0",
+            "sphericityMax": "2",
+            "magFieldMin": "-5",
+            "magFieldMax": "5",
+            "subGeneratorId": "0"
+        },
+        "CollisionBits": {
+            "sel8": "1",
+            "noSameBunchPileup": "-1",
+            "isVertexItsTpc": "-1",
+            "isGoodZvtxFt0VsPv": "-1",
+            "noCollInTimeRangeNarrow": "-1",
+            "noCollInTimeRangeStrict": "0",
+            "noCollInTimeRangeStandard": "0",
+            "noCollInRofStrict": "-1",
+            "noCollInRofStandard": "0",
+            "noHighMultCollInPrevRof": "-1",
+            "isGoodItsLayer3": "-1",
+            "isGoodItsLayer0123": "-1",
+            "isGoodItsLayersAll": "-1",
+            "occupancyMin": {
+                "values": ""
+            },
+            "occupancyMax": {
+                "values": ""
+            },
+            "sphericityMin": {
+                "values": ""
+            },
+            "sphericityMax": {
+                "values": ""
+            },
+            "triggers": {
+                "values": [
+                    "fPPL"
+                ]
+            }
+        },
+        "CollisionRctFlags": {
+            "useRctFlags": "true",
+            "label": "CBT_hadronPID",
+            "useZdc": "false",
+            "treatLimitedAcceptanceAsBad": "false"
+        },
+        "TrackTables": {
+            "produceTracks": "-1",
+            "produceTrackMasks": "1",
+            "produceTrackDcas": "-1",
+            "produceTrackExtras": "-1",
+            "produceElectronPids": "-1",
+            "producePionPids": "-1",
+            "produceKaonPids": "-1",
+            "produceProtonPids": "-1",
+            "produceDeuteronPids": "-1",
+            "produceTritonPids": "-1",
+            "produceHeliumPids": "-1"
+        },
+        "TrackBits": {
+            "tpcClustersMin": {
+                "values": [
+                    "90"
+                ]
+            },
+            "tpcCrossedRowsMin": {
+                "values": [
+                    "80"
+                ]
+            },
+            "tpcClustersOverCrossedRows": {
+                "values": [
+                    "0.8299999833106995"
+                ]
+            },
+            "tpcSharedClustersMax": {
+                "values": [
+                    "160"
+                ]
+            },
+            "tpcSharedClusterFractionMax": {
+                "values": [
+                    "1"
+                ]
+            },
+            "itsClustersMin": {
+                "values": [
+                    "5"
+                ]
+            },
+            "itsIbClustersMin": {
+                "values": [
+                    "3"
+                ]
+            },
+            "dcaxyMax": {
+                "values": [
+                    "0.004 + 0.013*pow(x, -1)"
+                ]
+            },
+            "dcazMax": {
+                "values": [
+                    "0.004 + 0.013*pow(x, -1)"
+                ]
+            },
+            "requirePidElectron": "false",
+            "minMomTofElectron": "0.300000012",
+            "itsElectron": {
+                "values": ""
+            },
+            "tpcElectron": {
+                "values": ""
+            },
+            "tofElectron": {
+                "values": ""
+            },
+            "tpcitsElectron": {
+                "values": ""
+            },
+            "tpctofElectron": {
+                "values": ""
+            },
+            "requirePidPion": "false",
+            "minMomTofPion": "0.5",
+            "itsPion": {
+                "values": ""
+            },
+            "tpcPion": {
+                "values": ""
+            },
+            "tofPion": {
+                "values": ""
+            },
+            "tpcitsPion": {
+                "values": ""
+            },
+            "tpctofPion": {
+                "values": ""
+            },
+            "requirePidKaon": "false",
+            "minMomTofKaon": "0.400000006",
+            "itsKaon": {
+                "values": ""
+            },
+            "tpcKaon": {
+                "values": ""
+            },
+            "tofKaon": {
+                "values": ""
+            },
+            "tpcitsKaon": {
+                "values": ""
+            },
+            "tpctofKaon": {
+                "values": ""
+            },
+            "requirePidProton": "true",
+            "minMomTofProton": "0.75",
+            "itsProton": {
+                "values": ""
+            },
+            "tpcProton": {
+                "values": ""
+            },
+            "tofProton": {
+                "values": ""
+            },
+            "tpcitsProton": {
+                "values": ""
+            },
+            "tpctofProton": {
+                "values": ""
+            },
+            "requirePidDeuteron": "false",
+            "minMomTofDeuteron": "1.20000005",
+            "itsDeuteron": {
+                "values": ""
+            },
+            "tpcDeuteron": {
+                "values": ""
+            },
+            "tofDeuteron": {
+                "values": ""
+            },
+            "tpcitsDeuteron": {
+                "values": ""
+            },
+            "tpctofDeuteron": {
+                "values": ""
+            },
+            "requirePidTriton": "false",
+            "minMomTofTriton": "1.39999998",
+            "itsTriton": {
+                "values": ""
+            },
+            "tpcTriton": {
+                "values": ""
+            },
+            "tofTriton": {
+                "values": ""
+            },
+            "tpcitsTriton": {
+                "values": ""
+            },
+            "tpctofTriton": {
+                "values": ""
+            },
+            "requirePidHelium": "false",
+            "minMomTofHelium": "1.60000002",
+            "itsHelium": {
+                "values": ""
+            },
+            "tpcHelium": {
+                "values": ""
+            },
+            "tofHelium": {
+                "values": ""
+            },
+            "tpcitsHelium": {
+                "values": ""
+            },
+            "tpctofHelium": {
+                "values": ""
+            }
+        },
+        "TrackFilters": {
+            "ptMin": "0.200000003",
+            "ptMax": "6",
+            "etaMin": "-0.899999976",
+            "etaMax": "0.899999976",
+            "phiMin": "0",
+            "phiMax": "6.28318977"
+        },
+        "V0Tables": {
+            "produceLambdas": "1",
+            "produceLambdaMasks": "1",
+            "produceLambdaExtras": "-1",
+            "produceK0shorts": "-1",
+            "produceK0shortMasks": "-1",
+            "produceK0shortExtras": "-1"
+        },
+        "V0Filters": {
+            "ptMin": "0",
+            "ptMax": "99",
+            "etaMin": "-10",
+            "etaMax": "10",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMinLambda": "1",
+            "massMaxLambda": "1.20000005",
+            "massMinK0short": "0.449999988",
+            "massMaxK0short": "0.529999971",
+            "rejectMassMinLambda": "1.11000001",
+            "rejectMassMaxLambda": "1.12",
+            "rejectMassMinK0short": "0.479999989",
+            "rejectMassMaxK0short": "0.5"
+        },
+        "K0shortBits": {
+            "dcaDauMax": {
+                "values": [
+                    "1.5"
+                ]
+            },
+            "cpaMin": {
+                "values": [
+                    "0.9900000095367432"
+                ]
+            },
+            "transRadMin": {
+                "values": [
+                    "0.20000000298023224"
+                ]
+            },
+            "transRadMax": {
+                "values": [
+                    "100"
+                ]
+            },
+            "decayVtxMax": {
+                "values": [
+                    "100"
+                ]
+            },
+            "dauAbsEtaMax": {
+                "values": [
+                    "0.800000011920929"
+                ]
+            },
+            "dauDcaMin": {
+                "values": [
+                    "0.05000000074505806"
+                ]
+            },
+            "dauTpcClustersMin": {
+                "values": [
+                    "80"
+                ]
+            },
+            "posDauTpcPion": {
+                "values": [
+                    "5"
+                ]
+            },
+            "negDauTpcPion": {
+                "values": [
+                    "5"
+                ]
+            }
+        },
+        "LambdaBits": {
+            "dcaDauMax": {
+                "values": [
+                    "1.5"
+                ]
+            },
+            "cpaMin": {
+                "values": [
+                    "0.9900000095367432"
+                ]
+            },
+            "transRadMin": {
+                "values": [
+                    "0.20000000298023224"
+                ]
+            },
+            "transRadMax": {
+                "values": [
+                    "100"
+                ]
+            },
+            "decayVtxMax": {
+                "values": [
+                    "100"
+                ]
+            },
+            "dauAbsEtaMax": {
+                "values": [
+                    "0.800000011920929"
+                ]
+            },
+            "dauDcaMin": {
+                "values": [
+                    "0.05000000074505806"
+                ]
+            },
+            "dauTpcClustersMin": {
+                "values": [
+                    "80"
+                ]
+            },
+            "posDauTpcPion": {
+                "values": [
+                    "5"
+                ]
+            },
+            "posDauTpcProton": {
+                "values": [
+                    "5"
+                ]
+            },
+            "negDauTpcPion": {
+                "values": [
+                    "5"
+                ]
+            },
+            "negDauTpcProton": {
+                "values": [
+                    "5"
+                ]
+            }
+        },
+        "CascadeTables": {
+            "produceXis": "-1",
+            "produceXiMasks": "-1",
+            "produceXiExtras": "-1",
+            "produceOmegas": "-1",
+            "produceOmegaMasks": "-1",
+            "produceOmegaExtras": "-1"
+        },
+        "CascadeFilters": {
+            "ptMin": "0",
+            "ptMax": "99",
+            "etaMin": "-10",
+            "etaMax": "10",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massXiMin": "1.20000005",
+            "massXiMax": "1.39999998",
+            "rejectMassXiMin": "1.31700003",
+            "rejectMassXiMax": "1.32500005",
+            "massOmegaMin": "1.5",
+            "massOmegaMax": "1.89999998",
+            "rejectMassOmegaMin": "1.66799998",
+            "rejectMassOmegaMax": "1.676",
+            "massLambdaMin": "1",
+            "massLambdaMax": "1.20000005"
+        },
+        "XiBits": {
+            "cascadeCpaMin": {
+                "values": [
+                    "0.949999988079071"
+                ]
+            },
+            "cascadeTransRadMin": {
+                "values": [
+                    "0.8999999761581421"
+                ]
+            },
+            "cascadeDcaDauMax": {
+                "values": [
+                    "0.25"
+                ]
+            },
+            "lambdaCpaMin": {
+                "values": [
+                    "0.7799999713897705"
+                ]
+            },
+            "lambdaTransRadMin": {
+                "values": [
+                    "0.8999999761581421"
+                ]
+            },
+            "lambdaDcaDauMax": {
+                "values": [
+                    "0.5"
+                ]
+            },
+            "lambdaDcaToPvMin": {
+                "values": [
+                    "0.30000001192092896"
+                ]
+            },
+            "dauAbsEtaMax": {
+                "values": [
+                    "0.800000011920929"
+                ]
+            },
+            "dauDcaMin": {
+                "values": [
+                    "0.05000000074505806"
+                ]
+            },
+            "dauTpcClustersMin": {
+                "values": [
+                    "80"
+                ]
+            },
+            "posDauTpc": {
+                "values": [
+                    "5"
+                ]
+            },
+            "negDauTpc": {
+                "values": [
+                    "5"
+                ]
+            },
+            "bachelorTpcPion": {
+                "values": [
+                    "5"
+                ]
+            }
+        },
+        "OmegaBits": {
+            "cascadeCpaMin": {
+                "values": [
+                    "0.949999988079071"
+                ]
+            },
+            "cascadeTransRadMin": {
+                "values": [
+                    "0.8999999761581421"
+                ]
+            },
+            "cascadeDcaDauMax": {
+                "values": [
+                    "0.25"
+                ]
+            },
+            "lambdaCpaMin": {
+                "values": [
+                    "0.7799999713897705"
+                ]
+            },
+            "lambdaTransRadMin": {
+                "values": [
+                    "0.8999999761581421"
+                ]
+            },
+            "lambdaDcaDauMax": {
+                "values": [
+                    "0.5"
+                ]
+            },
+            "lambdaDcaToPvMin": {
+                "values": [
+                    "0.30000001192092896"
+                ]
+            },
+            "dauAbsEtaMax": {
+                "values": [
+                    "0.800000011920929"
+                ]
+            },
+            "dauDcaMin": {
+                "values": [
+                    "0.05000000074505806"
+                ]
+            },
+            "dauTpcClustersMin": {
+                "values": [
+                    "80"
+                ]
+            },
+            "posDauTpc": {
+                "values": [
+                    "5"
+                ]
+            },
+            "negDauTpc": {
+                "values": [
+                    "5"
+                ]
+            },
+            "bachelorTpcKaon": {
+                "values": [
+                    "5"
+                ]
+            }
+        },
+        "KinkTables": {
+            "produceSigmas": "-1",
+            "produceSigmaMasks": "-1",
+            "produceSigmaExtras": "-1",
+            "produceSigmaPlus": "-1",
+            "produceSigmaPlusMasks": "-1",
+            "produceSigmaPlusExtras": "-1"
+        },
+        "KinkFilters": {
+            "ptMin": "0",
+            "ptMax": "99",
+            "etaMin": "-10",
+            "etaMax": "10",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMinSigma": "1.10000002",
+            "massMaxSigma": "1.29999995",
+            "massMinSigmaPlus": "1.10000002",
+            "massMaxSigmaPlus": "1.29999995"
+        },
+        "SigmaBits": {
+            "kinkTopoDcaMax": {
+                "values": [
+                    "2"
+                ]
+            },
+            "transRadMin": {
+                "values": [
+                    "0.20000000298023224"
+                ]
+            },
+            "transRadMax": {
+                "values": [
+                    "100"
+                ]
+            },
+            "dauAbsEtaMax": {
+                "values": [
+                    "0.800000011920929"
+                ]
+            },
+            "dauDcaPvMin": {
+                "values": [
+                    "0"
+                ]
+            },
+            "mothDcaPvMax": {
+                "values": [
+                    "1"
+                ]
+            },
+            "alphaAPMin": {
+                "values": [
+                    "-1"
+                ]
+            },
+            "alphaAPMax": {
+                "values": [
+                    "0"
+                ]
+            },
+            "qtAPMin": {
+                "values": [
+                    "0.15000000596046448"
+                ]
+            },
+            "qtAPMax": {
+                "values": [
+                    "0.20000000298023224"
+                ]
+            },
+            "cosPointingAngleMin": {
+                "values": [
+                    "0"
+                ]
+            },
+            "chaDauTpcPion": {
+                "values": [
+                    "5"
+                ]
+            }
+        },
+        "SigmaPlusBits": {
+            "kinkTopoDcaMax": {
+                "values": [
+                    "2"
+                ]
+            },
+            "transRadMin": {
+                "values": [
+                    "0.20000000298023224"
+                ]
+            },
+            "transRadMax": {
+                "values": [
+                    "100"
+                ]
+            },
+            "dauAbsEtaMax": {
+                "values": [
+                    "0.800000011920929"
+                ]
+            },
+            "dauDcaPvMin": {
+                "values": [
+                    "0"
+                ]
+            },
+            "mothDcaPvMax": {
+                "values": [
+                    "1"
+                ]
+            },
+            "alphaAPMin": {
+                "values": [
+                    "-1"
+                ]
+            },
+            "alphaAPMax": {
+                "values": [
+                    "0"
+                ]
+            },
+            "qtAPMin": {
+                "values": [
+                    "0.15000000596046448"
+                ]
+            },
+            "qtAPMax": {
+                "values": [
+                    "0.20000000298023224"
+                ]
+            },
+            "cosPointingAngleMin": {
+                "values": [
+                    "0"
+                ]
+            },
+            "chaDauTpcProton": {
+                "values": [
+                    "5"
+                ]
+            },
+            "chaDauTofProton": {
+                "values": [
+                    "5"
+                ]
+            },
+            "pidThres": "0.75"
+        },
+        "MonteCarlo": {
+            "passThrough": "false",
+            "findLastPartonicMother": "true"
+        },
+        "McTables": {
+            "produceMcCollisions": "-1",
+            "produceMcParticles": "-1",
+            "produceMcMothers": "-1",
+            "produceMcPartonicMothers": "-1",
+            "producedCollisionLabels": "-1",
+            "producedTrackLabels": "-1",
+            "producedLambdaLabels": "-1",
+            "producedK0shortLabels": "-1",
+            "producedSigmaLabels": "-1",
+            "producedSigmaPlusLabels": "-1",
+            "producedXiLabels": "-1",
+            "producedOmegaLabels": "-1"
+        },
+        "processTracksRun3pp": "false",
+        "processTracksV0sRun3pp": "true",
+        "processTracksKinksRun3pp": "false",
+        "processTracksV0sCascadesRun3pp": "false",
+        "processTracksV0sCascadesKinksRun3pp": "false",
+        "processTracksRun3ppMc": "false",
+        "processTracksV0sRun3ppMc": "false",
+        "processTracksKinksRun3ppMc": "false",
+        "processTracksV0sKinksRun3ppMc": "false",
+        "processTracksV0sCascadesRun3ppMc": "false"
+    },
+    "phos-el-id": {
+        "isMC": "false",
+        "isSel8": "true",
+        "mSwapM20M02ForTestLambda": "true",
+        "mUseNegativeCrossTerm": "false",
+        "mFillSingleLoopHistos": "false",
+        "mColMaxZ": "10",
+        "mMinCluE": "0.5",
+        "minCluTime": "-4.99999999e-07",
+        "mMaxCluTime": "4.99999999e-07",
+        "mCluTimeAxisMin": "-500",
+        "mCluTimeAxisMax": "500",
+        "mDeltaXmin": "-100",
+        "mDeltaXmax": "100",
+        "mDeltaZmin": "-100",
+        "mDeltaZmax": "100",
+        "mEpmin": "-1",
+        "mEpmax": "3",
+        "EtaMax": "0.800000012",
+        "PtMin": "0.200000003",
+        "PtMax": "20",
+        "DCAxyMax": "0.300000012",
+        "DCAzMax": "0.300000012",
+        "ITSchi2Max": "5",
+        "ITSnclsMin": "4.5",
+        "ITSnclsMax": "7.5",
+        "TPCchi2Max": "4",
+        "TPCnclsMin": "90",
+        "TPCnclsMax": "170",
+        "TPCnclsCRMin": "80",
+        "TPCnclsCRMax": "161",
+        "TPCNSigmaElMin": "-3",
+        "TPCNSigmaElMax": "2",
+        "TPCNSigmaPiMin": "-99",
+        "TPCNSigmaPiMax": "3.5",
+        "TPCNSigmaPrMin": "-3",
+        "TPCNSigmaPrMax": "4",
+        "TPCNSigmaKaMin": "-3",
+        "TPCNSigmaKaMax": "4",
+        "TOFNSigmaElMin": "-3",
+        "TOFNSigmaElMax": "3",
+        "NsigmaTrackMatch": "2",
+        "mShowerShapeCutValue": "4",
+        "mEvSelTrig": "27",
+        "mAmountOfModules": "4",
+        "minCluNcell": "3",
+        "nBinsDeltaX": "500",
+        "nBinsDeltaZ": "500",
+        "nBinsEp": "400",
+        "pSigmadZ": {
+            "values": [
+                "0",
+                "1",
+                "1",
+                "1",
+                "0"
+            ]
+        },
+        "pSigmadX": {
+            "values": [
+                "0",
+                "1",
+                "1"
+            ]
+        },
+        "pPhosShiftZ": {
+            "values": [
+                "5.15",
+                "2.78",
+                "1.69",
+                "4.05"
+            ]
+        },
+        "pPhosShiftX": {
+            "values": [
+                "1.5",
+                "-1.76",
+                "-1.05",
+                "-2.3"
+            ]
+        },
+        "pMeandXPosMod": {
+            "values": [
+                "0",
+                "1",
+                "1",
+                "0",
+                "1",
+                "1",
+                "0",
+                "1",
+                "1",
+                "0",
+                "1",
+                "1"
+            ]
+        },
+        "pMeandXNegMod": {
+            "values": [
+                "0",
+                "1",
+                "1",
+                "0",
+                "1",
+                "1",
+                "0",
+                "1",
+                "1",
+                "0",
+                "1",
+                "1"
+            ]
+        },
+        "processData": "true",
+        "processMC": "false",
+        "processDummy": "false"
+    },
+    "femto-triplet-track-track-v0": {
+        "CollisionSelection": {
+            "vtxZMin": "-10",
+            "vtxZMax": "10",
+            "multMin": "0",
+            "multMax": "5000",
+            "centMin": "0",
+            "centMax": "999",
+            "magFieldMin": "-10",
+            "magFieldMax": "10",
+            "collisionMask": "0"
+        },
+        "CollisionBinning": {
+            "vtxZ": {
+                "values": [
+                    "200",
+                    "-10",
+                    "10"
+                ]
+            },
+            "mult": {
+                "values": [
+                    "200",
+                    "0",
+                    "200"
+                ]
+            },
+            "cent": {
+                "values": [
+                    "100",
+                    "0",
+                    "100"
+                ]
+            },
+            "magField": {
+                "values": [
+                    "11",
+                    "-5.5",
+                    "5.5"
+                ]
+            },
+            "plotParticlePairCorrelation": "false",
+            "plotParticleTripletCorrelation": "false",
+            "particleCorrelation": {
+                "values": [
+                    "6",
+                    "-0.5",
+                    "5.5"
+                ]
+            }
+        },
+        "TrackSelection1": {
+            "pdgCodeAbs": "2212",
+            "chargeAbs": "1",
+            "chargeSign": "1",
+            "ptMin": "0.200000003",
+            "ptMax": "6",
+            "etaMin": "-0.899999976",
+            "etaMax": "0.899999976",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "maskLowMomentum": "2147483648",
+            "maskHighMomentum": "8796093022208",
+            "rejectionMaskLowMomentum": "0",
+            "rejectionMaskHighMomentum": "0",
+            "pidThres": "1.20000005"
+        },
+        "TrackBinning1": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "TrackSelection2": {
+            "pdgCodeAbs": "2212",
+            "chargeAbs": "1",
+            "chargeSign": "1",
+            "ptMin": "0.200000003",
+            "ptMax": "6",
+            "etaMin": "-0.899999976",
+            "etaMax": "0.899999976",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "maskLowMomentum": "2147483648",
+            "maskHighMomentum": "8796093022208",
+            "rejectionMaskLowMomentum": "0",
+            "rejectionMaskHighMomentum": "0",
+            "pidThres": "1.20000005"
+        },
+        "TrackBinning2": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "V0PosDauBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "V0NegDauBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "LambdaSelection1": {
+            "pdgCodeAbs": "3122",
+            "ptMin": "0",
+            "ptMax": "999",
+            "etaMin": "-10",
+            "etaMax": "10",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMin": "1",
+            "massMax": "1.20000005",
+            "mask": "0",
+            "sign": "1"
+        },
+        "LambdaBinning1": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "200",
+                    "1",
+                    "1.2"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "LambdaCleaner1": {
+            "activate": "false",
+            "requiredPdgCodes": {
+                "values": ""
+            },
+            "rejectedPdgCodes": {
+                "values": ""
+            },
+            "rejectParticleWithoutMcParticle": "false",
+            "rejectParticleWithoutMcMother": "false",
+            "rejectParticleWithoutMcPartonicMother": "false",
+            "requiredMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectMotherPdgCodes": {
+                "values": ""
+            },
+            "requiredPartonicMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectPartonicMotherPdgCodes": {
+                "values": ""
+            }
+        },
+        "TripletBinning": {
+            "plot1D": "true",
+            "plot2D": "true",
+            "plotPt1VsPt2VsPt3": "false",
+            "plotQ3VsPt1VsPt2VsPt3": "true",
+            "plotQ3VsMtVsMult": "false",
+            "plotQ3VsMtVsMultVsCent": "false",
+            "plotQ3VsMtVsPt1VsPt2VsPt3VsMult": "true",
+            "plotQ3VsMtVsPt1VsPt2VsPt3VsMultVsCent": "false",
+            "q3": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "mt": {
+                "values": [
+                    "500",
+                    "0.8",
+                    "5.8"
+                ]
+            },
+            "multiplicity": {
+                "values": [
+                    "50",
+                    "0",
+                    "200"
+                ]
+            },
+            "centrality": {
+                "values": [
+                    "10",
+                    "0",
+                    "100"
+                ]
+            },
+            "pt1": {
+                "values": [
+                    "100",
+                    "0",
+                    "6"
+                ]
+            },
+            "pt2": {
+                "values": [
+                    "100",
+                    "0",
+                    "6"
+                ]
+            },
+            "pt3": {
+                "values": [
+                    "100",
+                    "0",
+                    "6"
+                ]
+            },
+            "mass1": {
+                "values": [
+                    "100",
+                    "0",
+                    "2"
+                ]
+            },
+            "mass2": {
+                "values": [
+                    "100",
+                    "0",
+                    "2"
+                ]
+            },
+            "mass3": {
+                "values": [
+                    "100",
+                    "0",
+                    "2"
+                ]
+            },
+            "transverseMassType": "0"
+        },
+        "TripletCuts": {
+            "q3Max": "-1",
+            "q3Min": "-1",
+            "mtMax": "-1",
+            "mtMin": "-1",
+            "mixOnlyCommonAncestor": "false",
+            "mixOnlyNonCommonAncestor": "false"
+        },
+        "CtrTrackTrackTrack": {
+            "cutAverage": "true",
+            "cutAnyRadius": "false",
+            "plotAllRadii": "true",
+            "plotAverage": "true",
+            "plotAngularCorrelation": "false",
+            "detaMax": "0.00999999978",
+            "dphistarMax": "0.00999999978",
+            "detaCenter": "0",
+            "dphistarCenter": "0",
+            "kinematicMin": "-1",
+            "kinematicMax": "-1",
+            "binningDeta": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningDphistar": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningCorrelationPhi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "binningCorrelationEta": {
+                "values": [
+                    "160",
+                    "-0.8",
+                    "0.8"
+                ]
+            },
+            "seed": "-1"
+        },
+        "Mixing": {
+            "multBins": {
+                "values": [
+                    "0",
+                    "0",
+                    "4",
+                    "8",
+                    "12",
+                    "16",
+                    "20",
+                    "24",
+                    "28",
+                    "32",
+                    "36",
+                    "40",
+                    "44",
+                    "48",
+                    "52",
+                    "56",
+                    "60",
+                    "64",
+                    "68",
+                    "72",
+                    "76",
+                    "80",
+                    "84",
+                    "88",
+                    "92",
+                    "96",
+                    "100",
+                    "200"
+                ]
+            },
+            "centBins": {
+                "values": [
+                    "0",
+                    "0",
+                    "10",
+                    "20",
+                    "30",
+                    "40",
+                    "50",
+                    "60",
+                    "70",
+                    "80",
+                    "90",
+                    "100"
+                ]
+            },
+            "vtxBins": {
+                "values": [
+                    "0",
+                    "-10",
+                    "-8",
+                    "-6",
+                    "-4",
+                    "-2",
+                    "0",
+                    "2",
+                    "4",
+                    "6",
+                    "8",
+                    "10"
+                ]
+            },
+            "depth": "5",
+            "policy": "0",
+            "seed": "-1",
+            "particle123AreSameSpecies": "false",
+            "particle12AreSameSpecies": "false"
+        },
+        "processSameEvent": "true",
+        "processSameEventMc": "false",
+        "processMixedEvent": "true",
+        "processMixedEventMc": "false"
+    },
+    "mass-spectra": {
+        "isMC": "false",
+        "isSel8": "true",
+        "mEvSelTrig": "27",
+        "MassBinning": "1000",
+        "EnergyBinning": "100",
+        "EpRatioBinning": "200",
+        "CentBinning": "10",
+        "CentEst": "1",
+        "mColMaxZ": "10",
+        "fEtaMax": "0.800000012",
+        "fEtaMaxPhos": "0.150000006",
+        "fPtMin": "0.200000003",
+        "fPtMax": "20",
+        "fMassSpectraMin": "2.5",
+        "fMassSpectraMax": "3.5",
+        "fDCAxyMax": "0.300000012",
+        "fDCAzMax": "0.300000012",
+        "fITSchi2Max": "5",
+        "fITSnclsMin": "4.5",
+        "fITSnclsMax": "7.5",
+        "fTPCchi2Max": "4",
+        "fTPCnclsMin": "90",
+        "fTPCnclsMax": "170",
+        "fTPCnclsCRMin": "80",
+        "fTPCnclsCRMax": "161",
+        "fTPCNSigmaElMin": "-3",
+        "fTPCNSigmaElMax": "2",
+        "fTPCNSigmaPiMin": "-99",
+        "fTPCNSigmaPiMax": "3.5",
+        "fTPCNSigmaPrMin": "-3",
+        "fTPCNSigmaPrMax": "4",
+        "fTPCNSigmaKaMin": "-3",
+        "fTPCNSigmaKaMax": "4",
+        "fTOFNSigmaElMin": "-3",
+        "fTOFNSigmaElMax": "3",
+        "fShiftEp": "0.0549999997",
+        "fNsigmaEp": "2",
+        "fEpSigmaPars": {
+            "values": [
+                "0.013000000268220901",
+                "0.01899999938905239",
+                "0.010999999940395355",
+                "0.029999999329447746"
+            ]
+        },
+        "process": "false",
+        "processDummy": "true"
+    },
+    "tpc-el-id-mass-spectrum": {
+        "isSel8": "true",
+        "mSwapM20M02ForTestLambda": "true",
+        "mUseNegativeCrossTerm": "false",
+        "isMC": "false",
+        "mColMaxZ": "10",
+        "mMinCluE": "0.100000001",
+        "mCutMIPCluE": "0.300000012",
+        "mMaxCluE": "1",
+        "minCluTime": "-4.99999999e-07",
+        "mMaxCluTime": "4.99999999e-07",
+        "EtaMax": "0.800000012",
+        "PtMin": "0.200000003",
+        "PtMax": "20",
+        "MassSpectraJpsiMin": "0.5",
+        "MassSpectraJpsiMax": "3.5",
+        "MassSpectraChicMin": "3",
+        "MassSpectraChicMax": "4",
+        "DCAxyMax": "0.300000012",
+        "DCAzMax": "0.300000012",
+        "ITSchi2Max": "5",
+        "ITSnclsMin": "4.5",
+        "ITSnclsMax": "7.5",
+        "TPCchi2Max": "4",
+        "TPCnclsMin": "90",
+        "TPCnclsMax": "170",
+        "TPCnclsCRMin": "80",
+        "TPCnclsCRMax": "161",
+        "TPCNSigmaElMin": "-3",
+        "TPCNSigmaElMax": "2",
+        "TPCNSigmaPiMin": "-99",
+        "TPCNSigmaPiMax": "3.5",
+        "TPCNSigmaPrMin": "-3",
+        "TPCNSigmaPrMax": "4",
+        "TPCNSigmaKaMin": "-3",
+        "TPCNSigmaKaMax": "4",
+        "TOFNSigmaElMin": "-3",
+        "TOFNSigmaElMax": "3",
+        "PhosRangeEta": "0.119999997",
+        "PhosRangePhiMin": "230",
+        "PhosRangePhiMax": "330",
+        "eeMassMin": "2.9000001",
+        "eeMassMax": "3.29999995",
+        "JpsiMass": "3.09699988",
+        "mMassSpectrumLowerCutoff": "0.00999999978",
+        "mShowerShapeCutValue": "4",
+        "mEvSelTrig": "27",
+        "CentBinning": "10",
+        "CentEst": "1",
+        "MassBinning": "1000",
+        "EnergyBinning": "100",
+        "minCluNcell": "3",
+        "processData": "true",
+        "processMC": "false",
+        "processDummy": "false"
+    },
+    "internal-dpl-aod-writer": "",
+    "internal-dpl-aod-global-analysis-file-sink": "",
+    "internal-dpl-injected-dummy-sink": ""
+}

@@ -1,0 +1,13 @@
+{ "OutputDirector": {
+    "debug_mode": true,
+    "resfile": "mixed_event_test",
+    "OutputDescriptors": [
+      {
+        "table":"AOD/HE3HADTABLE/0"
+      },
+      {
+        "table":"AOD/HE3HADMULT/0"
+      }
+    ],
+    "ntfmerge": 1
+  } }
