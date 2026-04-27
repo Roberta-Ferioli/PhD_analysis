@@ -154,7 +154,9 @@ void FinalResult()
     TGraph* baselineMax = new TGraph(nBins);
     TGraph* baselineMinNoLin = new TGraph(nBins);
     TGraph* baselineMaxNoLin = new TGraph(nBins);
-    TH2F* hCf_kstar = new TH2F("hCf_kstar","hCf_kstar", nBins, kMin, kMax, 200, 0., 4.); // histogram to store the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final result    
+    TH2F* hCf_kstar = new TH2F("hCf_kstar","hCf_kstar", nBins, kMin, kMax, 3000, 0., 4.); // histogram to store the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final result  
+    double probs[2] = {0.16, 0.84}; // quantiles for the evaluation of the systematic uncertainty on the final result, corresponding to 68% confidence interval
+    double quantiles[2];   
 
     for(int index_r=0; index_r<r0Values.size(); index_r++){
          r0_val = r0Values[index_r];
@@ -278,8 +280,6 @@ void FinalResult()
     for(int index_point=0; index_point<nBins; index_point++){
         double genMin = 999;
         double genMax = -999;
-        //double fitMin = 999;
-        //double fitMax = -999;
         double baselineMinVal = 999;
         double baselineMinValnolin = 999;
         double baselineMaxVal = -999;
@@ -291,18 +291,10 @@ void FinalResult()
                 if(genVal>genMax) genMax=genVal;
             }
             double fitVal = fitGraphs[index_graph]->Eval(fitGraphs[index_graph]->GetX()[index_point]);
-            //TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
-            //fitFuncBaseline->SetParameter(3, fitBaselineFunc[index_graph]->GetParameter(3));
-            //if(fitVal<fitMin) fitMin=fitVal; //for total CF better take quantiles of obtained distribution
-            //if(fitVal>fitMax) fitMax=fitVal;
             double x=fitGraphs[index_graph]->GetX()[index_point];
-            printf("%d %d %.2f\n", index_point, index_graph, x);
-            hCf_kstar->Fill(x, fitVal); // fill the histogram with the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final result
-
-
-
             
-
+            hCf_kstar->Fill(x, fitVal); // fill the histogram with the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final resu
+            
             if(baselineType[index_graph]==0){ // if the fit type is the one with the linear term
                 TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
                 fitFuncBaseline->SetParameter(0, fitBaselineFuncPol3[index_graph]->GetParameter(0));
@@ -312,6 +304,7 @@ void FinalResult()
                 double baselineVal = fitFuncBaseline->Eval(x);
                 if(baselineVal<baselineMinVal) baselineMinVal=baselineVal;
                 if(baselineVal>baselineMaxVal) baselineMaxVal=baselineVal;
+                delete fitFuncBaseline; // delete the fit function to avoid memory leak
 
             }else{ // if the fit type is the one without the linear term
                 TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000.", kfitMin, kfitMax);
@@ -321,16 +314,20 @@ void FinalResult()
                 double baselineVal = fitFuncBaseline->Eval(x);
                 if(baselineVal<baselineMinValnolin) baselineMinValnolin=baselineVal;
                 if(baselineVal>baselineMaxValnolin) baselineMaxValnolin=baselineVal;
+                delete fitFuncBaseline; // delete the fit function to avoid memory leak
             }
         }
         genGraphMin->SetPoint(index_point, genModelGraphs[0]->GetX()[index_point], genMin);
         genGraphMax->SetPoint(index_point, genModelGraphs[0]->GetX()[index_point], genMax);
-        //fitGraphMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMin);
-        //fitGraphMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], fitMax);
         baselineMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMinVal);
         baselineMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMaxVal);
         baselineMinNoLin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMinValnolin);
         baselineMaxNoLin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], baselineMaxValnolin);
+        TH1D* yProjCF= hCf_kstar->ProjectionY(Form("yProjCF_%d", index_point), index_point+1, index_point+1);
+        yProjCF->GetQuantiles(2, quantiles, probs);
+        fitGraphMin->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], quantiles[0]);
+        fitGraphMax->SetPoint(index_point, fitGraphs[0]->GetX()[index_point], quantiles[1]);
+        delete yProjCF; // delete the projection histogram to avoid
     }
     genGraphMin->SetName("genGraphMin");
     genGraphMax->SetName("genGraphMax");
