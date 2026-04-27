@@ -131,7 +131,11 @@ def main():
     n = cfg["plot"]["n_points"]
     xmin_plot, xmax_plot = cfg["plot"]["x_range"]
 
-    # ===== FILE CACHE =====
+    selected_band_name = cfg["chi2"]["band"]
+
+    # =========================
+    # FILE CACHE
+    # =========================
     file_cache = {}
 
     def get_file(path):
@@ -146,6 +150,7 @@ def main():
     # LOAD BANDS
     # =========================
     bands = []
+    selected_band_cfg = None
 
     for band_cfg in cfg["bands"]:
 
@@ -158,10 +163,16 @@ def main():
 
         bands.append((band, band_cfg))
 
+        if band_cfg["name"] == selected_band_name:
+            selected_band_cfg = band_cfg
+
+    if selected_band_cfg is None:
+        raise RuntimeError(f"BAND '{selected_band_name}' NOT FOUND")
+
     # =========================
     # CANVAS
     # =========================
-    c = ROOT.TCanvas("c", cfg["axes"]["title"], 900, 800)
+    c = ROOT.TCanvas("c", "", 900, 800)
 
     pad1 = ROOT.TPad("pad1", "", 0, 0.30, 1, 1.0)
     pad2 = ROOT.TPad("pad2", "", 0, 0.00, 1, 0.30)
@@ -181,9 +192,6 @@ def main():
     style_data(g_data, cfg["style"]["data"])
 
     g_data.SetTitle(cfg["axes"]["title"])
-    g_data.GetXaxis().SetTitle(cfg["axes"]["x_title"])
-    g_data.GetYaxis().SetTitle(cfg["axes"]["y_title"])
-
     g_data.GetXaxis().SetLimits(xmin_plot, xmax_plot)
 
     if "y_range" in cfg["plot"]:
@@ -205,62 +213,58 @@ def main():
         leg.AddEntry(band, cfg_band["name"], "f")
 
     leg.Draw()
+    
+    # =========================
+    # ANNOTATIONS (TEXT)
+    # =========================
+    if "annotation" in cfg:
+
+        latex = ROOT.TLatex()
+        latex.SetNDC()  # coordinate normalizzate (0-1)
+        latex.SetTextFont(42)
+
+        for ann in cfg["annotation"]:
+            latex.SetTextSize(ann.get("size", 0.03))
+            latex.SetTextColor(ann.get("color", 1))
+            latex.DrawLatex(ann["x"], ann["y"], ann["text"])
 
     # =========================
-    # PAD 2 (FIXED)
+    # PAD 2 (PULL SINGLE BAND)
     # =========================
     pad2.cd()
     pad2.SetGridy()
 
-    # frame
-    frame = ROOT.TH1F("frame_pull", "", 100, xmin_plot, xmax_plot)
+    frame = ROOT.TH1F("frame", "", 100, xmin_plot, xmax_plot)
     frame.SetMinimum(-5)
     frame.SetMaximum(5)
-
     frame.GetXaxis().SetTitle(cfg["axes"]["x_title"])
     frame.GetYaxis().SetTitle("n#sigma")
-
-    frame.GetXaxis().SetLabelSize(0.10)
-    frame.GetXaxis().SetTitleSize(0.12)
-    frame.GetYaxis().SetLabelSize(0.08)
-    frame.GetYaxis().SetTitleSize(0.10)
-
     frame.Draw()
 
-    # store graphs
-    pull_graphs = []
+    # ---- compute ONLY selected band ----
+    f_band = get_file(selected_band_cfg["file"])
+    obj_min = get_obj(f_band, selected_band_cfg["min"])
+    obj_max = get_obj(f_band, selected_band_cfg["max"])
 
-    for band, cfg_band in bands:
+    g_model = band_to_graph_errors(obj_min, obj_max, g_data)
+    g_pull = make_pull_graph(g_data, g_model)
 
-        f_band = get_file(cfg_band["file"])
-        obj_min = get_obj(f_band, cfg_band["min"])
-        obj_max = get_obj(f_band, cfg_band["max"])
+    g_pull.SetMarkerStyle(20)
+    g_pull.SetMarkerSize(1.0)
+    g_pull.SetMarkerColor(selected_band_cfg["color"])
+    g_pull.SetLineColor(selected_band_cfg["color"])
 
-        g_model = band_to_graph_errors(obj_min, obj_max, g_data)
-        g_pull = make_pull_graph(g_data, g_model)
-
-        g_pull.SetMarkerStyle(20)
-        g_pull.SetMarkerSize(0.9)
-        g_pull.SetMarkerColor(cfg_band["color"])
-        g_pull.SetLineColor(cfg_band["color"])
-
-        pull_graphs.append((g_pull, cfg_band["name"]))
-
-    # draw all
-    legend_pull = ROOT.TLegend(0.7, 0.6, 0.88, 0.88)
-    legend_pull.SetBorderSize(0)
-    legend_pull.SetFillStyle(0)
-
-    for g_pull, name in pull_graphs:
-        g_pull.Draw("P SAME")
-        legend_pull.AddEntry(g_pull, name, "p")
+    g_pull.Draw("P SAME")
 
     # zero line
     line = ROOT.TLine(xmin_plot, 0, xmax_plot, 0)
     line.SetLineStyle(2)
     line.Draw()
 
-    legend_pull.Draw()
+    # legend
+    leg_pull = ROOT.TLegend(0.7, 0.75, 0.88, 0.88)
+    leg_pull.AddEntry(g_pull, selected_band_cfg["name"], "p")
+    leg_pull.Draw()
 
     # =========================
     # OUTPUT

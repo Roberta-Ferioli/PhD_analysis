@@ -73,17 +73,12 @@ legend:
   position: [0.6, 0.7, 0.88, 0.88]
 
 annotation:
-  - text: "r^{p-p}_{eff} = 1.267^{+0.005}_{-0.007} fm (with pol3 baseline)"
+  - text: "r^{p-p}_{eff} = 1.267^{+0.005}_{-0.007}(stat.)_{-0.03}(syst.) fm "
     x: 0.15
     y: 0.85
     size: 0.02
     color: 1
 
-  - text: "r^{p-p}_{eff} = 1.233^{+0.004}_{-0.002} fm (with pol3 baseline without linear term)"
-    x: 0.15
-    y: 0.80
-    size: 0.02
-    color: 1
 
 chi2:
   enabled: true
