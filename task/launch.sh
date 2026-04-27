@@ -14,21 +14,17 @@ CONF="-b --configuration json://configuration.json"
 OUTPUT_DIR="OutputDirector.json"
 #OUTPUT_DIR="OutputDirector_mc.json"
 
-
-
-o2-analysis-lf-he3hadronfemto $CONF |
-    
-    #o2-analysis-mc-converter $CONF|
-    #o2-analysis-mccollision-converter $CONF --shm-segment-size 750000000000 --aod-memory-rate-limit 50000000000|
-
-    o2-analysis-pid-tof-merge $CONF |
-    o2-analysis-trackselection $CONF |
-    o2-analysis-propagationservice $CONF |
-    o2-analysis-tracks-extra-v002-converter $CONF |
-    o2-analysis-multcenttable $CONF |
-    o2-analysis-event-selection-service $CONF |
-    o2-analysis-pid-tpc-service $CONF |
-    o2-analysis-ft0-corrected-table $CONF --aod-writer-json $OUTPUT_DIR --aod-file @input_data.txt > $LOGFILE
+o2-analysis-cf-femto-triplet-track-track-v0 -b --configuration json://configuration.json --shm-segment-size 750000000000 | 
+o2-analysis-pid-tof-merge -b --configuration json://configuration.json --shm-segment-size 750000000000 |
+o2-analysis-ft0-corrected-table -b --configuration json://configuration.json --shm-segment-size 750000000000 | 
+o2-analysis-tracks-extra-v002-converter -b --configuration json://configuration.json --shm-segment-size 750000000000 |
+o2-analysis-calo-clusters -b --configuration json://configuration.json --shm-segment-size 750000000000 |
+o2-analysis-multcenttable -b --configuration json://configuration.json --shm-segment-size 750000000000 |
+o2-analysis-event-selection-service -b --configuration json://configuration.json --shm-segment-size 750000000000 | 
+o2-analysis-propagationservice -b --configuration json://configuration.json --shm-segment-size 750000000000 | 
+o2-analysis-pid-tpc-service -b --configuration json://configuration.json --shm-segment-size 750000000000 |
+o2-analysis-cf-femto-producer -b --configuration json://configuration.json --shm-segment-size 750000000000 | 
+o2-analysis-em-phos-el-id -b --configuration json://configuration.json --shm-segment-size 750000000000 --aod-writer-json $OUTPUT_DIR --aod-file @input_data.txt > $LOGFILE
 
 # report the status of the workflow
 rc=$?
