@@ -106,6 +106,7 @@ void CFpp_fitR0() // "main" function
     TH2F* hResolution_pp = (TH2F*)InputFileRes -> Get("h_RESO_pp_MeV"); //resolution matrix for pp
 
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0"); //data histogram for pp
+    hData->SetName("hData");
     TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
     gData->SetName("gData");
 
@@ -135,17 +136,21 @@ void CFpp_fitR0() // "main" function
     CkDec_pL.Update();
 
     //***************************** CF pp with variations on lPars and r0 *****************************************
-    std::vector<double> lambda_variations = {0.9, 1.0, 1.1}; //10% variations on lambda parameters
-    const int n_r0var=43; // for start evaluation
+    //std::vector<double> lambda_variations = {0.9, 1.0, 1.1}; //10% variations on lambda parameters
+    const int n_r0var=34; // for start evaluation
     //const int n_r0var=16; // after posterior results
-    double r0_variations[n_r0var] = {1.19, 1.20, 1.21, 1.215, 1.22, 1.225, 1.23,1.232, 1.234, 1.236, 1.238, 1.24, 1.242, 1.244, 1.246, 1.248, 1.25, 1.252, 1.254, 1.256, 1.258, 1.26, 1.262, 1.264, 1.266, 1.268, 1.27, 1.275, 1.28, 1.285, 1.29, 1.295, 1.3, 1.31, 1.32, 1.33, 1.34, 1.35, 1.36,1.37, 1.38,1.39, 1.40}; //
+    //double r0_variations[n_r0var] = {1.19, 1.20, 1.21, 1.215, 1.22, 1.225, 1.23,1.232, 1.234, 1.236, 1.238, 1.24, 1.242, 1.244, 1.246, 1.248, 1.25, 1.252, 1.254, 1.256, 1.258, 1.26, 1.262, 1.264, 1.266, 1.268, 1.27, 1.275, 1.28, 1.285, 1.29, 1.295, 1.3, 1.31, 1.32, 1.33, 1.34, 1.35, 1.36,1.37, 1.38,1.39, 1.40}; //
     //double r0_variations[n_r0var] ={1.23,1.232, 1.234, 1.236, １.
     //const int n_r0var=1;
     //double r0_variations[n_r0var] ={1.23};  
-    
+    double r0_variations[n_r0var] ={1.20,1.205,1.21,1.215,1.22,1.225,1.23,1.235,1.24,1.245,1.25,1.255,1.26,1.265,1.27,1.275,1.28,1.285,1.29,1.295,1.3,1.305,1.31,1.315,1.32,1.325,1.33,1.335,1.34,1.345,1.35, 1.355, 1.36, 1.365}; // variations of r0 to test in the fit
+    std::vector<double> lambda_variations = {0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1}; //10% variations on lambda parameters
+    int nRep=lambda_variations.size();
+    TH2F* hChi2Map = new TH2F("hChi2Map","Chi2 map for variations of r0 and lambda parameters; r0 (fm); lambda variation", n_r0var, 1.1975, 1.3675, nRep, 0.895, 1.105); // to store the chi2 values for each variation of r0 and lambda parameters, for the posterior evaluation
     
     //TRandom3 rand(2); //fixed seed for reproducibility
-    const int nRep=3; //3;// or -+1 or 0 for lambdaPar
+     //3;// or -+1 or 0 for lambdaPar
+     // to store the chi2 values for each variation of r0 and lambda parameters
 
 
     double r0_val=0;
@@ -161,13 +166,13 @@ void CFpp_fitR0() // "main" function
     double LFakeVal=0;
 
     double kfitMin = 0;
-    double kfitMax = 435.;
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_425max_BaselineSavedFinal.root", "RECREATE");
+    double kfitMax = 375.;
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2Map.root", "RECREATE");
     outputFile->cd();
 
     TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 300., 800.);  // baseline fit
     pol3_nolinear->SetParameter(0,1.);
-    gData->Fit(pol3_nolinear,"R, M,Q");
+    gData->Fit(pol3_nolinear,"R, M,Q,N");
     double bkg_baseline = pol3_nolinear->GetParameter(0);
     double bkg_quad = pol3_nolinear->GetParameter(1);
     double bkg_cubic = pol3_nolinear->GetParameter(2);
@@ -216,6 +221,18 @@ void CFpp_fitR0() // "main" function
     for(int index_r=0; index_r<n_r0var; index_r++){
         r0_val = r0_variations[index_r];
         double posterior_sum = 0;
+        CATS CF_pp_gen;
+        CF_pp_gen.SetMomBins(nBins, kMin, kMax);
+        CF_pp_gen.SetQ1Q2(1);
+        CF_pp_gen.SetQuantumStatistics(true);
+        DLM_CommonAnaFunctions AnalysisObject;
+        AnalysisObject.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
+        Use_P_D_waves(CF_pp_gen, true, true);// true true means p- and d-wabes included
+        AnalysisObject.SetUpCats_pp(CF_pp_gen,"AV18","Gauss",0,0);
+        CF_pp_gen.SetAnaSource(0, r0_val);
+        CF_pp_gen.KillTheCat();
+        DLM_Ck Ck_pp(1,8, CF_pp_gen);
+        Ck_pp.Update();
         for(int index_rep=0; index_rep<nRep; index_rep++){
             std::cout<<"Starting repetition "<<index_rep+1<<" out of "<<nRep<<"for r0 = "<<r0_val<<std::endl;
             //SetParValues(rand, lambda_variations, lGenCoeff, lppLamCoeff, lFlatCoeff, lFakeCoeff,r0_val, indip_var);
@@ -230,18 +247,7 @@ void CFpp_fitR0() // "main" function
             }
             LGenVal = 1. - LFakeVal - LppLVal - LFlatVal; // to ensure that the sum of the lambda parameters is 1, we fix the fake lambda to be the complement of the others, to high variation of 10% on lGen
            
-            CATS CF_pp_gen;
-            CF_pp_gen.SetMomBins(nBins, kMin, kMax);
-            CF_pp_gen.SetQ1Q2(1);
-            CF_pp_gen.SetQuantumStatistics(true);
-            DLM_CommonAnaFunctions AnalysisObject;
-            AnalysisObject.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
-            Use_P_D_waves(CF_pp_gen, true, true);// true true means p- and d-wabes included
-            AnalysisObject.SetUpCats_pp(CF_pp_gen,"AV18","Gauss",0,0);
-            CF_pp_gen.SetAnaSource(0, r0_val);
-            CF_pp_gen.KillTheCat();
-            DLM_Ck Ck_pp(1,8, CF_pp_gen);
-            Ck_pp.Update();
+          
 
             DLM_CkDecomposition CkDec_pp("pp",3,Ck_pp,hResolution_pp);
 
@@ -281,7 +287,7 @@ void CFpp_fitR0() // "main" function
             std::cout<<"Parameter 2: "<<fit_pp->GetParameter(2)<<std::endl;
             std::cout<<"Parameter 3: "<<fit_pp->GetParameter(3)<<std::endl;
 
-            gData->Fit(fit_pp,"MR,Q");
+            hData->Fit(fit_pp,"MRNQ");
             std::cout<<"parameters of fit: "<<std::endl;
             std::cout<<"Parameter 0: "<<fit_pp->GetParameter(0)<<std::endl;
             std::cout<<"Parameter 1: "<<fit_pp->GetParameter(1)<<std::endl;
@@ -339,7 +345,8 @@ void CFpp_fitR0() // "main" function
             std::cout<<"Fit results for repetition "<<index_rep+1<<": "<<std::endl;
             double chi2 = fit_pp->GetChisquare();
             cout<<"Chi2 = "<<chi2<<std::endl;
-            //double ndf = fit_pp->GetNDF();
+            double ndf = fit_pp->GetNDF();
+            hChi2Map->Fill(r0_val, lCoeff, chi2);
             posterior_sum +=TMath::Exp(-0.5*chi2);
             std::cout<<"posterior value for r0 = "<<r0_val<<" is "<<posterior_sum<<std::endl;
         }
@@ -390,6 +397,7 @@ void CFpp_fitR0() // "main" function
     par1FitLamp->Write();
     par2FitLamp->Write();
     par3FitLamp->Write();   
+    hChi2Map->Write();
     
 
 
