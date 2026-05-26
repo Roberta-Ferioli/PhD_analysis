@@ -1,0 +1,61 @@
+# =========================
+# DATA
+# =========================
+data:
+  file: "../output_files/CF_pp_outputs/CF_pp_mid_steps/ppCF_MathisMethod_NewErr.root"
+  graph: "gData"
+
+
+# =========================
+# MODELS
+# =========================
+models:
+
+  - name: "baseline:Pol3"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol3.root"
+    min: "fitGraphMin"
+    max: "fitGraphMax"
+    npar: 4
+    ndof: 89
+    color: 632
+
+  - name: "baseline:Pol3Wolt"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol3Wolt.root"
+    min: "fitGraphMin"
+    max: "fitGraphMax"
+    npar: 3
+    ndof: 90
+    color: 800
+
+  - name: "baseline:Pol2"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol2.root"
+    min: "fitGraphMin"
+    max: "fitGraphMax"
+    npar: 3
+    ndof: 90
+    color: 861
+
+  - name: "baseline:Pol2Wolt"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol2Wolt.root"
+    min: "fitGraphMin"
+    max: "fitGraphMax"
+    npar: 2
+    ndof: 91
+    color: 419
+
+
+# =========================
+# PLOT SETTINGS
+# =========================
+plot:
+  xmin: 4
+  xmax: 375
+  x_title: "k* (MeV/c)"
+  y_title: "C(k*)"
+
+
+# =========================
+# OUTPUT
+# =========================
+output:
+  file: "../output_files/CF_pp_outputs/CF_pp_final_results/F_Test_Output.root"
