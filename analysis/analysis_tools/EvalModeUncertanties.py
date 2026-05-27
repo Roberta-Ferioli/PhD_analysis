@@ -1,8 +1,7 @@
 import ROOT
-from ROOT import TGraph, TH1F, TFile
 import numpy as np
+import os
 
-import ROOT
 
 def shortest_interval_hist(h, alpha=0.68):
     total = h.Integral()
@@ -23,10 +22,7 @@ def shortest_interval_hist(h, alpha=0.68):
                 excess = integral - target
                 bin_content = h.GetBinContent(j)
 
-                if bin_content > 0:
-                    frac = excess / bin_content
-                else:
-                    frac = 0.0
+                frac = excess / bin_content if bin_content > 0 else 0.0
 
                 low = h.GetBinLowEdge(i)
                 high = h.GetBinLowEdge(j + 1) - frac * h.GetBinWidth(j)
@@ -43,8 +39,7 @@ def shortest_interval_hist(h, alpha=0.68):
     return best_low, best_high
 
 
-
-def TGraphToHist(graph):
+def TGraphToHist(graph, hist_name="h_from_graph"):
     n = graph.GetN()
 
     x = np.array([graph.GetPointX(i) for i in range(n)])
@@ -59,9 +54,13 @@ def TGraphToHist(graph):
     for i in range(n):
         xbins[i] = x[i]
 
-    xbins[n] = x[n - 1] + (x[n - 1] - x[n - 2]) if n > 1 else x[n - 1] + 1.0
+    # Last bin edge
+    if n > 1:
+        xbins[n] = x[n - 1] + (x[n - 1] - x[n - 2])
+    else:
+        xbins[n] = x[n - 1] + 1.0
 
-    h = ROOT.TH1F("h_from_graph", "h_from_graph", n, xbins)
+    h = ROOT.TH1F(hist_name, hist_name, n, xbins)
 
     for i in range(1, n + 1):
         h.SetBinContent(i, y[i - 1])
@@ -70,90 +69,155 @@ def TGraphToHist(graph):
     return h
 
 
+def process_graph(input_path, graph_name, output_file):
+    print(f"\nProcessing file: {input_path}")
 
-if __name__ == '__main__':
-    inputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Fit_r0_375max_Pol3castHist.root", "READ")
+    inputFile = ROOT.TFile(input_path, "READ")
+
     if not inputFile or inputFile.IsZombie():
-        raise RuntimeError("File not found or could not be opened")
+        print(f"ERROR: cannot open {input_path}")
+        return
 
-    graph_name = "gPosterior_r0"  # ← metti qui il nome vero
+    graph = inputFile.Get(graph_name)
 
-    gPosterior_r0 = inputFile.Get(graph_name)
+    if not graph:
+        print(f"ERROR: graph '{graph_name}' not found")
+        return
 
-    if not gPosterior_r0:   
-        raise RuntimeError(f"Object '{graph_name}' not found in file")
-    if not gPosterior_r0:
-        print("Graph not found in the file")
-    print(type(gPosterior_r0))
-    hPosterior_r0 = TGraphToHist(gPosterior_r0)
-    low, high = shortest_interval_hist(hPosterior_r0, alpha=0.68)
-    print(f"68% shortest interval: [{low:.4f}, {high:.4f}]")
+    # Use file name to generate unique object names
+    base_name = os.path.splitext(os.path.basename(input_path))[0]
 
-    hPosterior_r0.SetTitle("Posterior distribution for r0 histogram")
+    hist_name = f"hPosterior_{base_name}"
+    canvas_name = f"c_{base_name}"
+
+    h = TGraphToHist(graph, hist_name)
+
+    # Statistics
+    low, high = shortest_interval_hist(h, alpha=0.68)
+
     probs = np.array([0.16, 0.84], dtype='d')
     quantiles = np.zeros(2, dtype='d')
 
-    hPosterior_r0.GetQuantiles(2, quantiles, probs)
-    mean= hPosterior_r0.GetMean()
-    mode= hPosterior_r0.GetBinCenter(hPosterior_r0.GetMaximumBin())
-    print(f"Mean: {mean:.4f}")
-    print(f"Mode: {mode:.4f}")
-    
+    h.GetQuantiles(2, quantiles, probs)
 
     q16 = quantiles[0]
     q84 = quantiles[1]
-    print(f"16th percentile: {q16:.4f}")
-    print(f"84th percentile: {q84:.4f}")
-    print("done")
-    
-    outputFile = ROOT.TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/EvalModeUncertanties375castHist.root", "RECREATE")
-    hPosterior_r0.GetXaxis().SetTitle("r (fm)")
-    hPosterior_r0.GetYaxis().SetTitle("P(r0)")
-    hPosterior_r0.Write("hPosterior_r0")
-    gPosterior_r0.Write("gPosterior_r0")
-    canvas=ROOT.TCanvas("c1", "c1", 800, 600)
-    hPosterior_r0.Draw("HIST")
-    lineq16 = ROOT.TLine(q16, 0, q16, hPosterior_r0.GetMaximum())
-    lineq84 = ROOT.TLine(q84, 0, q84, hPosterior_r0.GetMaximum())
+
+    mean = h.GetMean()
+    mode = h.GetBinCenter(h.GetMaximumBin())
+
+    print(f"Mean  : {mean:.4f}")
+    print(f"Mode  : {mode:.4f}")
+    print(f"Q16   : {q16:.4f}")
+    print(f"Q84   : {q84:.4f}")
+    print(f"68% shortest interval: [{low:.4f}, {high:.4f}]")
+
+    # Histogram style
+    h.SetTitle(f"Posterior distribution - {base_name}")
+    h.GetXaxis().SetTitle("r (fm)")
+    h.GetYaxis().SetTitle("P(r0)")
+
+    # Canvas
+    canvas = ROOT.TCanvas(canvas_name, canvas_name, 800, 600)
+    h.Draw("HIST")
+
+    ymax = h.GetMaximum()
+
+    # Quantile lines
+    lineq16 = ROOT.TLine(q16, 0, q16, ymax)
+    lineq84 = ROOT.TLine(q84, 0, q84, ymax)
+
     lineq16.SetLineColor(ROOT.kRed)
     lineq84.SetLineColor(ROOT.kRed)
+
     lineq16.SetLineStyle(2)
     lineq84.SetLineStyle(9)
+
     lineq16.SetLineWidth(2)
     lineq84.SetLineWidth(2)
+
     lineq16.Draw("SAME")
     lineq84.Draw("SAME")
-    linelow = ROOT.TLine(low, 0, low, hPosterior_r0.GetMaximum())
-    linehigh = ROOT.TLine(high, 0, high, hPosterior_r0.GetMaximum())
-    linelow.SetLineColor(ROOT.kAzure+1)
-    linehigh.SetLineColor(ROOT.kAzure+1)
+
+    # Shortest interval lines
+    linelow = ROOT.TLine(low, 0, low, ymax)
+    linehigh = ROOT.TLine(high, 0, high, ymax)
+
+    linelow.SetLineColor(ROOT.kAzure + 1)
+    linehigh.SetLineColor(ROOT.kAzure + 1)
+
     linelow.SetLineStyle(2)
     linehigh.SetLineStyle(9)
-    linehigh.SetLineWidth(2)
+
     linelow.SetLineWidth(2)
+    linehigh.SetLineWidth(2)
+
     linelow.Draw("SAME")
     linehigh.Draw("SAME")
-    linemean = ROOT.TLine(mean, 0, mean, hPosterior_r0.GetMaximum())
-    linemode = ROOT.TLine(mode, 0, mode, hPosterior_r0.GetMaximum())
-    linemean.SetLineColor(ROOT.kGreen+2)
-    linemode.SetLineColor(ROOT.kMagenta+2)
-    linemean.SetLineStyle(1)
-    linemode.SetLineStyle(1)
+
+    # Mean and mode
+    linemean = ROOT.TLine(mean, 0, mean, ymax)
+    linemode = ROOT.TLine(mode, 0, mode, ymax)
+
+    linemean.SetLineColor(ROOT.kGreen + 2)
+    linemode.SetLineColor(ROOT.kMagenta + 2)
+
     linemean.SetLineWidth(2)
     linemode.SetLineWidth(2)
+
     linemean.Draw("SAME")
     linemode.Draw("SAME")
-    
-    legend = ROOT.TLegend(0.6, 0.7, 0.9, 0.9)
+
+    # Legend
+    legend = ROOT.TLegend(0.58, 0.65, 0.88, 0.88)
+
     legend.AddEntry(lineq16, "16th percentile", "l")
     legend.AddEntry(lineq84, "84th percentile", "l")
-    legend.AddEntry(linelow, "0.68 min interval low", "l")
-    legend.AddEntry(linehigh, "0.68 min interval high", "l")
+    legend.AddEntry(linelow, "68% interval low", "l")
+    legend.AddEntry(linehigh, "68% interval high", "l")
     legend.AddEntry(linemean, "Mean", "l")
     legend.AddEntry(linemode, "Mode", "l")
-    legend.Draw("SAME")
-    canvas.Write("Posterior_with_quantiles")
+
+    legend.Draw()
+
+    # Write everything to output ROOT file
+    output_file.cd()
+
+    h.Write()
+    graph.Write(f"gPosterior_{base_name}")
+    canvas.Write(f"canvas_{base_name}")
+
+    inputFile.Close()
+
+
+if __name__ == "__main__":
+
+    # ============================================================
+    # LIST OF INPUT FILES
+    # ============================================================
+
+    input_files = [
+        "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2MapPol0_20percent.root",
+        "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2MapPol1_20percent.root",
+        "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2MapPol2Wolt_20percent.root",
+        "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2MapPol2_20percent.root",
+        "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2MapPol3Wolt_20percent.root",
+        "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/Chi2MapPol3_20percent.root",
+    ]
+
+    # Graph name inside each file
+    graph_name = "gPosterior_r0"
+
+    # Output ROOT file
+    output_path = "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/AllPosteriorResults.root"
+
+    outputFile = ROOT.TFile(output_path, "RECREATE")
+
+    # Process all files
+    for f in input_files:
+        process_graph(f, graph_name, outputFile)
+
     outputFile.Close()
-    print("done")
-    
-    
+
+    print("\nAll done!")
+    print(f"Output saved in: {output_path}")
