@@ -1,0 +1,14 @@
+#0  0x00007ff2be4d9fba in wait4 () from /lib64/libc.so.6
+#1  0x00007ff2be44f483 in do_system () from /lib64/libc.so.6
+#2  0x00007ff2bef6574a in TUnixSystem::Exec (this=0x1c1be00, shellcmd=<optimized out>) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.FbfFZGSEkr/SOURCES/ROOT/v6-36-04-alice9/v6-36-04-alice9/core/unix/src/TUnixSystem.cxx:2157
+#3  TUnixSystem::StackTrace (this=0x1c1be00) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.FbfFZGSEkr/SOURCES/ROOT/v6-36-04-alice9/v6-36-04-alice9/core/unix/src/TUnixSystem.cxx:2448
+#4  0x00007ff2c3ee418a in FairLogger::LogFatalMessage () at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.FbfFZGSEkr/SOURCES/FairRoot/v18.4.9-alice3/v18.4.9-alice3/fairtools/FairLogger.cxx:195
+#5  0x00007ff2c0454a88 in std::function<void()>::operator() (this=0x7ff2c04665e0 <fair::Logger::fFatalCallback>) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.SkK5DKN6sm/slc9_x86-64/GCC-Toolchain/v14.2.0-alice2-1/include/c++/14.2.0/bits/std_function.h:587
+#6  fair::Logger::~Logger (this=0x7ffca783fc60, __in_chrg=<optimized out>) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.SkK5DKN6sm/SOURCES/FairLogger/v2.3.1/v2.3.1/logger/Logger.cxx:279
+#7  0x00007ff2c38a0757 in doUnknownException (s=..., processName=processName
+entry=0x7ffca7841e2c "o2-analysis-cf-femtodream-pair-track-cascade") at /home/feriorob/alice/sw/slc9_x86-64/GCC-Toolchain/v14.2.0-alice2-1/include/c++/14.2.0/bits/allocator.h:182
+#8  0x00007ff2c356d329 in callMain (argc=argc
+entry=8, argv=argv
+entry=0x7ffca7840438, mainNoCatch=mainNoCatch
+entry=0x41b180 <mainNoCatch(int, char**)>) at /home/feriorob/alice/sw/SOURCES/O2/daily-20260424-0000/daily-20260424-0000/Framework/Core/src/runDataProcessing.cxx:226
+#9  0x000000000040fc09 in main (argc=8, argv=0x7ffca7840438) at /home/feriorob/alice/sw/slc9_x86-64/O2/daily-20260424-0000-local1/include/Framework/runDataProcessing.h:218
