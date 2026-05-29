@@ -1,2 +1,0 @@
-MB2024/15MBsample/input_sampled_24full_00/AO2D.root
-MB2024/15MBsample/input_sampled_24full_01/AO2D.root

@@ -1,0 +1,3 @@
+/home/feriorob/data/PPXi/testPPXi/AO2D1.root
+/home/feriorob/data/PPXi/testPPXi/AO2D2.root
+/home/feriorob/data/PPXi/testPPXi/AO2D3.root
