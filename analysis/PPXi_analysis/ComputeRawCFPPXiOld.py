@@ -7,13 +7,13 @@ EVENT_TYPES = ['se', 'me']
 
 # Which sub-systems should be analyzed for each analysis
 SYSTEM_QUEUE = {
-    'ppXi' : ['ppXi', 'apapaXip']
+    'ppXi' : ['', '']
 }
 
 # How pairs/triplets should be combined with anti-pairs and anti-triplets
 SUM_RECIPE = {
     'ppXi' : {
-        'ppXi_apapaXip' : ['ppXi', 'apapaXip']
+        'ppXi_apapaXip' : ['', '']
     }
 }
 
@@ -33,6 +33,7 @@ def SumHistograms(hists:list[TH1]) -> TH1:
     
     return hist
 
+
 def SumDistr(distr:dict, system:str):
     """Sum the histograms according to the sum recipe
 
@@ -51,6 +52,7 @@ def SumDistr(distr:dict, system:str):
             for hist in distr[recipe[0]][event]:
                 to_sum = [dist[event][hist] for name, dist in distr.items() if name in recipe]
                 distr[key][event][hist] = SumHistograms(to_sum)
+                
 
 def ComputeNormalization(hSE:TH1, hME:TH1, norm_region:list[float]=None) -> float:
     """Compute the normalization for the correlation function
@@ -71,6 +73,7 @@ def ComputeNormalization(hSE:TH1, hME:TH1, norm_region:list[float]=None) -> floa
     lastBin = hSE.GetXaxis().FindBin(norm_region[1] * 0.9999)
 
     return hME.Integral(firstBin, lastBin) / hSE.Integral(firstBin, lastBin)
+
     
 def ProcessTriplets(distr:dict, dir:TDirectory, norm:list[float]=None) -> None:
     """Perform the full analysis of a 3B system
@@ -108,6 +111,7 @@ def ProcessTriplets(distr:dict, dir:TDirectory, norm:list[float]=None) -> None:
         hCF.Write()
 
     dir.cd()
+    
 
 def GetDistributions(file:str, system:str, bw:float=None) -> dict:
     """Load distributions from AnalysisResults.root
@@ -150,6 +154,7 @@ def GetDistributions(file:str, system:str, bw:float=None) -> dict:
         print(f'System {system} is not implemented')
 
     return distr
+
 
 def main(inFile:str, oFileName:str, system:str, norm:list[float]=None, bw:float=None) -> None:
     distr = GetDistributions(inFile, system, bw)
