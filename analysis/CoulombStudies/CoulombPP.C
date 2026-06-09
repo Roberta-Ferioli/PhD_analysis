@@ -48,11 +48,11 @@ void CoulombPP()
 {
     const double massProton = ParticleMass::MassProton;
     const double mu12=massProton/2.; // m1*m2/(m1+m2)
-    const int nBins=160;
-    const double kMin=5.;
-    const double kMax=80.;
-    std::vector<double> r0_values= {1.25};//,2.,5.0,8.0,10.}; //fm
-    std::vector<double> rScreen_values={15.,20.,50.,100.};//15.,50.,100.}; //fm
+    const int nBins=240;
+    const double kMin=3.;
+    const double kMax=82.;
+    std::vector<double> r0_values= {1.25,2.0,5.0,8.0,10.0};//,2.,5.0,8.0,10.}; //fm
+    std::vector<double> rScreen_values={15.,20.,50.,100.,130.,160.,200.};//15.,50.,100.}; //fm
     double nExpoSceen=4.;
     int nR0=r0_values.size();
     int nRScreen=rScreen_values.size();
@@ -61,14 +61,17 @@ void CoulombPP()
     std::vector<TGraph*> g_stdCoulomb;
     std::vector<TGraph*> g_stdCoulomb_noSI;
     std::vector<TGraph*> g_stdCoulomb_noSI_noQS;
-     std::vector<TGraph*> g_stdCoulomb_noSI_noCO;
+    std::vector<TGraph*> g_stdCoulomb_noSI_noCO;
     std::vector<TGraph*> g_Coulomb_r;
     std::vector<std::vector<TGraph*>> g_Coulomb_r_screened;
     std::vector<std::vector<TGraph*>> CFGraph_screenedCoulomb;
     std::vector<std::vector<TGraph*>> g_screenedCoulomb;
+    std::vector<std::vector<TGraph*>> g_Pull_screenedCoulomb;
+
     CFGraph_screenedCoulomb.resize(nR0);
     g_screenedCoulomb.resize(nR0);
     g_Coulomb_r_screened.resize(nR0);
+    g_Pull_screenedCoulomb.resize(nR0);
 
     for (int iR0=0; iR0<nR0; iR0++)
     {
@@ -231,6 +234,7 @@ void CoulombPP()
             AnalysisObject1.SetUpCats_pp(Kitty_Screened,"AV18","Gauss",0,0);
             Kitty_Screened.SetAnaSource(0, r0);
             Kitty_Screened.KillTheCat();
+
             TGraph* graphColScreened = new TGraph(nBins);
             graphColScreened->SetName(Form("graph_CoulombScreened_r0_%.1f_rScreen_%.1f", r0, rScreen));
             for (int iBin=0; iBin<nBins; iBin++)
@@ -299,8 +303,8 @@ void CoulombPP()
     // comparison
     std::vector<TCanvas*> canvases;
     std::vector<TCanvas*> canvases_onlyCoulomb;
-    int ColorArray[] = {800,632,861,840,616,600,418};
-    int markerArray[] = {21,20,33,23,33,34,29};
+    int ColorArray[] = {800,632,862,418,616,433,801};
+    int markerArray[] = {21,20,33,23,25,34,29};
 
     for (int iR0=0; iR0<nR0; iR0++)
     {
