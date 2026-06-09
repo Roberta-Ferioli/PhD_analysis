@@ -1,591 +1,759 @@
-	
-femto-triplet-track-track-cascade	
-CprTrackV0Daughter.plotAllRadii	"1"
-TrackSelection2.chargeSign	"1"
-Mixing.particle123AreSameSpecies	"0"
-CprTrackV0Daughter.kinematicMax	"-1"
-TrackBinning1.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-OmegaBinning.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-processOmegaMixedEvent	"0"
-OmegaCleaner1.requiredPdgCodes	
-values	[]
-CtrTrackTrackTrack.dphistarCenter	"0"
-XiBinning.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-TrackSelection2.etaMax	"0.9"
-XiCleaner1.requiredMotherPdgCodes	
-values	[]
-TripletBinning.q3	
-values	
-0	600
-1	0
-2	6
-TrackSelection2.massMin	"0"
-TrackSelection1.etaMin	"-0.9"
-OmegaBinning.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TrackSelection1.ptMax	"6"
-CprTrackV0Daughter.cutAnyRadius	"0"
-XiSelection.etaMin	"-10"
-CascadeNegDauBinning.pt	
-values	
-0	600
-1	0
-2	6
-CascadeBachelorBinning.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-TripletBinning.mt	
-values	
-0	500
-1	0.8
-2	5.8
-CascadePosDauBinning.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-OmegaBinning.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-CprTrackCascadeBachelor.seed	"-1"
-CprTrackV0Daughter.binningCorrelationEta	
-values	
-0	160
-1	-0.8
-2	0.8
-TrackBinning1.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-TrackCleaner1.requiredMotherPdgCodes	
-values	[]
-TrackSelection2.ptMax	"6"
-CtrTrackTrackTrack.kinematicMax	"-1"
-CtrTrackTrackTrack.binningCorrelationEta	
-values	
-0	160
-1	-0.8
-2	0.8
-OmegaCleaner1.rejectParticleWithoutMcMother	"0"
-CprTrackCascadeBachelor.binningDeta	
-values	
-0	250
-1	-0.5
-2	0.5
-CascadeNegDauBinning.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-CollisionSelection.collisionMask	"0"
-CprTrackCascadeBachelor.plotAverage	"1"
-CprTrackV0Daughter.detaMax	"0.01"
-CprTrackCascadeBachelor.dphistarCenter	"0"
-OmegaCleaner1.rejectParticleWithoutMcPartonicMother	"0"
-CascadePosDauBinning.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TrackSelection1.maskLowMomentum	"1"
-CtrTrackTrackTrack.detaMax	"0.01"
-TripletBinning.mass3	
-values	
-0	100
-1	0
-2	2
-CprTrackCascadeBachelor.plotAngularCorrelation	"0"
-TrackBinning1.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TripletBinning.mass2	
-values	
-0	100
-1	0
-2	2
-TripletBinning.mass1	
-values	
-0	100
-1	0
-2	2
-CprTrackV0Daughter.binningCorrelationPhi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TrackSelection2.phiMax	"6.28319"
-TripletBinning.plotQ3VsMtVsMult	"0"
-XiBinning.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-XiBinning.pt	
-values	
-0	600
-1	0
-2	6
-CtrTrackTrackTrack.plotAverage	"1"
-CascadeNegDauBinning.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-CprTrackV0Daughter.seed	"-1"
-TrackBinning2.pt	
-values	
-0	600
-1	0
-2	6
-CprTrackV0Daughter.cutAverage	"1"
-CascadeBachelorBinning.pt	
-values	
-0	600
-1	0
-2	6
-CtrTrackTrackTrack.binningDeta	
-values	
-0	250
-1	-0.5
-2	0.5
-CollisionBinning.vtxZ	
-values	
-0	200
-1	-10
-2	10
-TrackSelection2.phiMin	"0"
-TrackSelection1.phiMin	"0"
-TrackSelection2.maskLowMomentum	"1"
-TrackBinning2.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-XiSelection.mask	"0"
-OmegaCleaner1.requiredPartonicMotherPdgCodes	
-values	[]
-processXiMixedEvent	"1"
-OmegaCleaner1.requiredMotherPdgCodes	
-values	[]
-OmegaSelection.massMin	"1.57"
-TrackBinning2.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-CascadePosDauBinning.pt	
-values	
-0	600
-1	0
-2	6
-XiSelection.massMin	"1.22"
-TrackCleaner1.rejectParticleWithoutMcParticle	"0"
-TripletCuts.mixOnlyNonCommonAncestor	"0"
-CprTrackCascadeBachelor.dphistarMax	"0.01"
-TripletCuts.mtMin	"-1"
-TrackSelection2.rejectionMaskHighMomentum	"0"
-TrackCleaner1.requiredPdgCodes	
-values	[]
-CollisionSelection.centMax	"100"
-TrackCleaner1.rejectPartonicMotherPdgCodes	
-values	[]
-OmegaSelection.ptMin	"0"
-processXiSameEvent	"1"
-TripletBinning.multiplicity	
-values	
-0	50
-1	0
-2	200
-TrackSelection1.chargeSign	"1"
-CascadeNegDauBinning.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-Mixing.depth	"5"
-CtrTrackTrackTrack.cutAnyRadius	"0"
-CollisionBinning.magField	
-values	
-0	11
-1	-5.5
-2	5.5
-TripletBinning.plot2D	"1"
-TrackSelection1.rejectionMaskLowMomentum	"0"
-TrackCleaner2.rejectParticleWithoutMcParticle	"0"
-CollisionSelection.magFieldMax	"5"
-TrackCleaner1.rejectParticleWithoutMcMother	"0"
-TripletBinning.plotQ3VsMtVsMultVsCent	"0"
-OmegaSelection.etaMin	"-10"
-CollisionSelection.vtxZMax	"10"
-Mixing.particle12AreSameSpecies	"1"
-CascadeBachelorBinning.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-CascadeNegDauBinning.mass	
-values	
-0	200
-1	0
-2	2
-TripletCuts.q3Min	"-1"
-CtrTrackTrackTrack.plotAngularCorrelation	"0"
-CprTrackCascadeBachelor.detaCenter	"0"
-CprTrackCascadeBachelor.kinematicMax	"-1"
-TrackSelection1.ptMin	"0.2"
-TrackBinning1.pt	
-values	
-0	600
-1	0
-2	6
-CollisionSelection.multMax	"5000"
-TrackBinning2.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-TripletBinning.plot1D	"1"
-CtrTrackTrackTrack.cutAverage	"1"
-CprTrackV0Daughter.dphistarCenter	"0"
-TrackCleaner1.rejectedPdgCodes	
-values	[]
-OmegaSelection.phiMin	"0"
-XiCleaner1.rejectParticleWithoutMcMother	"0"
-TrackSelection1.massMax	"2"
-TrackCleaner1.activate	"0"
-TrackBinning2.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TrackCleaner2.rejectPartonicMotherPdgCodes	
-values	[]
-XiSelection.pdgCodeAbs	"3312"
-OmegaSelection.mask	"0"
-OmegaBinning.mass	
-values	
-0	1000
-1	1
-2	2
-CprTrackV0Daughter.dphistarMax	"0.01"
-CascadePosDauBinning.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-OmegaCleaner1.rejectMotherPdgCodes	
-values	[]
-TrackSelection2.pidThres	"1.2"
-Mixing.seed	"-1"
-CascadeBachelorBinning.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-XiSelection.ptMax	"999"
-TrackCleaner2.requiredPartonicMotherPdgCodes	
-values	[]
-CprTrackV0Daughter.binningDeta	
-values	
-0	250
-1	-0.5
-2	0.5
-TripletCuts.mixOnlyCommonAncestor	"0"
-TrackSelection1.etaMax	"0.9"
-XiSelection.ptMin	"0"
-CprTrackV0Daughter.plotAngularCorrelation	"0"
-TrackCleaner2.rejectMotherPdgCodes	
-values	[]
-CprTrackCascadeBachelor.binningCorrelationPhi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TrackSelection2.pdgCodeAbs	"2212"
-CascadeNegDauBinning.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-processXiMixedEventMc	"0"
-CprTrackCascadeBachelor.detaMax	"0.01"
-TrackSelection2.ptMin	"0.2"
-CprTrackCascadeBachelor.cutAnyRadius	"0"
-OmegaBinning.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-TripletBinning.plotQ3VsMtVsPt1VsPt2VsPt3VsMultVsCent	"0"
-Mixing.multBins	
-values	
-0	0
-1	0
-2	4
-3	8
-4	12
-5	16
-6	20
-7	24
-8	28
-9	32
-10	36
-11	40
-12	44
-13	48
-14	52
-15	56
-16	60
-17	64
-18	68
-19	72
-20	76
-21	80
-22	84
-23	88
-24	92
-25	96
-26	100
-27	200
-XiBinning.mass	
-values	
-0	1000
-1	1
-2	2
-XiCleaner1.rejectParticleWithoutMcParticle	"0"
-TrackSelection2.maskHighMomentum	"2"
-TrackCleaner2.rejectParticleWithoutMcMother	"0"
-CprTrackCascadeBachelor.binningCorrelationEta	
-values	
-0	160
-1	-0.8
-2	0.8
-CollisionBinning.cent	
-values	
-0	100
-1	0
-2	100
-TrackSelection2.massMax	"2"
-CtrTrackTrackTrack.seed	"-1"
-CprTrackV0Daughter.plotAverage	"1"
-XiCleaner1.rejectMotherPdgCodes	
-values	[]
-XiSelection.phiMax	"6.28319"
-processOmegaMixedEventMc	"0"
-TrackCleaner1.rejectParticleWithoutMcPartonicMother	"0"
-TripletBinning.plotPt1VsPt2VsPt3	"1"
-CprTrackV0Daughter.detaCenter	"0"
-TrackSelection1.pdgCodeAbs	"2212"
-OmegaSelection.pdgCodeAbs	"3334"
-XiSelection.etaMax	"10"
-TripletBinning.plotQ3VsMtVsPt1VsPt2VsPt3VsMult	"0"
-CtrTrackTrackTrack.kinematicMin	"-1"
-TrackSelection2.etaMin	"-0.9"
-OmegaCleaner1.rejectPartonicMotherPdgCodes	
-values	[]
-XiBinning.phi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-TrackSelection1.pidThres	"1.2"
-TrackCleaner2.requiredMotherPdgCodes	
-values	[]
-TrackSelection1.rejectionMaskHighMomentum	"0"
-CprTrackV0Daughter.kinematicMin	"-1"
-TrackCleaner1.rejectMotherPdgCodes	
-values	[]
-TrackCleaner2.requiredPdgCodes	
-values	[]
-TrackBinning1.sign	
-values	
-0	3
-1	-1.5
-2	1.5
-CprTrackCascadeBachelor.plotAllRadii	"1"
-TrackSelection1.maskHighMomentum	"2"
-CascadeBachelorBinning.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-XiSelection.massMax	"1.42"
-XiBinning.eta	
-values	
-0	300
-1	-1.5
-2	1.5
-TrackCleaner2.rejectParticleWithoutMcPartonicMother	"0"
-OmegaCleaner1.activate	"0"
-TripletCuts.mtMax	"-1"
-TrackCleaner2.activate	"0"
-CprTrackCascadeBachelor.binningDphistar	
-values	
-0	250
-1	-0.5
-2	0.5
-TrackBinning2.mass	
-values	
-0	200
-1	0
-2	2
-OmegaCleaner1.rejectedPdgCodes	
-values	[]
-CprTrackCascadeBachelor.cutAverage	"1"
-CollisionBinning.mult	
-values	
-0	200
-1	0
-2	200
-TripletBinning.centrality	
-values	
-0	10
-1	0
-2	100
-TrackSelection2.rejectionMaskLowMomentum	"0"
-Mixing.policy	"0"
-XiCleaner1.rejectParticleWithoutMcPartonicMother	"0"
-Mixing.centBins	
-values	
-0	0
-1	0
-2	10
-3	20
-4	30
-5	40
-6	50
-7	60
-8	70
-9	80
-10	90
-11	100
-CollisionSelection.vtxZMin	"-10"
-CascadeBachelorBinning.mass	
-values	
-0	200
-1	0
-2	2
-XiSelection.sign	"-1"
-OmegaSelection.massMax	"1.77"
-TrackSelection1.phiMax	"6.28319"
-TripletBinning.transverseMassType	"0"
-processOmegaSameEventMc	"0"
-OmegaBinning.pt	
-values	
-0	600
-1	0
-2	6
-XiCleaner1.rejectedPdgCodes	
-values	[]
-TripletBinning.plotQ3VsPt1VsPt2VsPt3	"1"
-processOmegaSameEvent	"0"
-TrackCleaner1.requiredPartonicMotherPdgCodes	
-values	[]
-TrackCleaner2.rejectedPdgCodes	
-values	[]
-CtrTrackTrackTrack.binningCorrelationPhi	
-values	
-0	720
-1	0
-2	6.2831854820251465
-CollisionSelection.multMin	"0"
-TrackSelection2.chargeAbs	"1"
-TrackBinning1.mass	
-values	
-0	200
-1	0
-2	2
-OmegaSelection.ptMax	"999"
-CtrTrackTrackTrack.dphistarMax	"0.01"
-TripletCuts.q3Max	"-1"
-Mixing.vtxBins	
-values	
-0	0
-1	-10
-2	-8
-3	-6
-4	-4
-5	-2
-6	0
-7	2
-8	4
-9	6
-10	8
-11	10
-XiSelection.phiMin	"0"
-CtrTrackTrackTrack.binningDphistar	
-values	
-0	250
-1	-0.5
-2	0.5
-processXiSameEventMc	"0"
-CascadePosDauBinning.mass	
-values	
-0	200
-1	0
-2	2
-XiCleaner1.activate	"0"
-TrackSelection1.chargeAbs	"1"
-CollisionSelection.centMin	"0"
-OmegaSelection.sign	"-1"
-TripletBinning.pt3	
-values	
-0	100
-1	0
-2	6
-TripletBinning.pt2	
-values	
-0	100
-1	0
-2	6
-OmegaSelection.etaMax	"10"
-TripletBinning.pt1	
-values	
-0	100
-1	0
-2	6
-TrackSelection1.massMin	"0"
-CprTrackV0Daughter.binningDphistar	
-values	
-0	250
-1	-0.5
-2	0.5
-XiCleaner1.requiredPdgCodes	
-values	[]
-XiCleaner1.requiredPartonicMotherPdgCodes	
-values	[]
-CascadePosDauBinning.pdgCodes	
-values	
-0	8001
-1	-4000.5
-2	4000.5
-CtrTrackTrackTrack.plotAllRadii	"1"
-OmegaCleaner1.rejectParticleWithoutMcParticle	"0"
-CprTrackCascadeBachelor.kinematicMin	"-1"
-CtrTrackTrackTrack.detaCenter	"0"
-OmegaSelection.phiMax	"6.28319"
-CollisionSelection.magFieldMin	"-5"
-XiCleaner1.rejectPartonicMotherPdgCodes	
-values	[]
+{
+  "femto-triplet-track-track-cascade": {
+    "CprTrackV0Daughter.plotAllRadii": "1",
+    "TrackSelection2.chargeSign": "1",
+    "Mixing.particle123AreSameSpecies": "0",
+    "CprTrackV0Daughter.kinematicMax": "-1",
+    "TrackBinning1.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "OmegaBinning.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "processOmegaMixedEvent": "0",
+    "OmegaCleaner1.requiredPdgCodes": {
+      "values": []
+    },
+    "CtrTrackTrackTrack.dphistarCenter": "0",
+    "XiBinning.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "TrackSelection2.etaMax": "0.9",
+    "XiCleaner1.requiredMotherPdgCodes": {
+      "values": []
+    },
+    "TripletBinning.q3": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "TrackSelection2.massMin": "0",
+    "TrackSelection1.etaMin": "-0.9",
+    "OmegaBinning.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TrackSelection1.ptMax": "6",
+    "CprTrackV0Daughter.cutAnyRadius": "0",
+    "XiSelection.etaMin": "-10",
+    "CascadeNegDauBinning.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "CascadeBachelorBinning.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "TripletBinning.mt": {
+      "values": [
+        500,
+        0.8,
+        5.8
+      ]
+    },
+    "CascadePosDauBinning.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "OmegaBinning.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "CprTrackCascadeBachelor.seed": "-1",
+    "CprTrackV0Daughter.binningCorrelationEta": {
+      "values": [
+        160,
+        -0.8,
+        0.8
+      ]
+    },
+    "TrackBinning1.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "TrackCleaner1.requiredMotherPdgCodes": {
+      "values": []
+    },
+    "TrackSelection2.ptMax": "6",
+    "CtrTrackTrackTrack.kinematicMax": "-1",
+    "CtrTrackTrackTrack.binningCorrelationEta": {
+      "values": [
+        160,
+        -0.8,
+        0.8
+      ]
+    },
+    "OmegaCleaner1.rejectParticleWithoutMcMother": "0",
+    "CprTrackCascadeBachelor.binningDeta": {
+      "values": [
+        250,
+        -0.5,
+        0.5
+      ]
+    },
+    "CascadeNegDauBinning.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "CollisionSelection.collisionMask": "0",
+    "CprTrackCascadeBachelor.plotAverage": "1",
+    "CprTrackV0Daughter.detaMax": "0.01",
+    "CprTrackCascadeBachelor.dphistarCenter": "0",
+    "OmegaCleaner1.rejectParticleWithoutMcPartonicMother": "0",
+    "CascadePosDauBinning.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TrackSelection1.maskLowMomentum": "1",
+    "CtrTrackTrackTrack.detaMax": "0.01",
+    "TripletBinning.mass3": {
+      "values": [
+        100,
+        0,
+        2
+      ]
+    },
+    "CprTrackCascadeBachelor.plotAngularCorrelation": "0",
+    "TrackBinning1.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TripletBinning.mass2": {
+      "values": [
+        100,
+        0,
+        2
+      ]
+    },
+    "TripletBinning.mass1": {
+      "values": [
+        100,
+        0,
+        2
+      ]
+    },
+    "CprTrackV0Daughter.binningCorrelationPhi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TrackSelection2.phiMax": "6.28319",
+    "TripletBinning.plotQ3VsMtVsMult": "0",
+    "XiBinning.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "XiBinning.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "CtrTrackTrackTrack.plotAverage": "1",
+    "CascadeNegDauBinning.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "CprTrackV0Daughter.seed": "-1",
+    "TrackBinning2.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "CprTrackV0Daughter.cutAverage": "1",
+    "CascadeBachelorBinning.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "CtrTrackTrackTrack.binningDeta": {
+      "values": [
+        250,
+        -0.5,
+        0.5
+      ]
+    },
+    "CollisionBinning.vtxZ": {
+      "values": [
+        200,
+        -10,
+        10
+      ]
+    },
+    "TrackSelection2.phiMin": "0",
+    "TrackSelection1.phiMin": "0",
+    "TrackSelection2.maskLowMomentum": "1",
+    "TrackBinning2.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "XiSelection.mask": "0",
+    "OmegaCleaner1.requiredPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "processXiMixedEvent": "1",
+    "OmegaCleaner1.requiredMotherPdgCodes": {
+      "values": []
+    },
+    "OmegaSelection.massMin": "1.57",
+    "TrackBinning2.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "CascadePosDauBinning.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "XiSelection.massMin": "1.22",
+    "TrackCleaner1.rejectParticleWithoutMcParticle": "0",
+    "TripletCuts.mixOnlyNonCommonAncestor": "0",
+    "CprTrackCascadeBachelor.dphistarMax": "0.01",
+    "TripletCuts.mtMin": "-1",
+    "TrackSelection2.rejectionMaskHighMomentum": "0",
+    "TrackCleaner1.requiredPdgCodes": {
+      "values": []
+    },
+    "CollisionSelection.centMax": "100",
+    "TrackCleaner1.rejectPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "OmegaSelection.ptMin": "0",
+    "processXiSameEvent": "1",
+    "TripletBinning.multiplicity": {
+      "values": [
+        50,
+        0,
+        200
+      ]
+    },
+    "TrackSelection1.chargeSign": "1",
+    "CascadeNegDauBinning.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "Mixing.depth": "5",
+    "CtrTrackTrackTrack.cutAnyRadius": "0",
+    "CollisionBinning.magField": {
+      "values": [
+        11,
+        -5.5,
+        5.5
+      ]
+    },
+    "TripletBinning.plot2D": "1",
+    "TrackSelection1.rejectionMaskLowMomentum": "0",
+    "TrackCleaner2.rejectParticleWithoutMcParticle": "0",
+    "CollisionSelection.magFieldMax": "5",
+    "TrackCleaner1.rejectParticleWithoutMcMother": "0",
+    "TripletBinning.plotQ3VsMtVsMultVsCent": "0",
+    "OmegaSelection.etaMin": "-10",
+    "CollisionSelection.vtxZMax": "10",
+    "Mixing.particle12AreSameSpecies": "1",
+    "CascadeBachelorBinning.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "CascadeNegDauBinning.mass": {
+      "values": [
+        200,
+        0,
+        2
+      ]
+    },
+    "TripletCuts.q3Min": "-1",
+    "CtrTrackTrackTrack.plotAngularCorrelation": "0",
+    "CprTrackCascadeBachelor.detaCenter": "0",
+    "CprTrackCascadeBachelor.kinematicMax": "-1",
+    "TrackSelection1.ptMin": "0.2",
+    "TrackBinning1.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "CollisionSelection.multMax": "5000",
+    "TrackBinning2.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "TripletBinning.plot1D": "1",
+    "CtrTrackTrackTrack.cutAverage": "1",
+    "CprTrackV0Daughter.dphistarCenter": "0",
+    "TrackCleaner1.rejectedPdgCodes": {
+      "values": []
+    },
+    "OmegaSelection.phiMin": "0",
+    "XiCleaner1.rejectParticleWithoutMcMother": "0",
+    "TrackSelection1.massMax": "2",
+    "TrackCleaner1.activate": "0",
+    "TrackBinning2.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TrackCleaner2.rejectPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "XiSelection.pdgCodeAbs": "3312",
+    "OmegaSelection.mask": "0",
+    "OmegaBinning.mass": {
+      "values": [
+        1000,
+        1,
+        2
+      ]
+    },
+    "CprTrackV0Daughter.dphistarMax": "0.01",
+    "CascadePosDauBinning.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "OmegaCleaner1.rejectMotherPdgCodes": {
+      "values": []
+    },
+    "TrackSelection2.pidThres": "1.2",
+    "Mixing.seed": "-1",
+    "CascadeBachelorBinning.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "XiSelection.ptMax": "999",
+    "TrackCleaner2.requiredPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "CprTrackV0Daughter.binningDeta": {
+      "values": [
+        250,
+        -0.5,
+        0.5
+      ]
+    },
+    "TripletCuts.mixOnlyCommonAncestor": "0",
+    "TrackSelection1.etaMax": "0.9",
+    "XiSelection.ptMin": "0",
+    "CprTrackV0Daughter.plotAngularCorrelation": "0",
+    "TrackCleaner2.rejectMotherPdgCodes": {
+      "values": []
+    },
+    "CprTrackCascadeBachelor.binningCorrelationPhi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TrackSelection2.pdgCodeAbs": "2212",
+    "CascadeNegDauBinning.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "processXiMixedEventMc": "0",
+    "CprTrackCascadeBachelor.detaMax": "0.01",
+    "TrackSelection2.ptMin": "0.2",
+    "CprTrackCascadeBachelor.cutAnyRadius": "0",
+    "OmegaBinning.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "TripletBinning.plotQ3VsMtVsPt1VsPt2VsPt3VsMultVsCent": "0",
+    "Mixing.multBins": {
+      "values": [
+        0,
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        64,
+        68,
+        72,
+        76,
+        80,
+        84,
+        88,
+        92,
+        96,
+        100,
+        200
+      ]
+    },
+    "XiBinning.mass": {
+      "values": [
+        1000,
+        1,
+        2
+      ]
+    },
+    "XiCleaner1.rejectParticleWithoutMcParticle": "0",
+    "TrackSelection2.maskHighMomentum": "2",
+    "TrackCleaner2.rejectParticleWithoutMcMother": "0",
+    "CprTrackCascadeBachelor.binningCorrelationEta": {
+      "values": [
+        160,
+        -0.8,
+        0.8
+      ]
+    },
+    "CollisionBinning.cent": {
+      "values": [
+        100,
+        0,
+        100
+      ]
+    },
+    "TrackSelection2.massMax": "2",
+    "CtrTrackTrackTrack.seed": "-1",
+    "CprTrackV0Daughter.plotAverage": "1",
+    "XiCleaner1.rejectMotherPdgCodes": {
+      "values": []
+    },
+    "XiSelection.phiMax": "6.28319",
+    "processOmegaMixedEventMc": "0",
+    "TrackCleaner1.rejectParticleWithoutMcPartonicMother": "0",
+    "TripletBinning.plotPt1VsPt2VsPt3": "1",
+    "CprTrackV0Daughter.detaCenter": "0",
+    "TrackSelection1.pdgCodeAbs": "2212",
+    "OmegaSelection.pdgCodeAbs": "3334",
+    "XiSelection.etaMax": "10",
+    "TripletBinning.plotQ3VsMtVsPt1VsPt2VsPt3VsMult": "0",
+    "CtrTrackTrackTrack.kinematicMin": "-1",
+    "TrackSelection2.etaMin": "-0.9",
+    "OmegaCleaner1.rejectPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "XiBinning.phi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "TrackSelection1.pidThres": "1.2",
+    "TrackCleaner2.requiredMotherPdgCodes": {
+      "values": []
+    },
+    "TrackSelection1.rejectionMaskHighMomentum": "0",
+    "CprTrackV0Daughter.kinematicMin": "-1",
+    "TrackCleaner1.rejectMotherPdgCodes": {
+      "values": []
+    },
+    "TrackCleaner2.requiredPdgCodes": {
+      "values": []
+    },
+    "TrackBinning1.sign": {
+      "values": [
+        3,
+        -1.5,
+        1.5
+      ]
+    },
+    "CprTrackCascadeBachelor.plotAllRadii": "1",
+    "TrackSelection1.maskHighMomentum": "2",
+    "CascadeBachelorBinning.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "XiSelection.massMax": "1.42",
+    "XiBinning.eta": {
+      "values": [
+        300,
+        -1.5,
+        1.5
+      ]
+    },
+    "TrackCleaner2.rejectParticleWithoutMcPartonicMother": "0",
+    "OmegaCleaner1.activate": "0",
+    "TripletCuts.mtMax": "-1",
+    "TrackCleaner2.activate": "0",
+    "CprTrackCascadeBachelor.binningDphistar": {
+      "values": [
+        250,
+        -0.5,
+        0.5
+      ]
+    },
+    "TrackBinning2.mass": {
+      "values": [
+        200,
+        0,
+        2
+      ]
+    },
+    "OmegaCleaner1.rejectedPdgCodes": {
+      "values": []
+    },
+    "CprTrackCascadeBachelor.cutAverage": "1",
+    "CollisionBinning.mult": {
+      "values": [
+        200,
+        0,
+        200
+      ]
+    },
+    "TripletBinning.centrality": {
+      "values": [
+        10,
+        0,
+        100
+      ]
+    },
+    "TrackSelection2.rejectionMaskLowMomentum": "0",
+    "Mixing.policy": "0",
+    "XiCleaner1.rejectParticleWithoutMcPartonicMother": "0",
+    "Mixing.centBins": {
+      "values": [
+        0,
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    "CollisionSelection.vtxZMin": "-10",
+    "CascadeBachelorBinning.mass": {
+      "values": [
+        200,
+        0,
+        2
+      ]
+    },
+    "XiSelection.sign": "-1",
+    "OmegaSelection.massMax": "1.77",
+    "TrackSelection1.phiMax": "6.28319",
+    "TripletBinning.transverseMassType": "0",
+    "processOmegaSameEventMc": "0",
+    "OmegaBinning.pt": {
+      "values": [
+        600,
+        0,
+        6
+      ]
+    },
+    "XiCleaner1.rejectedPdgCodes": {
+      "values": []
+    },
+    "TripletBinning.plotQ3VsPt1VsPt2VsPt3": "1",
+    "processOmegaSameEvent": "0",
+    "TrackCleaner1.requiredPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "TrackCleaner2.rejectedPdgCodes": {
+      "values": []
+    },
+    "CtrTrackTrackTrack.binningCorrelationPhi": {
+      "values": [
+        720,
+        0,
+        6.2831854820251465
+      ]
+    },
+    "CollisionSelection.multMin": "0",
+    "TrackSelection2.chargeAbs": "1",
+    "TrackBinning1.mass": {
+      "values": [
+        200,
+        0,
+        2
+      ]
+    },
+    "OmegaSelection.ptMax": "999",
+    "CtrTrackTrackTrack.dphistarMax": "0.01",
+    "TripletCuts.q3Max": "-1",
+    "Mixing.vtxBins": {
+      "values": [
+        0,
+        -10,
+        -8,
+        -6,
+        -4,
+        -2,
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    "XiSelection.phiMin": "0",
+    "CtrTrackTrackTrack.binningDphistar": {
+      "values": [
+        250,
+        -0.5,
+        0.5
+      ]
+    },
+    "processXiSameEventMc": "0",
+    "CascadePosDauBinning.mass": {
+      "values": [
+        200,
+        0,
+        2
+      ]
+    },
+    "XiCleaner1.activate": "0",
+    "TrackSelection1.chargeAbs": "1",
+    "CollisionSelection.centMin": "0",
+    "OmegaSelection.sign": "-1",
+    "TripletBinning.pt3": {
+      "values": [
+        100,
+        0,
+        6
+      ]
+    },
+    "TripletBinning.pt2": {
+      "values": [
+        100,
+        0,
+        6
+      ]
+    },
+    "OmegaSelection.etaMax": "10",
+    "TripletBinning.pt1": {
+      "values": [
+        100,
+        0,
+        6
+      ]
+    },
+    "TrackSelection1.massMin": "0",
+    "CprTrackV0Daughter.binningDphistar": {
+      "values": [
+        250,
+        -0.5,
+        0.5
+      ]
+    },
+    "XiCleaner1.requiredPdgCodes": {
+      "values": []
+    },
+    "XiCleaner1.requiredPartonicMotherPdgCodes": {
+      "values": []
+    },
+    "CascadePosDauBinning.pdgCodes": {
+      "values": [
+        8001,
+        -4000.5,
+        4000.5
+      ]
+    },
+    "CtrTrackTrackTrack.plotAllRadii": "1",
+    "OmegaCleaner1.rejectParticleWithoutMcParticle": "0",
+    "CprTrackCascadeBachelor.kinematicMin": "-1",
+    "CtrTrackTrackTrack.detaCenter": "0",
+    "OmegaSelection.phiMax": "6.28319",
+    "CollisionSelection.magFieldMin": "-5",
+    "XiCleaner1.rejectPartonicMotherPdgCodes": {
+      "values": []
+    }
+  }
+}

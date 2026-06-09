@@ -1,7 +1,7 @@
 
 
 LOGFILE="output.log"
-o2-analysis-cf-femto-triplet-track-track-cascade -b --configuration json://configuration.json --aod-file /home/feriorob/PhD_analysis/task/PPXi/input_list_test.txt --aod-writer-json OutputDirector.json > $LOGFILE  |
+o2-analysis-cf-femto-triplet-track-track-cascade -b --configuration json://configuration.json --aod-file @/home/feriorob/PhD_analysis/task/PPXi/input_list_test.txt --aod-writer-json OutputDirector.json > $LOGFILE  |
 
 rc=$?
 

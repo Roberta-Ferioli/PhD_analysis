@@ -1,0 +1,818 @@
+{
+    "internal-dpl-clock": "",
+    "internal-dpl-aod-reader": {
+        "aod-file-private": "@\/home\/feriorob\/PhD_analysis\/task\/PPXi\/input_list_test.txt",
+        "aod-max-io-rate": "0",
+        "time-limit": "0",
+        "orbit-offset-enumeration": "0",
+        "orbit-multiplier-enumeration": "0",
+        "start-value-enumeration": "0",
+        "end-value-enumeration": "-1",
+        "step-value-enumeration": "1"
+    },
+    "femto-triplet-track-track-cascade": {
+        "CollisionSelection": {
+            "vtxZMin": "-10",
+            "vtxZMax": "10",
+            "multMin": "0",
+            "multMax": "5000",
+            "centMin": "0",
+            "centMax": "100",
+            "magFieldMin": "-5",
+            "magFieldMax": "5",
+            "collisionMask": "0"
+        },
+        "CollisionBinning": {
+            "vtxZ": {
+                "values": [
+                    "200",
+                    "-10",
+                    "10"
+                ]
+            },
+            "mult": {
+                "values": [
+                    "200",
+                    "0",
+                    "200"
+                ]
+            },
+            "cent": {
+                "values": [
+                    "100",
+                    "0",
+                    "100"
+                ]
+            },
+            "magField": {
+                "values": [
+                    "11",
+                    "-5.5",
+                    "5.5"
+                ]
+            }
+        },
+        "TrackSelection1": {
+            "pdgCodeAbs": "2212",
+            "chargeAbs": "1",
+            "chargeSign": "1",
+            "ptMin": "0.200000003",
+            "ptMax": "6",
+            "etaMin": "-0.899999976",
+            "etaMax": "0.899999976",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMin": "0",
+            "massMax": "2",
+            "maskLowMomentum": "1",
+            "maskHighMomentum": "2",
+            "rejectionMaskLowMomentum": "0",
+            "rejectionMaskHighMomentum": "0",
+            "pidThres": "1.20000005"
+        },
+        "TrackBinning1": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "200",
+                    "0",
+                    "2"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "TrackSelection2": {
+            "pdgCodeAbs": "2212",
+            "chargeAbs": "1",
+            "chargeSign": "1",
+            "ptMin": "0.200000003",
+            "ptMax": "6",
+            "etaMin": "-0.899999976",
+            "etaMax": "0.899999976",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMin": "0",
+            "massMax": "2",
+            "maskLowMomentum": "1",
+            "maskHighMomentum": "2",
+            "rejectionMaskLowMomentum": "0",
+            "rejectionMaskHighMomentum": "0",
+            "pidThres": "1.20000005"
+        },
+        "TrackBinning2": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "200",
+                    "0",
+                    "2"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "CascadePosDauBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "200",
+                    "0",
+                    "2"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "CascadeNegDauBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "200",
+                    "0",
+                    "2"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "CascadeBachelorBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "200",
+                    "0",
+                    "2"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "XiSelection": {
+            "pdgCodeAbs": "3312",
+            "sign": "-1",
+            "ptMin": "0",
+            "ptMax": "999",
+            "etaMin": "-10",
+            "etaMax": "10",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMin": "1.22000003",
+            "massMax": "1.41999996",
+            "mask": "0"
+        },
+        "XiBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "1000",
+                    "1",
+                    "2"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "XiCleaner1": {
+            "activate": "false",
+            "requiredPdgCodes": {
+                "values": ""
+            },
+            "rejectedPdgCodes": {
+                "values": ""
+            },
+            "rejectParticleWithoutMcParticle": "false",
+            "rejectParticleWithoutMcMother": "false",
+            "rejectParticleWithoutMcPartonicMother": "false",
+            "requiredMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectMotherPdgCodes": {
+                "values": ""
+            },
+            "requiredPartonicMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectPartonicMotherPdgCodes": {
+                "values": ""
+            }
+        },
+        "TrackCleaner1": {
+            "activate": "false",
+            "requiredPdgCodes": {
+                "values": ""
+            },
+            "rejectedPdgCodes": {
+                "values": ""
+            },
+            "rejectParticleWithoutMcParticle": "false",
+            "rejectParticleWithoutMcMother": "false",
+            "rejectParticleWithoutMcPartonicMother": "false",
+            "requiredMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectMotherPdgCodes": {
+                "values": ""
+            },
+            "requiredPartonicMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectPartonicMotherPdgCodes": {
+                "values": ""
+            }
+        },
+        "TrackCleaner2": {
+            "activate": "false",
+            "requiredPdgCodes": {
+                "values": ""
+            },
+            "rejectedPdgCodes": {
+                "values": ""
+            },
+            "rejectParticleWithoutMcParticle": "false",
+            "rejectParticleWithoutMcMother": "false",
+            "rejectParticleWithoutMcPartonicMother": "false",
+            "requiredMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectMotherPdgCodes": {
+                "values": ""
+            },
+            "requiredPartonicMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectPartonicMotherPdgCodes": {
+                "values": ""
+            }
+        },
+        "OmegaSelection": {
+            "pdgCodeAbs": "3334",
+            "sign": "-1",
+            "ptMin": "0",
+            "ptMax": "999",
+            "etaMin": "-10",
+            "etaMax": "10",
+            "phiMin": "0",
+            "phiMax": "6.28318977",
+            "massMin": "1.57000005",
+            "massMax": "1.76999998",
+            "mask": "0"
+        },
+        "OmegaBinning": {
+            "pt": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "eta": {
+                "values": [
+                    "300",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "phi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "mass": {
+                "values": [
+                    "1000",
+                    "1",
+                    "2"
+                ]
+            },
+            "sign": {
+                "values": [
+                    "3",
+                    "-1.5",
+                    "1.5"
+                ]
+            },
+            "pdgCodes": {
+                "values": [
+                    "8001",
+                    "-4000.5",
+                    "4000.5"
+                ]
+            }
+        },
+        "OmegaCleaner1": {
+            "activate": "false",
+            "requiredPdgCodes": {
+                "values": ""
+            },
+            "rejectedPdgCodes": {
+                "values": ""
+            },
+            "rejectParticleWithoutMcParticle": "false",
+            "rejectParticleWithoutMcMother": "false",
+            "rejectParticleWithoutMcPartonicMother": "false",
+            "requiredMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectMotherPdgCodes": {
+                "values": ""
+            },
+            "requiredPartonicMotherPdgCodes": {
+                "values": ""
+            },
+            "rejectPartonicMotherPdgCodes": {
+                "values": ""
+            }
+        },
+        "TripletBinning": {
+            "plot1D": "true",
+            "plot2D": "true",
+            "plotPt1VsPt2VsPt3": "true",
+            "plotQ3VsPt1VsPt2VsPt3": "true",
+            "plotQ3VsMtVsMult": "false",
+            "plotQ3VsMtVsMultVsCent": "false",
+            "plotQ3VsMtVsPt1VsPt2VsPt3VsMult": "false",
+            "plotQ3VsMtVsPt1VsPt2VsPt3VsMultVsCent": "false",
+            "q3": {
+                "values": [
+                    "600",
+                    "0",
+                    "6"
+                ]
+            },
+            "mt": {
+                "values": [
+                    "500",
+                    "0.8",
+                    "5.8"
+                ]
+            },
+            "multiplicity": {
+                "values": [
+                    "50",
+                    "0",
+                    "200"
+                ]
+            },
+            "centrality": {
+                "values": [
+                    "10",
+                    "0",
+                    "100"
+                ]
+            },
+            "pt1": {
+                "values": [
+                    "100",
+                    "0",
+                    "6"
+                ]
+            },
+            "pt2": {
+                "values": [
+                    "100",
+                    "0",
+                    "6"
+                ]
+            },
+            "pt3": {
+                "values": [
+                    "100",
+                    "0",
+                    "6"
+                ]
+            },
+            "mass1": {
+                "values": [
+                    "100",
+                    "0",
+                    "2"
+                ]
+            },
+            "mass2": {
+                "values": [
+                    "100",
+                    "0",
+                    "2"
+                ]
+            },
+            "mass3": {
+                "values": [
+                    "100",
+                    "0",
+                    "2"
+                ]
+            },
+            "transverseMassType": "0"
+        },
+        "TripletCuts": {
+            "q3Max": "-1",
+            "q3Min": "-1",
+            "mtMax": "-1",
+            "mtMin": "-1",
+            "mixOnlyCommonAncestor": "false",
+            "mixOnlyNonCommonAncestor": "false"
+        },
+        "CtrTrackTrackTrack": {
+            "cutAverage": "true",
+            "cutAnyRadius": "false",
+            "plotAllRadii": "true",
+            "plotAverage": "true",
+            "plotAngularCorrelation": "false",
+            "detaMax": "0.00999999978",
+            "dphistarMax": "0.00999999978",
+            "detaCenter": "0",
+            "dphistarCenter": "0",
+            "kinematicMin": "-1",
+            "kinematicMax": "-1",
+            "binningDeta": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningDphistar": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningCorrelationPhi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "binningCorrelationEta": {
+                "values": [
+                    "160",
+                    "-0.8",
+                    "0.8"
+                ]
+            },
+            "seed": "-1"
+        },
+        "Mixing": {
+            "multBins": {
+                "values": [
+                    "0",
+                    "0",
+                    "4",
+                    "8",
+                    "12",
+                    "16",
+                    "20",
+                    "24",
+                    "28",
+                    "32",
+                    "36",
+                    "40",
+                    "44",
+                    "48",
+                    "52",
+                    "56",
+                    "60",
+                    "64",
+                    "68",
+                    "72",
+                    "76",
+                    "80",
+                    "84",
+                    "88",
+                    "92",
+                    "96",
+                    "100",
+                    "200"
+                ]
+            },
+            "centBins": {
+                "values": [
+                    "0",
+                    "0",
+                    "10",
+                    "20",
+                    "30",
+                    "40",
+                    "50",
+                    "60",
+                    "70",
+                    "80",
+                    "90",
+                    "100"
+                ]
+            },
+            "vtxBins": {
+                "values": [
+                    "0",
+                    "-10",
+                    "-8",
+                    "-6",
+                    "-4",
+                    "-2",
+                    "0",
+                    "2",
+                    "4",
+                    "6",
+                    "8",
+                    "10"
+                ]
+            },
+            "depth": "5",
+            "policy": "0",
+            "seed": "-1",
+            "particle123AreSameSpecies": "false",
+            "particle12AreSameSpecies": "true"
+        },
+        "CprTrackCascadeBachelor": {
+            "cutAverage": "true",
+            "cutAnyRadius": "false",
+            "plotAllRadii": "true",
+            "plotAverage": "true",
+            "plotAngularCorrelation": "false",
+            "detaMax": "0.00999999978",
+            "dphistarMax": "0.00999999978",
+            "detaCenter": "0",
+            "dphistarCenter": "0",
+            "kinematicMin": "-1",
+            "kinematicMax": "-1",
+            "binningDeta": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningDphistar": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningCorrelationPhi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "binningCorrelationEta": {
+                "values": [
+                    "160",
+                    "-0.8",
+                    "0.8"
+                ]
+            },
+            "seed": "-1"
+        },
+        "CprTrackV0Daughter": {
+            "cutAverage": "true",
+            "cutAnyRadius": "false",
+            "plotAllRadii": "true",
+            "plotAverage": "true",
+            "plotAngularCorrelation": "false",
+            "detaMax": "0.00999999978",
+            "dphistarMax": "0.00999999978",
+            "detaCenter": "0",
+            "dphistarCenter": "0",
+            "kinematicMin": "-1",
+            "kinematicMax": "-1",
+            "binningDeta": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningDphistar": {
+                "values": [
+                    "250",
+                    "-0.5",
+                    "0.5"
+                ]
+            },
+            "binningCorrelationPhi": {
+                "values": [
+                    "720",
+                    "0",
+                    "6.2831854820251465"
+                ]
+            },
+            "binningCorrelationEta": {
+                "values": [
+                    "160",
+                    "-0.8",
+                    "0.8"
+                ]
+            },
+            "seed": "-1"
+        },
+        "processXiSameEvent": "true",
+        "processXiSameEventMc": "false",
+        "processXiMixedEvent": "true",
+        "processXiMixedEventMc": "false",
+        "processOmegaSameEvent": "false",
+        "processOmegaSameEventMc": "false",
+        "processOmegaMixedEvent": "false",
+        "processOmegaMixedEventMc": "false"
+    },
+    "internal-dpl-aod-global-analysis-file-sink": "",
+    "internal-dpl-injected-dummy-sink": ""
+}
