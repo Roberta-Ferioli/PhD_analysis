@@ -1,0 +1,31 @@
+input_files:
+  - path: /home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pp_CoulombComparison1.root
+    canvases:
+      - canvas_r0_1.25
+      - canvas_r0_2.00
+      - canvas_r0_5.00
+      - canvas_r0_8.00
+      - canvas_r0_10.00
+
+output_file: /home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pp_pullCoulomb.root
+
+graph_rules:
+  main_graph: "Graph"
+
+pull:
+  type: "ratio"
+
+draw_options:
+  main_graph: "L"
+  pull_graph: "PL"
+
+legend:
+    main: "StandardCoulomb"
+    models:
+      - "Screening = 15 fm"
+      - "Screening = 20 fm"
+      - "Screening = 50 fm"
+      - "Screening = 100 fm"
+      - "Screening = 130 fm"
+      - "Screening = 160 fm"
+      - "Screening = 200 fm"
