@@ -63,7 +63,7 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
     {
         double r  = hWaveFun->GetXaxis()->GetBinCenter(ir);
         double dr = hWaveFun->GetXaxis()->GetBinWidth(ir);
-        double WF_val = hWaveFun->GetBinContent(ik,ir); // data are in GeV, WF in MeV
+        double WF_val = hWaveFun->GetBinContent(ir,ik); // data are in GeV, WF in MeV
         double S = GaussSource(r,r0);
         sum += WF_val*S*dr;
         source_int += S*dr;
@@ -82,15 +82,15 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 4 Gaus
     const double lParGen = LambdaParameters_pipi::LambdaPar_pipi_Gen;
     const double lParFlat = LambdaParameters_pipi::LambdaPar_pipi_Flat;
 
-    TFile *InputFileWF = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pipiWF_SC_test2fm.root","read");
+    TFile *InputFileWF = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pipiWF_MC_test2fm.root","read");
     TH2F *h_WF = (TH2F*)InputFileWF -> Get("hWFpipi"); //WF histogram for pp
     hWF = h_WF; // assign to global variable for use in the fit function
 
     TFile *InputDataFile = new TFile("/home/feriorob/data/CoulombStudies/pipiRun1data.root","read");
 
-    TH1F *hData_qinv = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1");  //table 1= same charge, table 2 = opposite charge
-    TH1F *hSystErrData = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e2");
-    TH1F *hStatErrData = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e1");
+    TH1F *hData_qinv = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1");  //table 1= same charge, table 2 = opposite charge
+    TH1F *hSystErrData = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e2");
+    TH1F *hStatErrData = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e1");
 
     for (int idexBin=1; idexBin<=hData_qinv->GetNbinsX(); idexBin++){
         double systErr = hSystErrData->GetBinContent(idexBin);
@@ -107,7 +107,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 4 Gaus
 
 
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/CF_pipi_SC_fit.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/CF_pipi_MC_fit.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};
     //std::vector<double> lambda_variations = {0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2}; //10% variations on lambda parameters
@@ -167,7 +167,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 4 Gaus
         fit_pipi->SetParLimits(0, 0.9, 1.1); // p
         fit_pipi->SetParLimits(1, 0.1, 0.99); // p
         fit_pipi->SetParLimits(2, 2., 10.); // rp
-        fit_pipi->SetParLimits(3, 0., 20.); // rr
+        fit_pipi->SetParLimits(3, 0., 30.); // rr
     
         hData->Fit(fit_pipi,"MRN", "", 0., hData->GetXaxis()->GetXmax());
         std::cout<<"parameters of fit: "<<std::endl;
@@ -278,8 +278,8 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 4 Gaus
         hData->Draw("E same");
         hData->GetXaxis()->SetTitle("k* (GeV/c)");
         hData->GetYaxis()->SetTitle("C(k*)");
-        fit_pipi->SetLineColor(kRed); //same charge
-        //fit_pipi->SetLineColor(kOrange); //different cherge
+        //fit_pipi->SetLineColor(kRed); //same charge
+        fit_pipi->SetLineColor(kOrange); //different cherge
         fit_pipi->SetNpx(24);
         fit_pipi->Draw("L same");
         fPrim->SetLineColor(kViolet-1);
@@ -306,8 +306,8 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 4 Gaus
         line->Draw("Same");
 
         TLegend *legend = new TLegend(0.6, 0.7, 0.9, 0.9);
-        legend->AddEntry(hData, "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "lep"); //same charge    
-        //legend->AddEntry(hData, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "lep"); //different charge
+        //legend->AddEntry(hData, "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "lep"); //same charge    
+        legend->AddEntry(hData, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "lep"); //different charge
         legend->AddEntry(fit_pipi, "Fit with CF", "l");
         legend->AddEntry(fPrim, "Primary-Primary", "l");
         legend->AddEntry(fMix, "Primary-Resonance", "l");

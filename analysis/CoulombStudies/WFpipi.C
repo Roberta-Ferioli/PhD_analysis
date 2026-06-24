@@ -58,7 +58,7 @@ void WFpipi()
     const double kmax = 400.;
     const int nRadBins = 400;
     const double rmax = 100; //fm
-    bool SameCharge=true; // true for pp, false for pLambda
+    bool SameCharge=false; // true for pp, false for pLambda
 
     CATS Kitty;
     Kitty.SetMomBins(nBins, kmin, kmax);
@@ -77,6 +77,9 @@ void WFpipi()
     AnalysisObject.SetUpCats_pipi(Kitty,"Gauss",0);
     Kitty.SetAnaSource(0, 2);
 
+    if(!SameCharge){
+        Kitty.SetQ1Q2(-1);
+    }
     Kitty.KillTheCat(); 
 
     TGraph *gCFpp = new TGraph(); //more simple possible ppCF
@@ -116,7 +119,7 @@ void WFpipi()
         hSource->SetBinContent(iRad+1,SourceValue);
     }
 
-    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pipiWF_SC_test2fm.root","recreate");
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pipiWF_MC_test2fm.root","recreate");
     OutputFile->cd();
     gCFpp->Write("gCFpipi");
     hWFpp->GetXaxis()->SetTitle("r (fm)");
