@@ -128,7 +128,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/CF_pipi_MC_fit.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/CF_pipi_Combined_fit.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};
     //std::vector<double> lambda_variations = {0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2}; //10% variations on lambda parameters
@@ -159,13 +159,13 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 double r_r      = par[3];
                 double r_pr = sqrt((r_p*r_p + r_r*r_r)/2.); // effective radius for the mixed pairs
 
-                double CF_p  = GetCorrFunc(k,r_p,hWF);
-                double CF_r  = GetCorrFunc(k,r_r,hWF);
-                double CF_pr = GetCorrFunc(k,r_pr,hWF);
+                double CF_p  = GetCorrFunc(k,r_p,hWF_SC);
+                double CF_r  = GetCorrFunc(k,r_r,hWF_SC);
+                double CF_pr = GetCorrFunc(k,r_pr,hWF_SC);
                 return baseline * ((1. - LFlatVal) * ( p_val*p_val*CF_p + 2.*p_val*(1-p_val)*CF_pr + (1-p_val)*(1-p_val)*CF_r ) + LFlatVal); // source is sum of 3 gauss, possible to separate the integral in 3 different CF
             },
             0.,
-            hData->GetXaxis()->GetXmax(),
+            hData_SC->GetXaxis()->GetXmax(),
             4
         );
 
@@ -180,15 +180,37 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 double r_r      = par[3];
                 double r_pr = sqrt((r_p*r_p + r_r*r_r)/2.); // effective radius for the mixed pairs
 
-                double CF_p  = GetCorrFunc(k,r_p,hWF);
-                double CF_r  = GetCorrFunc(k,r_r,hWF);
-                double CF_pr = GetCorrFunc(k,r_pr,hWF);
+                double CF_p  = GetCorrFunc(k,r_p,hWF_MC);
+                double CF_r  = GetCorrFunc(k,r_r,hWF_MC);
+                double CF_pr = GetCorrFunc(k,r_pr,hWF_MC);
                 return baseline * ((1. - LFlatVal) * ( p_val*p_val*CF_p + 2.*p_val*(1-p_val)*CF_pr + (1-p_val)*(1-p_val)*CF_r ) + LFlatVal); // source is sum of 3 gauss, possible to separate the integral in 3 different CF
             },
             0.,
-            hData->GetXaxis()->GetXmax(),
+            hData_MC->GetXaxis()->GetXmax(),
             4
         );
+
+        // DEFINE ALL THE FUNCTION USED IN IF ESLE AS NULL PTR
+        TF1* fPrim_MC = nullptr;
+        TF1* fMix_MC = nullptr;
+        TF1* fRes_MC = nullptr;
+        TF1* fFlat_MC = nullptr;
+        TF1* fSp_MC = nullptr;
+        TF1* fSpr_MC = nullptr;
+        TF1* fSr_MC = nullptr;
+        TF1* TotalSource_MC = nullptr;
+        TF1* fPrim_SC = nullptr;
+        TF1* fMix_SC = nullptr;
+        TF1* fRes_SC = nullptr;
+        TF1* fFlat_SC = nullptr;
+        TF1* fSp_SC = nullptr;
+        TF1* fSr_SC = nullptr;
+        TF1* fSpr_SC = nullptr;
+        TF1* TotalSource_SC = nullptr;
+        // define all parameters as 0.
+        double norm_SC = 0., p_SC = 0., rp_SC = 0., rr_SC = 0., rpr_SC = 0.;
+        double norm_MC = 0., p_MC = 0., rp_MC = 0., rr_MC = 0., rpr_MC = 0.;\
+
 
         if(!CombinedFit){
             //******************************Same charge fit***************************************
@@ -205,6 +227,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 7.,   // rp fm
                 10.    // rr fm
             );
+
             fit_pipi_SC->SetParLimits(0, 0.9, 1.1); // p
             fit_pipi_SC->SetParLimits(1, 0.1, 0.99); // p
             fit_pipi_SC->SetParLimits(2, 2., 10.); // rp
@@ -213,94 +236,104 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             hData_SC->Fit(fit_pipi_SC,"MRN", "", 0., hData_SC->GetXaxis()->GetXmax());
         
 
-            std::cout<<"Fit results for repetition "<<index_rep+1<<": "<<std::endl;
+            std::cout<<"SC Fit results for repetition "<<index_rep+1<<": "<<std::endl;
             double chi2 = fit_pipi_SC->GetChisquare();
             std::cout<<"Chi2 = "<<chi2<<std::endl;
             double ndf = fit_pipi_SC->GetNDF();
-            hChi2Map->Fill( lCoeff, chi2);
+            //hChi2Map->Fill( lCoeff, chi2);
 
-            double norm_SC= fit_pipi_SC->GetParameter(0);
-            double p_SC= fit_pipi_SC->GetParameter(1);
-            double rp_SC= fit_pipi_SC->GetParameter(2);
-            double rr_SC= fit_pipi_SC->GetParameter(3);
-            double rpr_SC= sqrt((rp_SC*rp_SC + rr_SC*rr_SC)/2.);
+            norm_SC= fit_pipi_SC->GetParameter(0);
+            p_SC= fit_pipi_SC->GetParameter(1);
+            rp_SC= fit_pipi_SC->GetParameter(2);
+            rr_SC= fit_pipi_SC->GetParameter(3);
+            rpr_SC= sqrt((rp_SC*rp_SC + rr_SC*rr_SC)/2.);
 
-            TF1* fPrim_SC = new TF1(
-                Form("fPrim_%d",index_rep),
+            fPrim_SC = new TF1(
+                Form("SC_fPrim_%d",index_rep),
                 [=](double* x, double*)
                 {
                     double k = x[0];
                     return norm_SC*(1.-LFlatVal)*
                         p_SC*p_SC*
-                        GetCorrFunc(k,rp_SC,hWF);
+                        GetCorrFunc(k,rp_SC,hWF_SC);
                 },
                 0.,
-                hData->GetXaxis()->GetXmax(),
+                hData_SC->GetXaxis()->GetXmax(),
                 0
             );
             
-            TF1* fMix_SC = new TF1(
-                Form("fMix_%d",index_rep),
+            fMix_SC = new TF1(
+                Form("SC_fMix_%d",index_rep),
                 [=](double* x, double*)
                 {
                     double k = x[0];
                     return norm_SC*(1.-LFlatVal)*
                         2.*p_SC*(1.-p_SC)*
-                        GetCorrFunc(k,rpr_SC,hWF);
+                        GetCorrFunc(k,rpr_SC,hWF_SC);
                 },
                 0.,
-                hData->GetXaxis()->GetXmax(),
+                hData_SC->GetXaxis()->GetXmax(),
                 0
             );
 
-            TF1* fRes_SC = new TF1(
-                Form("fRes_%d",index_rep),
+            fRes_SC = new TF1(
+                Form("SC_fRes_%d",index_rep),
                 [=](double* x, double*)
                 {
                     double k = x[0];
                     return norm_SC*(1.-LFlatVal)*
                         (1.-p_SC)*(1.-p_SC)*
-                        GetCorrFunc(k,rr_SC,hWF);
+                        GetCorrFunc(k,rr_SC,hWF_SC);
                 },
                 0.,
-                hData->GetXaxis()->GetXmax(),
+                hData_SC->GetXaxis()->GetXmax(),
                 0
             );
 
-            TF1* fFlat_SC = new TF1(
-                Form("fFlat_%d",index_rep),
+            fFlat_SC = new TF1(
+                Form("SC_fFlat_%d",index_rep),
                 Form("%f",norm_SC*LFlatVal),
                 0.,
-                hData->GetXaxis()->GetXmax()
+                hData_SC->GetXaxis()->GetXmax()
             );
 
-            TF1* fSp_SC = new TF1(
-                Form("fSp_%d",index_rep),
+            fSp_SC = new TF1(
+                Form("SC_fSp_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return GaussSource(x[0],rp_SC);
+                    return (1.-p_SC)*(1.-p_SC)*GaussSource(x[0],rp_SC);
                 },
-                0.,50.,
+                0.,100.,
                 0
             );
 
-            TF1* fSpr_SC = new TF1(
-                Form("fSpr_%d",index_rep),
+            fSpr_SC = new TF1(
+                Form("SC_fSpr_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return GaussSource(x[0],rpr_SC);
+                    return 2.*p_SC*(1.-p_SC)*GaussSource(x[0],rpr_SC);
                 },
-                0.,50.,
+                0.,100.,
                 0
             );
 
-            TF1* fSr_SC = new TF1(
-                Form("fSr_%d",index_rep),
+            fSr_SC = new TF1(
+                Form("SC_fSr_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return GaussSource(x[0],rr_SC);
+                    return (1.-p_SC)*(1.-p_SC)*GaussSource(x[0],rr_SC);
                 },
-                0.,50.,
+                0.,100.,
+                0
+            );
+
+            TotalSource_SC = new TF1(
+                Form("SC_totalSource_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return (1.-p_SC)*(1.-p_SC)*fSr_SC->Eval(x[0]) + 2.*p_SC*(1.-p_SC)*fSpr_SC->Eval(x[0]) + p_SC*p_SC*fSp_SC->Eval(x[0]);
+                },
+                0.,100.,
                 0
             );
               //******************************Mixed charge fit***************************************
@@ -323,115 +356,121 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             fit_pipi_MC->SetParLimits(3, 0., 30.); // rr
             hData_MC->Fit(fit_pipi_MC,"MRN", "", 0., hData_MC->GetXaxis()->GetXmax());
 
-            std::cout<<"Fit results for repetition "<<index_rep+1<<": "<<std::endl;
+            std::cout<<"MC Fit results for repetition "<<index_rep+1<<": "<<std::endl;
             double chi2_MC = fit_pipi_MC->GetChisquare();
             std::cout<<"Chi2 = "<<chi2_MC<<std::endl;
             double ndf_MC = fit_pipi_MC->GetNDF();
-            hChi2Map->Fill( lCoeff, chi2_MC);   
+            //hChi2Map->Fill( lCoeff, chi2_MC);   
 
-            double norm_MC= fit_pipi_MC->GetParameter(0);
-            double p_MC= fit_pipi_MC->GetParameter(1);
-            double rp_MC= fit_pipi_MC->GetParameter(2);
-            double rr_MC= fit_pipi_MC->GetParameter(3);
-            double rpr_MC= sqrt((rp_MC*rp_MC + rr_MC*rr_MC)/2.);
+            norm_MC= fit_pipi_MC->GetParameter(0);
+            p_MC= fit_pipi_MC->GetParameter(1);
+            rp_MC= fit_pipi_MC->GetParameter(2);
+            rr_MC= fit_pipi_MC->GetParameter(3);
+            rpr_MC= sqrt((rp_MC*rp_MC + rr_MC*rr_MC)/2.);
 
-            TF1* fPrim_MC = new TF1(
-                Form("fPrim_MC_%d",index_rep),
+            fPrim_MC = new TF1(
+                Form("MC_fPrim_%d",index_rep),
                 [=](double* x, double*)
                 {
                     double k = x[0];
                     return norm_MC*(1.-LFlatVal)*
                         p_MC*p_MC*
-                        GetCorrFunc(k,rp_MC,hWF);
+                        GetCorrFunc(k,rp_MC,hWF_MC);
                 },
                 0.,
                 hData_MC->GetXaxis()->GetXmax(),
                 0
             );
 
-            TF1* fMix_MC = new TF1(
-                Form("fMix_MC_%d",index_rep),
+            fMix_MC = new TF1(
+                Form("MC_fMix_%d",index_rep),
                 [=](double* x, double*)
                 {
                     double k = x[0];
                     return norm_MC*(1.-LFlatVal)*
                         2.*p_MC*(1.-p_MC)*
-                        GetCorrFunc(k,rpr_MC,hWF);
+                        GetCorrFunc(k,rpr_MC,hWF_MC);
                 },
                 0.,
                 hData_MC->GetXaxis()->GetXmax(),
                 0
             );
 
-            TF1* fRes_MC = new TF1(
-                Form("fRes_MC_%d",index_rep),
+            fRes_MC = new TF1(
+                Form("MC_fRes_%d",index_rep),
                 [=](double* x, double*)
                 {
                     double k = x[0];
                     return norm_MC*(1.-LFlatVal)*
                         (1.-p_MC)*(1.-p_MC)*
-                        GetCorrFunc(k,rr_MC,hWF);
+                        GetCorrFunc(k,rr_MC,hWF_MC);
                 },
                 0.,
                 hData_MC->GetXaxis()->GetXmax(),
                 0
             );
 
-            TF1* fFlat_MC = new TF1(
-                Form("fFlat_MC_%d",index_rep),
+            fFlat_MC = new TF1(
+                Form("MC_fFlat_%d",index_rep),
                 Form("%f",norm_MC*LFlatVal),
                 0.,
                 hData_MC->GetXaxis()->GetXmax()
             );
 
-            TF1* fSp_MC = new TF1(
-                Form("fSp_MC_%d",index_rep),
+            fSp_MC = new TF1(
+                Form("MC_fSp_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return GaussSource(x[0],rp_MC);
+                    return p_MC*p_MC*GaussSource(x[0],rp_MC);
                 },
-                0.,50.,
+                0.,100.,
                 0
             );
 
-            TF1* fSpr_MC = new TF1(
-                Form("fSpr_MC_%d",index_rep),
+            fSpr_MC = new TF1(
+                Form("MC_fSpr_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return GaussSource(x[0],rpr_MC);
+                    return 2.*p_MC*(1.-p_MC)*GaussSource(x[0],rpr_MC);
                 },
-                0.,50.,
+                0.,100.,
                 0
             );
 
-            TF1* fSr_MC = new TF1(
-                Form("fSr_MC_%d",index_rep),
+            fSr_MC = new TF1(
+                Form("MC_fSr_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return GaussSource(x[0],rr_MC);
+                    return (1.-p_MC)*(1.-p_MC)*GaussSource(x[0],rr_MC);
                 },
-                0.,50.,
+                0.,100.,
                 0
             );
-            // To do: evaluate total source with weighting of the different contributions. Add weight also to single contributors. Plot in the same canvas in every case
-
-
-        
+            
+            TotalSource_MC = new TF1(
+                Form("MC_TotalSource_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return (1.-p_MC)*(1.-p_MC)*fSr_MC->Eval(x[0]) + 2.*p_MC*(1.-p_MC)*fSpr_MC->Eval(x[0]) + p_MC*p_MC*fSp_MC->Eval(x[0]);
+                },
+                0.,100.,
+                0
+            );
         }
 
-        // **** combined fit for both same charge and mixed charge with shared parameters *****
+        // ******** combined fit for both same charge and mixed charge with shared parameters ********
         else{
 
             struct GlobalChi2 {
 
-                TH1D* hMC;
-                TH1D* hSC;
+                TH1F* hMC;
+                TH1F* hSC;
                 TF1* fMC;
                 TF1* fSC;
 
                 GlobalChi2(
-                    TH1D* hMC_,
-                    TH1D* hSC_,
+                    TH1F* hMC_,
+                    TH1F* hSC_,
                     TF1* fMC_,
                     TF1* fSC_)
                     :
@@ -449,6 +488,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                     // P[2] p_val
                     // P[3] r_p
                     // P[4] r_r
+
                     double parsMC[4] = {
                         P[0], // baseline MC
                         P[2], // p_val
@@ -489,15 +529,15 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                     return chi2;
                 }
             };
-            // commun minuit
-            CombinedChi2 chi2(
+
+            GlobalChi2 combinedChi2(
                 hData_MC,
                 hData_SC,
                 fit_pipi_MC,
                 fit_pipi_SC
             );
 
-            ROOT::Math::Functor fcn(chi2,5);
+            ROOT::Math::Functor fcn(combinedChi2,5);
 
             auto minim =ROOT::Math::Factory::CreateMinimizer("Minuit2","Migrad");
             minim->SetFunction(fcn);
@@ -544,93 +584,238 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             minim->SetVariableLimits(4, 0., 30.); // r_r
 
             minim->Minimize();
+            const double* results = minim->X();
 
-            std::cout << "Fit results for repetition " << index_rep + 1 << ": " << std::endl;
+            std::cout << "Combined Fit results for repetition " << index_rep + 1 << ": " << std::endl;
             double chi2 = minim->MinValue();
             std::cout << "Chi2 = " << chi2 << std::endl;
-            double ndf = hData_MC->GetNDF() + hData_SC->GetNDF(); // sum of the degrees of freedom from both histograms
+            int nFreePars = 5; // number of free parameters in the combined fit
+            double ndf = hData_MC->GetNbinsX() + hData_SC->GetNbinsX() -nFreePars; // sum of the degrees of freedom from both histograms
             std::cout << "NDF = " << ndf << std::endl;
             std::cout <<"Norm_MC = " << results[0] << std::endl;
             std::cout <<"Norm_SC = " << results[1] << std::endl;
             std::cout <<"p_val = " << results[2] << std::endl;
             std::cout <<"r_p = " << results[3] << std::endl;
             std::cout <<"r_r = " << results[4] << std::endl;
+            std::cout << "r_pr = " << sqrt((results[3]*results[3] + results[4]*results[4])/2.) << std::endl;
+
 
             fit_pipi_MC->SetParameters(results[0], results[2], results[3], results[4]);
             fit_pipi_SC->SetParameters(results[1], results[2], results[3], results[4]);
+         
+            fPrim_MC = new TF1(
+                Form("MC_fPrim_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    double k = x[0];
+                    return results[0]*(1.-LFlatVal)*
+                        results[2]*results[2]*
+                        GetCorrFunc(k,results[3],hWF_MC);
+                },
+                0.,
+                hData_MC->GetXaxis()->GetXmax(),
+                0
+            );
+           
+            fMix_MC = new TF1(
+                Form("MC_fMix_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    double k = x[0];
+                    return results[0]*(1.-LFlatVal)*
+                        2.*results[2]*(1.-results[2])*
+                        GetCorrFunc(k,sqrt((results[3]*results[3] + results[4]*results[4])/2.),hWF_MC);
+                },
+                0.,
+                hData_MC->GetXaxis()->GetXmax(),
+                0
+            );
+        
+            fRes_MC = new TF1(
+                Form("MC_fRes_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    double k = x[0];
+                    return results[0]*(1.-LFlatVal)*
+                        (1.-results[2])*(1.-results[2])*
+                        GetCorrFunc(k,results[4],hWF_MC);
+                },
+                0.,
+                hData_MC->GetXaxis()->GetXmax(),
+                0
+            );
+
+            fFlat_MC = new TF1(
+                Form("MC_fFlat_%d",index_rep),
+                Form("%f",results[0]*LFlatVal),
+                0.,
+                hData_MC->GetXaxis()->GetXmax()
+            );
+
+            fPrim_SC = new TF1(
+                Form("SC_fPrim_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    double k = x[0];
+                    return results[1]*(1.-LFlatVal)*
+                        results[2]*results[2]*
+                        GetCorrFunc(k,results[3],hWF_SC);
+                },
+                0.,
+                hData_SC->GetXaxis()->GetXmax(),
+                0
+            );
+
+            fMix_SC = new TF1(
+                Form("SC_fMix_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    double k = x[0];
+                    return results[1]*(1.-LFlatVal)*
+                        2.*results[2]*(1.-results[2])*
+                        GetCorrFunc(k,sqrt((results[3]*results[3] + results[4]*results[4])/2.),hWF_SC);
+                },
+                0.,
+                hData_SC->GetXaxis()->GetXmax(),
+                0
+            );
+
+            fRes_SC = new TF1(
+                Form("SC_fRes_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    double k = x[0];
+                    return results[1]*(1.-LFlatVal)*
+                        (1.-results[2])*(1.-results[2])*
+                        GetCorrFunc(k,results[4],hWF_SC);
+                },
+                0.,
+                hData_SC->GetXaxis()->GetXmax(),
+                0
+            );
+
+            fFlat_SC = new TF1(
+                Form("SC_fFlat_%d",index_rep),
+                Form("%f",results[1]*LFlatVal),
+                0.,
+                hData_SC->GetXaxis()->GetXmax()
+            );
+
+            fSp_MC = new TF1(
+                Form("MC_fSp_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return results[2]*results[2]*GaussSource(x[0],results[3]);
+                },
+                0.,100.,
+                0
+            );
+
+            fSpr_MC = new TF1(
+                Form("MC_fSpr_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return 2.*results[2]*(1.-results[2])*GaussSource(x[0],sqrt((results[3]*results[3] + results[4]*results[4])/2.));
+                },
+                0.,100.,
+                0
+            );
+
+            fSr_MC = new TF1(
+                Form("MC_fSr_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return (1.-results[2])*(1.-results[2])*GaussSource(x[0],results[4]);
+                },
+                0.,100.,
+                0
+            );
+
+
+            fSpr_SC = new TF1(
+                Form("SC_fSpr_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return 2.*results[2]*(1.-results[2])*GaussSource(x[0],sqrt((results[3]*results[3] + results[4]*results[4])/2.));
+                },
+                0.,100.,
+                0
+            );
+
+            fSr_SC = new TF1(
+                Form("SC_fSr_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return (1.-results[2])*(1.-results[2])*GaussSource(x[0],results[4]);
+                },
+                0.,100.,
+                0
+            );
+
+            TotalSource_MC = new TF1(
+                Form("MC_TotalSource_%d",index_rep),
+                [=](double* x, double*)
+                {
+                    return (1.-results[2])*(1.-results[2])*fSr_MC->Eval(x[0]) + 2.*results[2]*(1.-results[2])*fSpr_MC->Eval(x[0]) + results[2]*results[2]*fSp_MC->Eval(x[0]);
+                },
+                0.,100.,
+                0
+            );
 
         }
-
         TCanvas *cFitData = new TCanvas(Form("cFitData_%d", index_rep),Form("cFitData_%d", index_rep),800, 600);
         cFitData->Divide(2,1);
-
         cFitData->cd(1);
-        cFitData->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; k* (MeV/c); C(k*)");
-
+        gPad->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; k* (MeV/c); C(k*)");
         SetHistInfo(hData_SC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "k* (MeV/c)", "C(k*)", 1);
         hData_SC->Draw("E same");
-
-        fit_pipi_SC->SetLineColor(kRed); 
-        fit_pipi_MC->SetNpx(24);
-        fit_pipi_MC->Draw("L same");
-        fPrim_SC->SetLineColor(kViolet-1);
-        fPrim_SC->SetLineStyle(2);
-        fPrim_SC->SetNpx(24);
+        
+        SetTF1info(fit_pipi_SC, kRed, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1, 24);
+        fit_pipi_SC->Draw("L same");
+        
+        SetTF1info(fPrim_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
         fPrim_SC->Draw("L same");
-        fMix_SC->SetLineColor(kViolet+9);
-        fMix_SC->SetLineStyle(4);
-        fMix_SC->SetNpx(24);
+        
+        SetTF1info(fMix_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
         fMix_SC->Draw("L same");
-        fRes_SC->SetLineColor(kViolet-8);
-        fRes_SC->SetLineStyle(9);
-        fRes_SC->SetNpx(24);
+        
+        SetTF1info(fRes_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
         fRes_SC->Draw("L same");
-        fFlat_SC->SetLineColor(kMagenta);
-        fFlat_SC->SetLineStyle(3);
-        fFlat_SC->SetNpx(24);
+       
+        SetTF1info(fFlat_SC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);
         fFlat_SC->Draw("L same");
-
+        
         double baseline_value = fit_pipi_SC->GetParameter(0);
         TLine *line_SC = new TLine(0., baseline_value, hData_SC->GetXaxis()->GetXmax(), baseline_value);
         line_SC->SetLineColor(kGray);
         line_SC->SetLineStyle(2);
         line_SC->Draw("Same");
 
-        TLegend *legend = new TLegend(0.6, 0.7, 0.9, 0.9);
-        //legend->AddEntry(hData, "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "lep"); //same charge    
-        legend->AddEntry(hData_SC, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "lep"); //different charge
-        legend->AddEntry(fit_pipi_SC, "Fit with CF", "l");
-        legend->AddEntry(fPrim_SC, "Primary-Primary", "l");
-        legend->AddEntry(fMix_SC, "Primary-Resonance", "l");
-        legend->AddEntry(fRes_SC, "Resonance-Resonance", "l");
-        legend->AddEntry(fFlat_SC, "Flat", "l");
-        legend->AddEntry(line_SC, "Baseline", "l");
-        legend->SetBorderSize(0);
-        legend->Draw();
-
+        TLegend *legend_SC = new TLegend(0.6, 0.7, 0.9, 0.9); 
+        legend_SC->AddEntry(hData_SC, "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "lep"); //same charge
+        legend_SC->AddEntry(fit_pipi_SC, "Fit with CF", "l");
+        legend_SC->AddEntry(fPrim_SC, "Primary-Primary", "l");
+        legend_SC->AddEntry(fMix_SC, "Primary-Resonance", "l");
+        legend_SC->AddEntry(fRes_SC, "Resonance-Resonance", "l");
+        legend_SC->AddEntry(fFlat_SC, "Flat", "l");
+        legend_SC->AddEntry(line_SC, "Baseline", "l");
+        legend_SC->SetBorderSize(0);
+        legend_SC->Draw();
+        
         cFitData->cd(2);
-        cFitData->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}; k* (MeV/c); C(k*)");
-
+        gPad->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}; k* (MeV/c); C(k*)");
+        
         SetHistInfo(hData_MC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "k* (MeV/c)", "C(k*)", 1);
         hData_MC->Draw("E same");
-        fit_pipi_MC->SetLineColor(kAzure+1);
-        fit_pipi_MC->SetNpx(24);
+        SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1, 24);
         fit_pipi_MC->Draw("L same");
-        fPrim_MC->SetLineColor(kViolet-1);
-        fPrim_MC->SetLineStyle(2);
-        fPrim_MC->SetNpx(24);
+        SetTF1info(fPrim_MC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
         fPrim_MC->Draw("L same");
-        fMix_MC->SetLineColor(kViolet+9);
-        fMix_MC->SetLineStyle(4);
-        fMix_MC->SetNpx(24);
+        SetTF1info(fMix_MC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
         fMix_MC->Draw("L same");
-        fRes_MC->SetLineColor(kViolet-8);
-        fRes_MC->SetLineStyle(9);
-        fRes_MC->SetNpx(24);
+        SetTF1info(fRes_MC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
         fRes_MC->Draw("L same");
-        fFlat_MC->SetLineColor(kMagenta);
-        fFlat_MC->SetLineStyle(3);
-        fFlat_MC->SetNpx(24);
+        SetTF1info(fFlat_MC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);
         fFlat_MC->Draw("L same");
 
         double baseline_value_MC = fit_pipi_MC->GetParameter(0);
@@ -652,31 +837,59 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
 
         cFitData->Write();
 
-        TCanvas *cCanvasSource = new TCanvas(Form("cCanvasSource_%d", index_rep),Form("cCanvasSource_%d", index_rep),800, 600);
-        cCanvasSource->cd();
-        cCanvasSource->DrawFrame(0., 0., 50., 0.25, "Source functions for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; r (fm); S(r)");
-        fSp->SetLineColor(kViolet-1);
-        fSp->SetLineStyle(2);
-        fSp->SetNpx(100);
-        fSp->Draw("L same");
-        fSpr->SetLineColor(kViolet+9);
-        fSpr->SetLineStyle(4);
-        fSpr->SetNpx(100);
-        fSpr->Draw("L same");
-        fSr->SetLineColor(kViolet-8);
-        fSr->SetLineStyle(9);
-        fSr->SetNpx(100);
-        fSr->Draw("L same");    
-        TLegend *legendSource = new TLegend(0.6, 0.7, 0.9, 0.9);
-        legendSource->AddEntry(fSp, "Primary-Primary", "l");
-        legendSource->AddEntry(fSpr, "Primary-Resonance", "l");
-        legendSource->AddEntry(fSr, "Resonance-Resonance", "l");
-        legendSource->SetBorderSize(0);
-        legendSource->Draw();
-        cCanvasSource->Write();
+        if(!CombinedFit){
+            TCanvas *cCanvasSource_SC = new TCanvas(Form("cCanvasSource_%d_SC", index_rep),Form("cCanvasSource_%d_SC", index_rep),800, 600);
+            cCanvasSource_SC->cd();
+            cCanvasSource_SC->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; r (fm); S(r)");
+            
+            SetTF1info(fSp_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 100);
+            fSp_SC->Draw("L same");
+            SetTF1info(fSpr_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 100);
+            fSpr_SC->Draw("L same");
+            SetTF1info(fSr_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 100);
+            fSr_SC->Draw("L same");
+            SetTF1info(TotalSource_SC, kRed +2, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+            TotalSource_SC->Draw("L same");   
+            TLegend *legendSource = new TLegend(0.6, 0.7, 0.9, 0.9);
+            legendSource->AddEntry(TotalSource_SC, "Total Source", "l");
+            legendSource->AddEntry(fSp_SC, "Primary-Primary", "l");
+            legendSource->AddEntry(fSpr_SC, "Primary-Resonance", "l");
+            legendSource->AddEntry(fSr_SC, "Resonance-Resonance", "l");
+            legendSource->SetBorderSize(0);
+            legendSource->Draw();
+            cCanvasSource_SC->Write();
+        }
+
+        TCanvas *cCanvasSource_MC = new TCanvas(Form("cCanvasSource_%d_MC", index_rep),Form("cCanvasSource_%d_MC", index_rep),800, 600);
+        cCanvasSource_MC->cd();
+        cCanvasSource_MC->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}; r (fm); S(r)");
+        SetTF1info(fSp_MC, kViolet-1, 20, 1.0, "#p^2 #cdot Primary-Primary", "r (fm)", "S(r)", 2, 100);
+        fSp_MC->Draw("L same");
+
+        SetTF1info(fSpr_MC, kViolet+9, 20, 1.0, "#p(1-p) #cdot Primary-Resonance", "r (fm)", "S(r)", 4, 100);
+        fSpr_MC->Draw("L same");
+
+        SetTF1info(fSr_MC, kViolet-8, 20, 1.0, "(1-p)^2 #cdot Resonance-Resonance", "r (fm)", "S(r)", 9, 100);
+        fSr_MC->Draw("L same");
+        if(CombinedFit){
+            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+        }
+        else{
+            SetTF1info(TotalSource_MC, kOrange, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+        }
+        TotalSource_MC->Draw("L same");
+
+        TLegend *legendSource_MC = new TLegend(0.6, 0.7, 0.9, 0.9);
+        legendSource_MC->AddEntry(TotalSource_MC, "Total Source", "l");
+        legendSource_MC->AddEntry(fSp_MC, "Primary-Primary", "l");
+        legendSource_MC->AddEntry(fSpr_MC, "Primary-Resonance", "l");
+        legendSource_MC->AddEntry(fSr_MC, "Resonance-Resonance", "l");
+        legendSource_MC->SetBorderSize(0);
+        legendSource_MC->Draw();
+        cCanvasSource_MC->Write();
     }
 
     //hChi2Map->Write();
-
+    std::cout<<"All repetitions completed. Saving output file..."<<std::endl;
     outputFile->Close();
 }
