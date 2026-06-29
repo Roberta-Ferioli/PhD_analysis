@@ -57,7 +57,7 @@
             "chargeAbs": "1",
             "chargeSign": "1",
             "ptMin": "0.200000003",
-            "ptMax": "6",
+            "ptMax": "10",
             "etaMin": "-0.899999976",
             "etaMax": "0.899999976",
             "phiMin": "0",
@@ -119,7 +119,7 @@
             "chargeAbs": "1",
             "chargeSign": "1",
             "ptMin": "0.200000003",
-            "ptMax": "6",
+            "ptMax": "10",
             "etaMin": "-0.899999976",
             "etaMax": "0.899999976",
             "phiMin": "0",
@@ -613,8 +613,8 @@
             "plotAllRadii": "true",
             "plotAverage": "true",
             "plotAngularCorrelation": "false",
-            "detaMax": "0.00999999978",
-            "dphistarMax": "0.00999999978",
+            "detaMax": "9.99999975e-06",
+            "dphistarMax": "9.99999975e-06",
             "detaCenter": "0",
             "dphistarCenter": "0",
             "kinematicMin": "-1",
@@ -629,8 +629,8 @@
             "binningDphistar": {
                 "values": [
                     "250",
-                    "-0.5",
-                    "0.5"
+                    "-6.28",
+                    "6.28"
                 ]
             },
             "binningCorrelationPhi": {
@@ -726,8 +726,8 @@
             "plotAllRadii": "true",
             "plotAverage": "true",
             "plotAngularCorrelation": "false",
-            "detaMax": "0.00999999978",
-            "dphistarMax": "0.00999999978",
+            "detaMax": "6.28000021",
+            "dphistarMax": "9.99999975e-06",
             "detaCenter": "0",
             "dphistarCenter": "0",
             "kinematicMin": "-1",
@@ -742,8 +742,8 @@
             "binningDphistar": {
                 "values": [
                     "250",
-                    "-0.5",
-                    "0.5"
+                    "-6.28",
+                    "6.28"
                 ]
             },
             "binningCorrelationPhi": {
@@ -760,7 +760,7 @@
                     "0.8"
                 ]
             },
-            "seed": "-1"
+            "seed": "7"
         },
         "CprTrackV0Daughter": {
             "cutAverage": "true",
@@ -768,8 +768,8 @@
             "plotAllRadii": "true",
             "plotAverage": "true",
             "plotAngularCorrelation": "false",
-            "detaMax": "0.00999999978",
-            "dphistarMax": "0.00999999978",
+            "detaMax": "9.99999975e-06",
+            "dphistarMax": "9.99999975e-06",
             "detaCenter": "0",
             "dphistarCenter": "0",
             "kinematicMin": "-1",
@@ -784,8 +784,8 @@
             "binningDphistar": {
                 "values": [
                     "250",
-                    "-0.5",
-                    "0.5"
+                    "-6.28",
+                    "6.28"
                 ]
             },
             "binningCorrelationPhi": {

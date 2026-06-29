@@ -1,6 +1,5 @@
 R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. To change in case of different installation path
 
-
 #include "/home/feriorob/DLM/install/include/CATS.h"
 #include "/home/feriorob/DLM/install/include/DLM_Histo.h"
 #include "/home/feriorob/DLM/install/include/DLM_Ck.h"
@@ -15,9 +14,9 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include "/home/feriorob/DLM/install/include/DLM_RootWrapper.h"
 #include "/home/feriorob/DLM/install/include/CommonAnaFunctions.h"
 
-#include "/home/feriorob/PhD_analysis/analysis/constants.h" // contains the constants used in the analysis, such as the mass of the proton, lambdapar etc.
-//#include "/home/feriorob/PhD_analysis/analysis/utils.h" // contains some utility functions, such as SetGraphStyle, GetColor etc.
+#include "/home/feriorob/PhD_analysis/analysis/constants.h" // contains the constants used in the analysis, such as the mass of the proton, lambdapar etc
 #include "/home/feriorob/PhD_analysis/analysis/utils.cpp"
+#include "/home/feriorob/PhD_analysis/analysis/utils_physics.cpp"
 
 #include <iostream>
 #include <complex>
@@ -44,15 +43,11 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include <TCanvas.h>
 #include "TRandom.h"
 
-
-
 void CATS_pp_AV181_SwaveOnly(CATS & Kitty, const bool & pwaves, const bool & dwaves);
 
 
-
-
-void CF_proton_proton(){
-
+void CF_proton_proton()
+{
     const double massProton = ParticleMass::MassProton;
     const double mu=massProton/2.; // m1*m2/(m1+m2)
     const double SourceRadValue=1.249; //to do: use config file for this
@@ -65,12 +60,7 @@ void CF_proton_proton(){
     const double kMin=0.;
     const double kMax=600.;
 
-    
-    std::string fitType = "all"; //pol0, pol1, pol2, pol3, all
-    const int n_fit = (fitType == "all") ? 4 : 1;
-    auto FitArray = new TF1*[n_fit];
-    auto baseFitArray = new TF1*[n_fit];
-
+    //********************************CF plambda ************************************
     CATS CF_plambda;
     CF_plambda.SetMomBins(nBins,kMin,kMax);
     CF_plambda.SetQ1Q2(0);
@@ -92,6 +82,14 @@ void CF_proton_proton(){
     CF_plambda.SetNotifications(CATS::nError);
 
     CF_plambda.KillTheCat();
+
+    TGraph *gCF_plambda = new TGraph(nBins);
+    for (size_t k_index=0; k_index < nBins; k_index++){
+        double CFvalue = CF_plambda.GetCorrFun(k_index);
+        double kstar_value = CF_plambda.GetMomentum(k_index);
+        gCF_plambda->SetPoint(k_index, kstar_value, CFvalue);
+    }
+
     DLM_Ck Ck_pL(1,0, CF_plambda);
     Ck_pL.Update();
 
@@ -100,8 +98,12 @@ void CF_proton_proton(){
     CkDec_pL.AddContribution(0,lam_flat,DLM_CkDecomposition::cFeedDown);
     CkDec_pL.Update();
 
-    
-    //Genuine CF
+    TGraph *genModelGraph_pL = new TGraph(nBins);
+    for (size_t k_index=0; k_index < nBins; k_index++){
+        genModelGraph_pL->SetPoint(k_index,CkDec_pL.GetCk()->GetBinCenter(0,k_index),CkDec_pL.EvalCk(CkDec_pL.GetCk()->GetBinCenter(0,k_index)));
+    }
+
+    //***************************** CF pp *****************************************
     CATS KittyAV18;
     KittyAV18.SetMomBins(nBins,kMin,kMax);
     CATSparameters* cParSource = new CATSparameters(CATSparameters::tSource, 1, true);
@@ -132,17 +134,10 @@ void CF_proton_proton(){
     }
 
     //decomposition
-    DLM_Ck Ck_pp(1,8, KittyAV18);
-    Ck_pp.Update();
-
-    DLM_Ck Ck_pp_no_res(1,8, KittyAV18);
-    Ck_pp_no_res.Update();
-
-    DLM_Ck Ck_pp_pL(1,8, KittyAV18);
-    Ck_pp_pL.Update();
+    DLM_Ck Ck_pp(1,8, KittyAV18);      /*DLM_Ck Ck_pp_no_res(1,8, KittyAV18);Ck_pp_no_res.Update();DLM_Ck Ck_pp_pL(1,8, KittyAV18)Ck_pp_pL.Update();*/
+    Ck_pp.Update();   
 
     double lambdaParFlat = 1.-lambdaParGen-lambdaParpp_lam- 0.011;
-
 
     TFile *InputFileME = new TFile("inputfiles/CFOutput_pp.root"); 
 
@@ -159,38 +154,46 @@ void CF_proton_proton(){
     TH2F *hResidual_pp_pL = (TH2F*)InputFileResidual_pL -> Get("hRes_pp_pL");
     TH2F* hResolution_pp = (TH2F*)InputFileRes -> Get("h_RESO_pp_MeV");
 
+    DLM_CkDecomposition CkDec_pp_Tot("pp",3,Ck_pp,hResolution_pp);
 
-    DLM_CkDecomposition CkDec_pp_no_res("pp",1,Ck_pp_no_res,NULL);
-    DLM_CkDecomposition CkDec_pp("pp",1,Ck_pp,hResolution_pp);
-    DLM_CkDecomposition CkDec_pp_pL("pp",3,Ck_pp_pL,hResolution_pp);
+    DLM_CkDecomposition CkDec_pp_onlyPL_flat("pp",2,Ck_pp,hResolution_pp);
+    DLM_CkDecomposition CkDec_pp_noSmering_noResiduals("pp",1,Ck_pp,NULL);
+    
 
-    CkDec_pp.AddContribution(0,lambdaParFlat,DLM_CkDecomposition::cFeedDown);
-    CkDec_pp.AddContribution(1,lambdaParpp_lam,DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);
-    CkDec_pp.Update();
+    CkDec_pp_Tot.AddContribution(0,lambdaParFlat,DLM_CkDecomposition::cFeedDown);
+    CkDec_pp_Tot.AddContribution(1,lambdaParpp_lam,DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);
+    CkDec_pp_Tot.AddContribution(2,0.011,DLM_CkDecomposition::cFake);
+    CkDec_pp_Tot.Update();
+    CkDec_pp_Tot.AddPhaseSpace(0,hPhaseSpace);
+    CkDec_pp_Tot.Update();
 
-    CkDec_pp_no_res.AddContribution(0,lambdaParFlat,DLM_CkDecomposition::cFeedDown);
-    CkDec_pp_no_res.Update();
+    CkDec_pp_onlyPL_flat.AddContribution(0,lambdaParFlat,DLM_CkDecomposition::cFeedDown);
+    CkDec_pp_onlyPL_flat.AddContribution(1,lambdaParpp_lam,DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);
+    CkDec_pp_onlyPL_flat.Update();
 
-    CkDec_pp_pL.AddContribution(0,lambdaParFlat,DLM_CkDecomposition::cFeedDown);
-    CkDec_pp_pL.AddContribution(1,lambdaParpp_lam,DLM_CkDecomposition::cFeedDown,&CkDec_pL,hResidual_pp_pL);
-    CkDec_pp.AddContribution(2,0.011,DLM_CkDecomposition::cFake);
-    CkDec_pp_pL.Update();
+    CkDec_pp_noSmering_noResiduals.AddContribution(0,lambdaParFlat,DLM_CkDecomposition::cFeedDown);
+    CkDec_pp_noSmering_noResiduals.Update();
 
-    CkDec_pp.AddPhaseSpace(0,hPhaseSpace);
-    CkDec_pp_no_res.AddPhaseSpace(0,hPhaseSpace);
-    CkDec_pp_pL.AddPhaseSpace(0,hPhaseSpace);
-    CkDec_pp.Update();
-    CkDec_pp_no_res.Update();
-    CkDec_pp_pL.Update();
+    CkDec_pp_onlyPL_flat.AddPhaseSpace(0,hPhaseSpace);
+    CkDec_pp_noSmering_noResiduals.AddPhaseSpace(0,hPhaseSpace);
+    CkDec_pp_onlyPL_flat.Update();
+    CkDec_pp_noSmering_noResiduals.Update();
+
+    std::string fitType = "all"; //pol0, pol1, pol2, pol3, all
+    const int n_fit = (fitType == "all") ? 4 : 1;
+    auto FitArray = new TF1*[n_fit];
+    auto baseFitArray = new TF1*[n_fit];
+    
 
     //building the graph with decomposition
     TGraph* gCF_feeddown = new TGraph(nBins);
     TGraph* gCF_feeddown_no_res = new TGraph(nBins);
     TGraph* gCF_feeddown_pL = new TGraph(nBins);
+    
     for (size_t k_index=0; k_index < nBins; k_index++){
-        gCF_feeddown->SetPoint(k_index,CkDec_pp.GetCk()->GetBinCenter(0,k_index),CkDec_pp.EvalCk(CkDec_pp.GetCk()->GetBinCenter(0,k_index)));
-        gCF_feeddown_no_res->SetPoint(k_index,CkDec_pp_no_res.GetCk()->GetBinCenter(0,k_index),CkDec_pp_no_res.EvalCk(CkDec_pp_no_res.GetCk()->GetBinCenter(0,k_index)));
-        gCF_feeddown_pL->SetPoint(k_index,CkDec_pp_pL.GetCk()->GetBinCenter(0,k_index),CkDec_pp_pL.EvalCk(CkDec_pp_pL.GetCk()->GetBinCenter(0,k_index)));
+        gCF_feeddown->SetPoint(k_index,CkDec_pp_onlyPL_flat.GetCk()->GetBinCenter(0,k_index),CkDec_pp_onlyPL_flat.EvalCk(CkDec_pp_onlyPL_flat.GetCk()->GetBinCenter(0,k_index)));
+        gCF_feeddown_no_res->SetPoint(k_index,CkDec_pp_noSmering_noResiduals.GetCk()->GetBinCenter(0,k_index),CkDec_pp_noSmering_noResiduals.EvalCk(CkDec_pp_noSmering_noResiduals.GetCk()->GetBinCenter(0,k_index)));
+        gCF_feeddown_pL->SetPoint(k_index,CkDec_pp_Tot.GetCk()->GetBinCenter(0,k_index),CkDec_pp_Tot.EvalCk(CkDec_pp_Tot.GetCk()->GetBinCenter(0,k_index)));
     }
     
     //Add baseline to fit
@@ -203,7 +206,7 @@ void CF_proton_proton(){
     std::vector<TGraph*> GraphArray(n_fit, nullptr);
 
     DLM_CkDecomposition* GraphForFit; 
-    GraphForFit = &CkDec_pp_pL; 
+    GraphForFit = &CkDec_pp_Tot; 
 
     //************fit with different polynomials
     int fit_index = 0; 
@@ -300,9 +303,9 @@ void CF_proton_proton(){
                 },
             kfitMin, kfitMax, 3
         );
-        /*fit_pol2->FixParameter(0,baseline);
+        fit_pol2->FixParameter(0,baseline);
         fit_pol2->FixParameter(1,slope);
-        fit_pol2->FixParameter(2,quad);*/
+        fit_pol2->FixParameter(2,quad);
         fit_pol2->SetParLimits(0,baseline-2*baseline_err, baseline+2*baseline_err);
         fit_pol2->SetParLimits(1,slope-2*slope_err, slope+2*slope_err);
         fit_pol2->SetParLimits(2,quad-2*quad_err, quad+2*quad_err);
@@ -349,12 +352,12 @@ void CF_proton_proton(){
                 },
             kfitMin, kfitMax, 4
         );
-        /*fit_pol3->FixParameter(0,baseline);
+        fit_pol3->FixParameter(0,baseline);
         //fit_pol3->FixParameter(1,slope);
         fit_pol3->FixParameter(1,quad);
         //fit_pol3->FixParameter(2,quad);
         //fit_pol3->FixParameter(3,cubic);
-        fit_pol3->FixParameter(2,cubic);*/
+        fit_pol3->FixParameter(2,cubic);
         fit_pol3->SetParLimits(0,baseline-2*baseline_err, baseline+2*baseline_err);
         fit_pol3->SetParLimits(1,slope-2*slope_err, slope+2*slope_err);
         fit_pol3->SetParLimits(2,quad-2*quad_err, quad+2*quad_err);
@@ -381,10 +384,15 @@ void CF_proton_proton(){
     TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/proton_proton_CF_noFixPar.root","recreate");
     outFile->cd();
     TCanvas* cCF = new TCanvas("cCF","cCF",800,600);
+    gCF_Gen->SetLineColor(kBlue);
     gCF_Gen->Draw("AL");
+    
     //gCF_Gen_lambdaPar->Draw("P same");
+    gCF_feeddown_no_res->SetLineColor(kViolet);
     gCF_feeddown_no_res->Draw("L same");
+    gCF_feeddown->SetLineColor(kRed);
     gCF_feeddown->Draw("L same");
+    gCF_feeddown_pL->SetLineColor(kSpring-1);
     gCF_feeddown_pL->Draw("L same");
     cCF->BuildLegend();
     cCF->Write("cCF");
@@ -428,17 +436,12 @@ void CF_proton_proton(){
         }   
     }
     cFit->Write("cFit");
-    TGraph *gCFPL = new TGraph();
-
-  	for (size_t i = 0; i < nBins; i++) {
-        double CFav18 = KittyAV18.GetCorrFun(i);
-        double kstarav18 = KittyAV18.GetMomentum(i);
-        gCFPL -> SetPoint(i,kstarav18,CFav18);
-    }   
-    gCFPL->Write("gCFPL");
+ 
+    gCF_plambda->Write("gCFPL");
     gData->Write("gData");
-    GraphArray[3]->SetName("gFit_pol3");
-    GraphArray[3]->Write("gFit_pol3");
+    genModelGraph_pL->Write("gGenModel_pL");
+    //GraphArray[3]->SetName("gFit_pol3");
+    //GraphArray[3]->Write("gFit_pol3");
     outFile->Close();
 
     cout<<"done"<<endl;

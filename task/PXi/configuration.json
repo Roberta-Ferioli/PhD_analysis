@@ -1,0 +1,179 @@
+{
+    "internal-dpl-clock": "",
+    "internal-dpl-aod-reader": {
+        "aod-file-private": "@input_files_full.txt",
+        "aod-max-io-rate": "1000",
+        "time-limit": "0",
+        "orbit-offset-enumeration": "0",
+        "orbit-multiplier-enumeration": "0",
+        "start-value-enumeration": "0",
+        "end-value-enumeration": "-1",
+        "step-value-enumeration": "1"
+    },
+    "femto-dream-triplet-task-track-track-cascade": {
+        "ConfMixIfTripletPresent": "false",
+        "ConfMixIfTVOPairPresent": "false",
+        "ConfMixIfTOrVOPartsPresent": "true",
+        "ConfUseOLD_possiblyWrong_CPR": "false",
+        "ConfAtWhichRadiiToCut": "1",
+        "ConfAtWhichTPCRadii": "85",
+        "ConfPDGCodePart": "2212",
+        "ConfCutPart": "2757981",
+        "ConfTPCPIDBit": "4096",
+        "ConfTPCTOFPIDBit": "2048",
+        "ConfMaxpT": "3.0",
+        "ConfMinpT": "0.5",
+        "ConfMaxDCAxy": "100",
+        "ConfMinDCAxy": "-100",
+        "ConfPIDthrMom": "0.75",
+        "ConfIsMC": "false",
+        "ConfUse3D": "false",
+        "ConfDCACutPtDep": "false",
+        "ConfPDGCodeCascade": "3312",
+        "ConfCutCascade": "228874910",
+        "ChildPos_CutBit": "1190",
+        "ChildPos_TPCBit": "256",
+        "ChildNeg_CutBit": "1189",
+        "ChildNeg_TPCBit": "64",
+        "ChildBach_CutBit": "1190",
+        "ChildBach_TPCBit": "16",
+        "Conf_minInvMass_Cascade": "1.3",
+        "Conf_maxInvMass_Cascade": "1.33",
+        "InvMassV0DaughMin": "0.2",
+        "InvMassV0DaughMax": "999",
+        "Conf_minPt_Cascade": "0.2",
+        "Conf_maxPt_Cascade": "999",
+        "ConfTempFitVarBinsTrack": {
+            "values": [
+                "300",
+                "-0.15",
+                "0.15"
+            ]
+        },
+        "ConfTempFitVarpTBins": {
+            "values": [
+                "20",
+                "0.5",
+                "4.05"
+            ]
+        },
+        "ConfTempFitVarBinsCascade": {
+            "values": [
+                "300",
+                "0.90000000000000002",
+                "1"
+            ]
+        },
+        "ConfTempFitVarBinsCascadeChild": {
+            "values": [
+                "300",
+                "-0.14999999999999999",
+                "0.14999999999999999"
+            ]
+        },
+        "ConfTempFitVarpTV0Bins": {
+            "values": [
+                "35",
+                "0",
+                "6"
+            ]
+        },
+        "ConfTempFitVarpTV0Child": {
+            "values": [
+                "35",
+                "0",
+                "6"
+            ]
+        },
+        "ConfInvMassBins": {
+            "values": [
+                "200",
+                "1",
+                "1.6"
+            ]
+        },
+        "ConfMultBins": {
+            "values": [
+                "0",
+                "0",
+                "4",
+                "8",
+                "12",
+                "16",
+                "20",
+                "24",
+                "28",
+                "32",
+                "36",
+                "40",
+                "44",
+                "48",
+                "52",
+                "56",
+                "60",
+                "64",
+                "68",
+                "72",
+                "76",
+                "80",
+                "84",
+                "88",
+                "92",
+                "96",
+                "100",
+                "200",
+                "1000"
+            ]
+        },
+        "ConfVtxBins": {
+            "values": [
+                "0",
+                "-10",
+                "-8",
+                "-6",
+                "-4",
+                "-2",
+                "0",
+                "2",
+                "4",
+                "6",
+                "8",
+                "10"
+            ]
+        },
+        "ConfQ3Bins": {
+            "values": [
+                "2000",
+                "0",
+                "8"
+            ]
+        },
+        "ConfQ3BinsFor4D": {
+            "values": [
+                "500",
+                "0",
+                "2"
+            ]
+        },
+        "ConfNEventsMix": "5",
+        "ConfIsCPR": "true",
+        "ConfFillCPRQA": "true",
+        "ConfCPRPlotPerRadii": "true",
+        "ConfCPRdeltaPhiMax_pp": "0.0199999996",
+        "ConfCPRdeltaEtaMax_pp": "0.0199999996",
+        "ConfCPRdeltaPhiMax_pL": "0.",
+        "ConfCPRdeltaEtaMax_pL": "0.",
+        "ConfMaxQ3IncludedInCPRPlots": "100",
+        "ConfDummy": {
+            "values": [
+                "1",
+                "0",
+                "1"
+            ]
+        },
+        "processSameEvent": "true",
+        "processMixedEvent": "false"
+    },
+    "internal-dpl-aod-global-analysis-file-sink": "",
+    "internal-dpl-injected-dummy-sink": ""
+}

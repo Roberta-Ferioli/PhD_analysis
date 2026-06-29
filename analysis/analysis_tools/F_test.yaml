@@ -12,7 +12,7 @@ data:
 models:
 
   - name: "baseline:Pol3"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol3.root"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult_20Perc_Pol3.root"
     min: "fitGraphMin"
     max: "fitGraphMax"
     npar: 4
@@ -20,7 +20,7 @@ models:
     color: 632
 
   - name: "baseline:Pol3Wolt"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol3Wolt.root"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult_20Perc_Pol3Wolt.root"
     min: "fitGraphMin"
     max: "fitGraphMax"
     npar: 3
@@ -28,7 +28,7 @@ models:
     color: 800
 
   - name: "baseline:Pol2"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol2.root"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult_20Perc_Pol2.root"
     min: "fitGraphMin"
     max: "fitGraphMax"
     npar: 3
@@ -36,7 +36,7 @@ models:
     color: 861
 
   - name: "baseline:Pol2Wolt"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol2Wolt.root"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult_20Perc_Pol2Wolt.root"
     min: "fitGraphMin"
     max: "fitGraphMax"
     npar: 2
@@ -58,4 +58,4 @@ plot:
 # OUTPUT
 # =========================
 output:
-  file: "../output_files/CF_pp_outputs/CF_pp_final_results/F_Test_Output.root"
+  file: "../output_files/CF_pp_outputs/CF_pp_final_results/F_Test_Output_20Perc.root"

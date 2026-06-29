@@ -50,15 +50,15 @@ void BasicFit()
 {
     const double massProton = ParticleMass::MassProton;
     const double mu=massProton/2.; // m1*m2/(m1+m2)
-    const double SourceRadValue=1.29;
+    const double SourceRadValue=1.25;
     const double SourceRadValue_pL = 1.2;
     
     const double lambdaParGen = LambdaParameters_pp::LambdaPar_pp_Gen;
     const double lambdaParpp_lam = LambdaParameters_pp::LambdaPar_pp_lam;
 
-    const int nBins=150;
+    const int nBins=250;
     const double kMin=0.;
-    const double kMax=600.;
+    const double kMax=1000.;
 
     //********************************CF plambda ************************************
     CATS CF_plambda;
@@ -69,7 +69,6 @@ void BasicFit()
     DLM_CommonAnaFunctions AnalysisObject_pL;
     AnalysisObject_pL.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
     TFile *InputFileRes_pl = new TFile("inputfiles/ALICE_pp_13TeV_MEpL.root");
-    TH2F* hResolution_pl = (TH2F*)InputFileRes_pl -> Get("h_RESO_pL_MeV");
     AnalysisObject_pL.SetUpCats_pL(CF_plambda,"Chiral_Coupled_SPD","Gauss",0,0);//NLO 13 cutoff 600 spd waves
 //    AnalysisObject_pL.SetUpCats_pL(CF_proton_proton,"Chiral_Coupled_SPD","Gauss",-11600,0);//LO 13 cutoff 600
     double CuspWeight = 0.33;//0.54 tiene in conto del picchettino 
@@ -116,10 +115,9 @@ void BasicFit()
     DLM_CommonAnaFunctions AnalysisObject;
     AnalysisObject.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
 
-    CATS_pp_AV181_SwaveOnly(KittyAV18, true, true);
+    //CATS_pp_AV181_SwaveOnly(KittyAV18, true, true);
     AnalysisObject.SetUpCats_pp(KittyAV18,"AV18","Gauss",0,0);
     KittyAV18.SetAnaSource(0, SourceRadValue);
-    //KittyAV18.SetAnaSource(GaussSource, cParSource);
     //KittyAV18.SetNotifications(CATS::nError);
     KittyAV18.KillTheCat();
 
@@ -152,6 +150,10 @@ void BasicFit()
     TFile *InputFileResidual_pL = new TFile("inputfiles/Decay_matrices_2020.root");
     TH2F *hResidual_pp_pL = (TH2F*)InputFileResidual_pL -> Get("hRes_pp_pL");
     TH2F* hResolution_pp = (TH2F*)InputFileRes -> Get("h_RESO_pp_MeV");
+    //hResolution_pp->RebinX(4);
+    //hResolution_pp->RebinY(4);
+    //hResidual_pp_pL->RebinX(4);
+    //hResidual_pp_pL->RebinY(4);
 
     DLM_CkDecomposition CkDec_pp_Tot("pp",3,Ck_pp,hResolution_pp);
 
@@ -177,10 +179,11 @@ void BasicFit()
     double kfitMax = 375.;
     TH1F *hData = (TH1F*)InputFileME -> Get("hCk_ReweightedMeV_0");
     TGraphErrors *gData = HistToGraph(hData, kMin, kMax, nBins);
-    TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 300., 800.);  // baseline fit
+    TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 0., 600.);  // baseline fit
+    //TF1 * pol3_nolinear = new TF1("pol3_nolinear", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.", 300., 800.);  // baseline fit
     pol3_nolinear->SetParameter(0,1.);
     //pol3_nolinear->SetParameter(3,0.);
-    gData->Fit(pol3_nolinear,"Q, S, N, R, M");
+    hData->Fit(pol3_nolinear," S, R, M,N");
     double bkg_baseline = pol3_nolinear->GetParameter(0);
     double bkg_quad = pol3_nolinear->GetParameter(1);
     double bkg_cubic = pol3_nolinear->GetParameter(2);
@@ -199,37 +202,43 @@ void BasicFit()
     TF1* fit_pp = new TF1("fit_pp",[&](double* x, double* par) {
             double MOM = x[0];
             return (par[0] + par[1]*MOM*MOM/1000000.+ par[2]*MOM*MOM*MOM/1000000000.+par[3]*MOM/1000.) *CkDec_pp_Tot.EvalCk(MOM);
+            //return (par[0] + par[1]*MOM*MOM/1000000.+ par[2]*MOM*MOM*MOM/1000000000.) *CkDec_pp_Tot.EvalCk(MOM);
+            //return par[0]*(1+par[1]*MOM*MOM+par[2]*MOM*MOM*MOM) *CkDec_pp_Tot.EvalCk(MOM);
         },
         kfitMin, kfitMax, 4);
 
     fit_pp->SetNpx(1024);
-    fit_pp->SetParameter(0,bkg_baseline);
-    fit_pp->SetParameter(1, bkg_quad);
-    fit_pp->SetParameter(2, bkg_cubic);
-    fit_pp->SetParameter(3, linear);
-    if(fit_pp->GetParameter(0) > 0) {
+
+    /*if(fit_pp->GetParameter(0) > 0.) {
         fit_pp->SetParLimits(0, 0.1*bkg_baseline, 10*bkg_baseline);
+        //fit_pp->SetParameter(0, bkg_baseline);
     } else {
         fit_pp->SetParLimits(0, 10*bkg_baseline, 0.1*bkg_baseline);
+        //fit_pp->SetParameter(0, bkg_baseline);
     }
-    if(fit_pp->GetParameter(1) > 0) {
+    if(fit_pp->GetParameter(1) > 0.) {
         fit_pp->SetParLimits(1, 0.1*bkg_quad, 10*bkg_quad);
+        //fit_pp->SetParameter(1, bkg_quad);
     } else {
         fit_pp->SetParLimits(1, 10*bkg_quad, 0.1*bkg_quad);
+        //fit_pp->SetParameter(1, bkg_quad);
     }
-    if(fit_pp->GetParameter(2) > 0) {
+    if(fit_pp->GetParameter(2) > 0.) {
         fit_pp->SetParLimits(2, 0.1*bkg_cubic, 10*bkg_cubic);
+        fit_pp->SetParameter(2, bkg_cubic);
     } else {
         fit_pp->SetParLimits(2, 10*bkg_cubic, 0.1*bkg_cubic);
+        fit_pp->SetParameter(2, bkg_cubic);
     }
-    if(fit_pp->GetParameter(3) > 0) {
+    if(fit_pp->GetParameter(3) > 0.) {
         fit_pp->SetParLimits(3, 0.1*linear, 10*linear);
+        fit_pp->SetParameter(3, linear);
     } else {
         fit_pp->SetParLimits(3, 10*linear, 0.1*linear);
-    }
-   
-
-    gData->Fit(fit_pp,"QMRN+", "", kfitMin, kfitMax);
+        fit_pp->SetParameter(3, linear);
+    }*/
+    
+    hData->Fit(fit_pp,"MR+", "", kfitMin, kfitMax);
     std::cout << "Fit parameters: " << std::endl;
     std::cout << "Baseline: " << fit_pp->GetParameter(0) << std::endl;
     std::cout << "Quadratic: " << fit_pp->GetParameter(1) << std::endl;
@@ -237,11 +246,19 @@ void BasicFit()
     std::cout << "Linear: " << fit_pp->GetParameter(3) << std::endl;
 
     std::cout << "chi2/ndf pp fit: " << fit_pp->GetChisquare() << "/" << fit_pp->GetNDF() << std::endl;
-    TGraph* fitGraph = FitToGraph(fit_pp, kfitMin, kfitMax, nBins);
+    std::cout<<"chi2 hist fit: "<<fit_pp->GetChisquare()<<"/"<<fit_pp->GetNDF()<<std::endl;
+    for (int i=0; i<gData->GetN(); i++){
+        gData->SetPointError(i, 0,gData->GetErrorY(i));
+    }
+    //gData->Fit(fit_pp,"QMRN+", "", kfitMin, kfitMax);
+    //std::cout<<"chi2/ndf with x errors =0: "<<fit_pp->GetChisquare()<<"/"<<fit_pp->GetNDF()<<std::endl;
+    TGraph* fitGraph = FitToGraph(fit_pp, kMin, kMax, nBins);
     fitGraph->SetLineColor(kBlue);
     fitGraph->SetLineWidth(2);
 
     TF1* pol3_updated = new TF1("pol3_updated", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.+[3]*x/1000.", 4., 600.);
+    //TF1* pol3_updated = new TF1("pol3_updated", "[0]+[1]*x*x/1000000.+[2]*x*x*x/1000000000.", 4., 800.);
+    //TF1* pol3_updated = new TF1("pol3_updated", "[0]*(1+[1]*x*x+[2]*x*x*x)", 4., 800.);
 
     pol3_updated->SetParameter(0, fit_pp->GetParameter(0));
     pol3_updated->SetParameter(1, fit_pp->GetParameter(1));
@@ -251,7 +268,7 @@ void BasicFit()
     pol3_updated->SetLineColor(kRed);
     pol3_updated->SetLineWidth(2);
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/BasicFitPol3New129.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/BasicFitLacyComparison1.root", "RECREATE");
     outputFile->cd();
     gCF_Gen->Write("gCF_Gen");
     genModelGraph->Write("genModelGraph");

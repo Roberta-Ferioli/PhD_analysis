@@ -122,7 +122,7 @@ def make_pull_graph(g_data, g_model):
 # =========================
 def main():
 
-    cfg = load_yaml("PlotBands_data.yaml")
+    cfg = load_yaml("F_test.yaml")
 
     # ===== DATA =====
     f_data = ROOT.TFile.Open(cfg["input"]["data_file"])

@@ -113,11 +113,11 @@ void FinalResultsOnlyOneBaseline()
     CkDec_pL.Update();
 
     //***************************** CF proton-proton max and min values *****************************************
-    std::vector<double> lambda_variations = {0.9,1.0,1.1}; //lambdapar
+    std::vector<double> lambda_variations = {0.8,1.0,1.2}; //lambdapar
     //std::vector<double> lambda_variations = {1.0}; //lambdapar
     const int nRep=3;
     double lCOeff=0;
-    std::vector<double> r0Values = {1.2598,1.2699};
+    std::vector<double> r0Values = {1.2350,1.2535};
     const int n_r0var = r0Values.size();
     double r0_val=0;
     //not parameters limits
@@ -125,7 +125,7 @@ void FinalResultsOnlyOneBaseline()
     const int nIntervals = fit_range_max.size();
 
 
-    TFile *outfile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResultPol2.root", "RECREATE");
+    TFile *outfile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CF_pp_outputs/CF_pp_mid_steps/PreFinalResult_20Perc_Pol2.root", "RECREATE");
     outfile->cd();
 
     double LGenVal=0;
@@ -198,11 +198,11 @@ void FinalResultsOnlyOneBaseline()
                     fit_pp = new TF1("fit_pp", // fit with a neutered pol3 complete
                         [&](double* x, double* par) {
                             double MOM = x[0];
-                            //return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM*MOM*MOM/1000000000. + par[3]*MOM/1000.) *CkDec_pp.EvalCk(MOM);
-                        //return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM*MOM*MOM/1000000000.) *CkDec_pp.EvalCk(MOM);
-                        return (par[0] + par[1]*MOM*MOM/1000000. + par[2]*MOM/1000.) *CkDec_pp.EvalCk(MOM); //pol2
+                        return (par[0] + par[1]*MOM*MOM/1000000. +  par[2]*MOM/1000.) *CkDec_pp.EvalCk(MOM);
+                        //return (par[0] + par[1]*MOM*MOM/1000000.) *CkDec_pp.EvalCk(MOM);
+                        //return (par[0] + par[1]*MOM*MOM/1000000.) *CkDec_pp.EvalCk(MOM); //pol2
                     }, 
-                    kfitMin, kfitMax, 3);
+                    kfitMin, kfitMax, 2);
              
                     hData->Fit(fit_pp,"Q, S, N, R, M");
                     fitBaselineFunc.push_back(fit_pp); // save the baseline function for later use in the final plot of the baseline variation
@@ -241,8 +241,8 @@ void FinalResultsOnlyOneBaseline()
             
             hCf_kstar->Fill(x, fitVal); // fill the histogram with the fit results for all the variations of the parameters, to be used for the evaluation of the systematic uncertainty on the final resu
             // if the fit type is the one with the linear term
-            //TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. + [3]*x/1000.", kfitMin, kfitMax);
-            TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000.  + [2]*x/1000.", kfitMin, kfitMax);
+            TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000. + [2]*x*x*x/1000000000. ", kfitMin, kfitMax);
+            //TF1* fitFuncBaseline= new TF1("fitFuncBaseline", "[0]+[1]*x*x/1000000.  + [2]*x/1000.", kfitMin, kfitMax);
             fitFuncBaseline->SetParameter(0, fitBaselineFunc[index_graph]->GetParameter(0));
             fitFuncBaseline->SetParameter(1, fitBaselineFunc[index_graph]->GetParameter(1));
             fitFuncBaseline->SetParameter(2, fitBaselineFunc[index_graph]->GetParameter(2));

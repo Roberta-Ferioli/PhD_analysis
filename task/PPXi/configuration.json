@@ -50,7 +50,7 @@
         6.2831854820251465
       ]
     },
-    "TrackSelection1.ptMax": "6",
+    "TrackSelection1.ptMax": "10",
     "CprTrackV0Daughter.cutAnyRadius": "0",
     "XiSelection.etaMin": "-10",
     "CascadeNegDauBinning.pt": {
@@ -88,7 +88,7 @@
         1.5
       ]
     },
-    "CprTrackCascadeBachelor.seed": "-1",
+    "CprTrackCascadeBachelor.seed": "7",
     "CprTrackV0Daughter.binningCorrelationEta": {
       "values": [
         160,
@@ -106,7 +106,7 @@
     "TrackCleaner1.requiredMotherPdgCodes": {
       "values": []
     },
-    "TrackSelection2.ptMax": "6",
+    "TrackSelection2.ptMax": "10",
     "CtrTrackTrackTrack.kinematicMax": "-1",
     "CtrTrackTrackTrack.binningCorrelationEta": {
       "values": [
@@ -132,7 +132,7 @@
     },
     "CollisionSelection.collisionMask": "0",
     "CprTrackCascadeBachelor.plotAverage": "1",
-    "CprTrackV0Daughter.detaMax": "0.01",
+    "CprTrackV0Daughter.detaMax": "0.00001",
     "CprTrackCascadeBachelor.dphistarCenter": "0",
     "OmegaCleaner1.rejectParticleWithoutMcPartonicMother": "0",
     "CascadePosDauBinning.phi": {
@@ -143,7 +143,7 @@
       ]
     },
     "TrackSelection1.maskLowMomentum": "1",
-    "CtrTrackTrackTrack.detaMax": "0.01",
+    "CtrTrackTrackTrack.detaMax": "0.00001",
     "TripletBinning.mass3": {
       "values": [
         100,
@@ -270,7 +270,7 @@
     "XiSelection.massMin": "1.22",
     "TrackCleaner1.rejectParticleWithoutMcParticle": "0",
     "TripletCuts.mixOnlyNonCommonAncestor": "0",
-    "CprTrackCascadeBachelor.dphistarMax": "0.01",
+    "CprTrackCascadeBachelor.dphistarMax": "0.00001",
     "TripletCuts.mtMin": "-1",
     "TrackSelection2.rejectionMaskHighMomentum": "0",
     "TrackCleaner1.requiredPdgCodes": {
@@ -378,7 +378,7 @@
         2
       ]
     },
-    "CprTrackV0Daughter.dphistarMax": "0.01",
+    "CprTrackV0Daughter.dphistarMax": "0.00001",
     "CascadePosDauBinning.sign": {
       "values": [
         3,
@@ -432,7 +432,7 @@
       ]
     },
     "processXiMixedEventMc": "0",
-    "CprTrackCascadeBachelor.detaMax": "0.01",
+    "CprTrackCascadeBachelor.detaMax": "6.28",
     "TrackSelection2.ptMin": "0.2",
     "CprTrackCascadeBachelor.cutAnyRadius": "0",
     "OmegaBinning.sign": {
@@ -569,8 +569,8 @@
     "CprTrackCascadeBachelor.binningDphistar": {
       "values": [
         250,
-        -0.5,
-        0.5
+        -6.28,
+        6.28
       ]
     },
     "TrackBinning2.mass": {
@@ -665,7 +665,7 @@
       ]
     },
     "OmegaSelection.ptMax": "999",
-    "CtrTrackTrackTrack.dphistarMax": "0.01",
+    "CtrTrackTrackTrack.dphistarMax": "0.00001",
     "TripletCuts.q3Max": "-1",
     "Mixing.vtxBins": {
       "values": [
@@ -687,8 +687,8 @@
     "CtrTrackTrackTrack.binningDphistar": {
       "values": [
         250,
-        -0.5,
-        0.5
+        -6.28,
+        6.28
       ]
     },
     "processXiSameEventMc": "0",
@@ -729,8 +729,8 @@
     "CprTrackV0Daughter.binningDphistar": {
       "values": [
         250,
-        -0.5,
-        0.5
+        -6.28,
+        6.28
       ]
     },
     "XiCleaner1.requiredPdgCodes": {

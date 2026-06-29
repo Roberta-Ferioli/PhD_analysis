@@ -1,0 +1,10 @@
+input_file: "/home/feriorob/PhD_analysis/task/AnalysisResults.root"
+
+histSE: "femto-triplet-track-track-v0/TrackTrackLambda/SE/Analysis/hQ3"
+histME: "femto-triplet-track-track-v0/TrackTrackLambda/ME/Analysis/hQ3"
+
+norm_range:
+  - 0.2
+  - 0.8
+
+output_file: /home/feriorob/PhD_analysis/analysis/output_files/testPPL/raw_CF_ppL.root

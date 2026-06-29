@@ -1,23 +1,5 @@
-
-
-//TString home = gSystem->Getenv("HOME");
 R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. To change in case of different installation path
 
-//gSystem->AddIncludePath("-I" + home + "/DLM/install/include");
-
-/*#include "CATS.h"
-#include "DLM_Histo.h"
-#include "DLM_Ck.h"
-#include "DLM_CkDecomposition.h"
-#include "DLM_CkDecomp.h"
-#include "DLM_CkModels.h"
-#include "DLM_Fitters.h"
-#include "DLM_Potentials.h"
-#include "DLM_Source.h"
-#include "DLM_RootFit.h"
-#include "DLM_ResponseMatrix.h"
-#include "DLM_RootWrapper.h"
-#include "CommonAnaFunctions.h"*/
 
 #include "/home/feriorob/DLM/install/include/CATS.h"
 #include "/home/feriorob/DLM/install/include/DLM_Histo.h"
@@ -32,6 +14,10 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include "/home/feriorob/DLM/install/include/DLM_ResponseMatrix.h"
 #include "/home/feriorob/DLM/install/include/DLM_RootWrapper.h"
 #include "/home/feriorob/DLM/install/include/CommonAnaFunctions.h"
+
+#include "/home/feriorob/PhD_analysis/analysis/constants.h" // contains the constants used in the analysis, such as the mass of the proton, lambdapar etc.
+//#include "/home/feriorob/PhD_analysis/analysis/utils.h" // contains some utility functions, such as SetGraphStyle, GetColor etc.
+#include "/home/feriorob/PhD_analysis/analysis/utils.cpp"
 
 #include <iostream>
 #include <complex>
@@ -57,6 +43,7 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 #include <TMinuit.h>
 #include <TCanvas.h>
 #include "TRandom.h"
+
 
 using namespace std;
 
@@ -131,35 +118,6 @@ void ppCF_differentRadius() {
             double potVal=KittyAV18.EvaluateThePotential(0,0,kstarav18,rVal);
             cout<<"k* = " << kstarav18 << " MeV/c, r = " << rVal << " fm, V = " << potVal << endl;
             hPotential->SetBinContent(i, potVal);
-             // possible to get the coulomb, si, quantum statistics contribution separately with:
-            //KittyAV18.GetQuantumStatistics()...
-            /*if(r == 0) {
-                if((kstarav18 > KstarValues[0] -1.1 && kstarav18 < KstarValues[0] +0.1) || (KstarValues[1] -1.1 < kstarav18 && kstarav18 < KstarValues[1] +0.1) || (KstarValues[2] -1.1 < kstarav18 && kstarav18 < KstarValues[2] +0.1) || (KstarValues[3] -1.1 < kstarav18 && kstarav18 < KstarValues[3] +0.1) || (KstarValues[4] -1.1 < kstarav18 && kstarav18 < KstarValues[4] +0.1)) {
-                    TH1D *hWaveFunction = new TH1D("wavefunction", "wavefunction", nBins, 0.,32.);
-                    for (int j = 0; j < nBins; j++) {
-
-                        
-                        complex<double> WFvalue_ch0=KittyAV18.EvalRadialWaveFunction(i,hSource->GetBinCenter(j),0,1,true);
-                        //complex<double> WFvalue_ch1=KittyAV18.EvalRadialWaveFunction(i,hSource->GetBinCenter(j),1,0,true);
-
-                        //cout << "k* = " << kstarav18 << " MeV/c, r = " << hSource->GetBinCenter(j) << " fm, WF_ch0 = " << WFvalue_ch0 << ", WF_ch1 = " << WFvalue_ch1 << endl;
-
-                        complex<double> WFvalue_star_ch0=conj(WFvalue_ch0);
-                        //complex<double> WFvalue_star_ch1=conj(WFvalue_ch1);
-                        double WF_squared_ch0 = abs(WFvalue_ch0*WFvalue_star_ch0);
-                        //double WF_squared_ch1 = abs(WFvalue_ch1*WFvalue_star_ch1);
-                        //double WF_squared = WF_squared_ch0 + WF_squared_ch1;
-                        double WF_squared = WF_squared_ch0;
-                        //WF_squared = abs(WFvalue*WFvalue_star);
-                        cout << "WF^2 = " << WF_squared << endl;
-                        hWaveFunction->SetBinContent(j, WF_squared); // this is the value of the wave function squared at the given k* and r, i.e. |ψ(k*,r)|^2
-                    }
-                    hWaveFunction->SetName(Form("hWF_kstar%.0f", kstarav18));
-                    file->cd();
-                    hWaveFunction->Write();
-                }       
-
-            }*/
         }
 
        

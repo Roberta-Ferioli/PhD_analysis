@@ -29,6 +29,33 @@ void SetGraphInfo(TGraphErrors* graph, const int& color=kBlack, const int& marke
     graph->GetYaxis()->SetTitle(yTitle);
 }
 
+void SetHistInfo(TH1F* hist, const int& color=kBlack, const int& markerStyle=kFullCircle, const double& markerSize=1.0, const char* name="name", const char* xTitle="x", const char* yTitle="y", const int& linestyle=1) {
+    hist->SetMarkerColor(color);
+    hist->SetLineColor(color);
+    hist->SetLineStyle(linestyle);
+    hist->SetLineWidth(3);
+    hist->SetMarkerStyle(markerStyle);
+    hist->SetMarkerSize(markerSize);
+    hist->SetTitle(name);
+    hist->SetName(name);
+    hist->GetXaxis()->SetTitle(xTitle);
+    hist->GetYaxis()->SetTitle(yTitle);
+}
+
+void SetTF1info(TF1* func, const int& color=kBlack, const int& markerStyle=kFullCircle, const double& markerSize=1.0, const char* name="name", const char* xTitle="x", const char* yTitle="y", const int& linestyle=1,const int& npx=1024) {
+    func->SetLineColor(color);
+    func->SetLineStyle(linestyle);
+    func->SetLineWidth(2);
+    func->SetMarkerColor(color);
+    func->SetMarkerStyle(markerStyle);
+    func->SetMarkerSize(markerSize);
+    func->SetTitle(name);
+    func->SetName(name);
+    func->GetXaxis()->SetTitle(xTitle);
+    func->GetYaxis()->SetTitle(yTitle);
+    func->SetNpx(npx);
+}
+
 
 // *******************change object to Graph *****************
 TGraphErrors* HistToGraph(TH1F* hist, double kmin, double kmax, int nBins) {
@@ -54,3 +81,4 @@ TGraph* FitToGraph(TF1* fit, double kmin, double kmax, int nPoints) {
 
     return g;
 }
+

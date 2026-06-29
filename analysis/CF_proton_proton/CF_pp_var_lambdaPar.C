@@ -266,7 +266,10 @@ void CF_pp_var_lambdaPar(){
         double lam_pp[] = {v_lGEN*0.67,v_lpL*0.203,v_lpSp*0.116,1.-v_lGEN*0.67-v_lpL*0.203-v_lpSp*0.116};
 
         if (1.-v_lGEN*0.67-v_lpL*0.203-v_lpSp*0.116<0) {
-            lam_pp[3] = 0.;
+            lam_pp[0] =0.67;
+            lam_pp[1] =0.203;
+            lam_pp[2] =0.116;
+            lam_pp[3] = 1.-lam_pp[0]-lam_pp[1]-lam_pp[2];
         }
 
 

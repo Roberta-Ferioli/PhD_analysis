@@ -3,7 +3,7 @@ import yaml
 import numpy as np
 from itertools import combinations
 
-from bands_utils import (
+from PhD_analysis.analysis.analysis_tools.drawAndPlot.bands_utilss.analysis.analysis_tools.drawAndPlot.bands_utils import (
     get_obj,
     band_to_graph_errors,
     make_pull_graph

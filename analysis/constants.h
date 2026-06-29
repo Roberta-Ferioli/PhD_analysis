@@ -17,6 +17,9 @@ namespace ParticleMass {
     const double MassLambda = 1115.683;
     const double MassPionPlusMinus = 139.57061;
     const double MassPionZero = 134.9770;
+    const double MassKaonPlusMinus = 493.677;
+    const double MassKaonZero = 497.611;
+    const double MassXi = 1321.71;
 }
 
 // LambdaParameters
@@ -25,6 +28,11 @@ namespace LambdaParameters_pp {
     const double LambdaPar_pp_lam = 0.203;
     const double LambdaPar_pp_Flat = 0.116;
     const double LambdaPar_pp_Fake = 0.011;
+}
+
+namespace LambdaParameters_pipi {
+    const double LambdaPar_pipi_Gen = 0.805;
+    const double LambdaPar_pipi_Flat = 0.195;
 }
 
 #endif  

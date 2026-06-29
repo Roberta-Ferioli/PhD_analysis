@@ -1,4 +1,3 @@
-
 R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. To change in case of different installation path
 
 #include "/home/feriorob/DLM/install/include/CATS.h"
@@ -48,27 +47,32 @@ R__LOAD_LIBRARY($HOME/DLM/install/lib/libCATS.so) // good for sunrise setting. T
 void CoulombPk()
 {
     const double massProton = ParticleMass::MassProton;
-    const double massKaonPlus = ParticleMass::MassKaonPlusMinus;
-    const double mu12=massProton*massKaonPlus/(massProton+massKaonPlus); // m1*m2/(m1+m2)
-    const int nBins=800;
-    const double kMin=0.;
-    const double kMax=100.;
-    std::vector<double> r0_values={1.25,2.,5.0,8.0,10.}; //fm
-    //std::vector<double> rScreen_values={10.,20.,50.,75.,100.,150.,200.}; //fm
-    std::vector<double> rScreen_values={20.,50.,100.}; //fm
+    const double massKaon = ParticleMass::MassKaonPlusMinus;
+    const double mu12= massProton*massKaon/(massProton+massKaon); 
+    const int nBins=240;
+    const double kMin=3.;
+    const double kMax=82.;
+    std::vector<double> r0_values= {1.25,2.0,5.0,8.0,10.0};//,2.,5.0,8.0,10.}; //fm
+    std::vector<double> rScreen_values={15.,20.,50.,100.,130.,160.,200.};//15.,50.,100.}; //fm
     double nExpoSceen=4.;
     int nR0=r0_values.size();
     int nRScreen=rScreen_values.size();
 
     std::vector<TGraph*> CFGraph_stdCoulomb;
     std::vector<TGraph*> g_stdCoulomb;
+    std::vector<TGraph*> g_stdCoulomb_noSI;
+    std::vector<TGraph*> g_stdCoulomb_noSI_noQS;
+    std::vector<TGraph*> g_stdCoulomb_noSI_noCO;
     std::vector<TGraph*> g_Coulomb_r;
     std::vector<std::vector<TGraph*>> g_Coulomb_r_screened;
     std::vector<std::vector<TGraph*>> CFGraph_screenedCoulomb;
     std::vector<std::vector<TGraph*>> g_screenedCoulomb;
+    std::vector<std::vector<TGraph*>> g_Pull_screenedCoulomb;
+
     CFGraph_screenedCoulomb.resize(nR0);
     g_screenedCoulomb.resize(nR0);
     g_Coulomb_r_screened.resize(nR0);
+    g_Pull_screenedCoulomb.resize(nR0);
 
     for (int iR0=0; iR0<nR0; iR0++)
     {
@@ -77,6 +81,7 @@ void CoulombPk()
         Kitty_Std.SetMomBins(nBins, kMin, kMax);
 
         Kitty_Std.SetQ1Q2(1);
+        Kitty_Std.SetQuantumStatistics(false);
         DLM_CommonAnaFunctions AnalysisObject;
         AnalysisObject.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
         AnalysisObject.SetUpCats_pp(Kitty_Std,"AV18","Gauss",0,0);
@@ -96,58 +101,28 @@ void CoulombPk()
         TGraph* graphColStd_r = new TGraph(150);
         for (int indexR=0; indexR<150; indexR++)
         {
-            double rad=0.1*indexR;
+            double rad=0.1*indexR+0.1;
             graphColStd_r->SetPoint(indexR, rad, Kitty_Std.EvaluateCoulombPotential(rad));
         }
         g_Coulomb_r.push_back(graphColStd_r);
 
-
-        /*CATS Kitty_std_onlyCoulomb; //standard coulomb only
-        CATSparameters* cParSource = new CATSparameters(CATSparameters::tSource, 1, true);
-        cParSource->SetParameter(0, r0); 
-        Kitty_std_onlyCoulomb.SetMomBins(nBins, kMin, kMax);
-        Kitty_std_onlyCoulomb.SetAnaSource(GaussSource, *cParSource); 
-        Kitty_std_onlyCoulomb.SetUseAnalyticSource(true); 
-        Kitty_std_onlyCoulomb.SetQ1Q2(1);
-        Kitty_std_onlyCoulomb.SetRedMass(mu12);
-
-        Kitty_std_onlyCoulomb.SetNumChannels(4);
-        Kitty_std_onlyCoulomb.SetNumPW(0, 3);
-        Kitty_std_onlyCoulomb.SetNumPW(1, 2);
-        Kitty_std_onlyCoulomb.SetNumPW(2, 2);
-        Kitty_std_onlyCoulomb.SetNumPW(3, 2);
-        Kitty_std_onlyCoulomb.SetSpin(0, 0);
-        Kitty_std_onlyCoulomb.SetSpin(1, 1);
-        Kitty_std_onlyCoulomb.SetSpin(2, 1);
-        Kitty_std_onlyCoulomb.SetSpin(3, 1);
-        Kitty_std_onlyCoulomb.SetChannelWeight(0, 3. / 12.);
-        Kitty_std_onlyCoulomb.SetChannelWeight(1, 1. / 12.);
-        Kitty_std_onlyCoulomb.SetChannelWeight(2, 3. / 12.);
-        Kitty_std_onlyCoulomb.SetChannelWeight(3, 5. / 12.);
-
-        Kitty_std_onlyCoulomb.KillTheCat();
-
-        TGraph* graphColStd_only = new TGraph(nBins);
-        for (int iBin=0; iBin<nBins; iBin++)
-        {
-            double k=Kitty_std_onlyCoulomb.GetMomentum(iBin);
-            double CF_val=Kitty_std_onlyCoulomb.GetCorrFun(iBin);
-            if (iBin==4) std::cout<<" standard only: r0: "<<r0<<" k: "<<k<<" CF: "<<CF_val<<std::endl;
-            graphColStd_only->SetPoint(iBin, k, CF_val);
-        }
-        g_stdCoulomb.push_back(graphColStd_only);*/
-
         for (int iRScreen=0; iRScreen<nRScreen; iRScreen++)
         {
             double rScreen=rScreen_values[iRScreen];
+            std::cout<<"Calculating for rScreen: "<<rScreen<<" fm"<<std::endl;
             CATS Kitty_Screened; //screened coulomb
             Kitty_Screened.SetMomBins(nBins, kMin, kMax);
             Kitty_Screened.SetQ1Q2(0);
-            Kitty_Screened.SetCoulombScreening(true, rScreen, nExpoSceen);
-            AnalysisObject.SetUpCats_pp(Kitty_Screened,"AV18","Gauss",0,0);
+            Kitty_Screened.SetCoulombScreening(true, rScreen*5.067731237e-3, nExpoSceen);
+            Kitty_Screened.SetQuantumStatistics(false);
+            DLM_CommonAnaFunctions AnalysisObject1;
+            AnalysisObject1.SetCatsFilesFolder("/home/feriorob/PhD_analysis/analysis/initial_test/CernBox");
+            AnalysisObject1.SetUpCats_pp(Kitty_Screened,"AV18","Gauss",0,0);
             Kitty_Screened.SetAnaSource(0, r0);
             Kitty_Screened.KillTheCat();
+
             TGraph* graphColScreened = new TGraph(nBins);
+            graphColScreened->SetName(Form("graph_CoulombScreened_r0_%.1f_rScreen_%.1f", r0, rScreen));
             for (int iBin=0; iBin<nBins; iBin++)
             {
                 double k=Kitty_Screened.GetMomentum(iBin);
@@ -158,58 +133,22 @@ void CoulombPk()
             CFGraph_screenedCoulomb[iR0].push_back(graphColScreened);
 
             TGraph* graphColScreened_r = new TGraph(150);
+            graphColScreened_r->SetName(Form("graph_CoulombScreened_r_rScreen_%.1f", rScreen));
             for(int indexR=0; indexR<150; indexR++)
             {
                 double rad=0.1*indexR;
+                Kitty_Screened.SetCoulombScreening(true, rScreen*5.067731237e-3, nExpoSceen);
                 graphColScreened_r->SetPoint(indexR, rad, Kitty_Screened.EvaluateCoulombPotential(rad));
             }
             g_Coulomb_r_screened[iR0].push_back(graphColScreened_r);
-
-            //screened coulomb only
-            /*CATSparameters* cParSource1 = new CATSparameters(CATSparameters::tSource, 1, true);
-            cParSource1->SetParameter(0, r0); 
-
-            CATS Kitty_screened_onlyCoulomb;
-            Kitty_screened_onlyCoulomb.SetMomBins(nBins, kMin, kMax);
-            Kitty_screened_onlyCoulomb.SetAnaSource(GaussSource, *cParSource1);
-            Kitty_screened_onlyCoulomb.SetUseAnalyticSource(true);
-            //Kitty_screened_onlyCoulomb.SetQ1Q2(1);
-            Kitty_screened_onlyCoulomb.SetCoulombScreening(true, rScreen, nExpoSceen);
-            Kitty_screened_onlyCoulomb.SetRedMass(mu12);
-
-            Kitty_screened_onlyCoulomb.SetNumChannels(4);
-            Kitty_screened_onlyCoulomb.SetNumPW(0, 3);
-            Kitty_screened_onlyCoulomb.SetNumPW(1, 2);
-            Kitty_screened_onlyCoulomb.SetNumPW(2, 2);
-            Kitty_screened_onlyCoulomb.SetNumPW(3, 2);
-            Kitty_screened_onlyCoulomb.SetSpin(0, 0);
-            Kitty_screened_onlyCoulomb.SetSpin(1, 1);
-            Kitty_screened_onlyCoulomb.SetSpin(2, 1);
-            Kitty_screened_onlyCoulomb.SetSpin(3, 1);
-            Kitty_screened_onlyCoulomb.SetChannelWeight(0, 3. / 12.);
-            Kitty_screened_onlyCoulomb.SetChannelWeight(1, 1. / 12.);
-            Kitty_screened_onlyCoulomb.SetChannelWeight(2, 3. / 12.);
-            Kitty_screened_onlyCoulomb.SetChannelWeight(3, 5. / 12.);
-
-            Kitty_screened_onlyCoulomb.KillTheCat();
-
-            TGraph* graphColScreened_only = new TGraph(nBins);
-            for (int iBin=0; iBin<nBins; iBin++)            {
-                double k=Kitty_screened_onlyCoulomb.GetMomentum(iBin);
-                double CF_val=Kitty_screened_onlyCoulomb.GetCorrFun(iBin);
-                if (iBin==4) std::cout<<" screened only: r0: "<<r0<<" rScreen: "<<rScreen<<" k: "<<k<<" CF: "<<CF_val<<std::endl;
-                graphColScreened_only->SetPoint(iBin, k, CF_val);
-            }
-            g_screenedCoulomb[iR0].push_back(graphColScreened_only);*/
-            
         }
 
     }
     // comparison
     std::vector<TCanvas*> canvases;
     std::vector<TCanvas*> canvases_onlyCoulomb;
-    int ColorArray[] = {632,800,861,840,616,600,418};
-    int markerArray[] = {21,20,33,23,33,34,29};
+    int ColorArray[] = {800,632,862,418,616,433,801};
+    int markerArray[] = {21,20,33,23,25,34,29};
 
     for (int iR0=0; iR0<nR0; iR0++)
     {
@@ -240,36 +179,6 @@ void CoulombPk()
         legend->Draw();
         canvases.push_back(canvas);
     }
-
-    /*for (int iR0=0; iR0<nR0; iR0++)
-    {
-        double r0=r0_values[iR0];
-        TCanvas* canvas_only = new TCanvas(Form("canvas_onlyCoulomb_r0_%.2f", r0), Form("Comparison of CF only Coulomb for r0=%.2f fm", r0), 800, 600);
-        canvas_only->cd();
-        g_stdCoulomb[iR0]->SetLineColor(1);
-        g_stdCoulomb[iR0]->SetLineWidth(3);
-        g_stdCoulomb[iR0]->SetTitle(Form("CF only Coulomb for r0=%.2f fm; k (MeV/c); C(k)", r0));
-        g_stdCoulomb[iR0]->Draw("AL");
-        for (int iRScreen=0; iRScreen<nRScreen; iRScreen++)
-        {
-            double rScreen=rScreen_values[iRScreen];
-            g_screenedCoulomb[iR0][iRScreen]->SetLineColor(ColorArray[iRScreen]);
-            g_screenedCoulomb[iR0][iRScreen]->SetMarkerColor(ColorArray[iRScreen]);
-            g_screenedCoulomb[iR0][iRScreen]->SetMarkerStyle(markerArray[iRScreen]);
-            g_screenedCoulomb[iR0][iRScreen]->SetLineWidth(2);
-            g_screenedCoulomb[iR0][iRScreen]->SetLineStyle(7);
-            g_screenedCoulomb[iR0][iRScreen]->Draw("P SAME");
-        }
-        TLegend* legend_only = new TLegend(0.6, 0.7, 0.9, 0.9);
-        legend_only->AddEntry(g_stdCoulomb[iR0], "Standard Coulomb Only", "l");
-        for (int iRScreen=0; iRScreen<nRScreen; iRScreen++)
-        {
-            double rScreen=rScreen_values[iRScreen];
-            legend_only->AddEntry(g_screenedCoulomb[iR0][iRScreen], Form("Screened Coulomb Only (rScreen=%.1f fm)", rScreen), "p");
-        }
-        legend_only->Draw();
-        canvases_onlyCoulomb.push_back(canvas_only);
-    }*/
 
     std::vector<TCanvas*> canvases_onlyCoulomb_r;
     for (int iR0=0; iR0<nR0; iR0++)
@@ -303,12 +212,11 @@ void CoulombPk()
     }
 
 
-    TFile* outputFile = new TFile("CoulombComparisonTest2.root", "RECREATE");
+    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pk_CoulombComparison.root", "RECREATE");
     outputFile->cd();
     for (size_t i = 0; i < canvases.size(); ++i)
     {        
         canvases[i]->Write();
-        //canvases_onlyCoulomb[i]->Write();
         canvases_onlyCoulomb_r[i]->Write();
     }
     outputFile->Close();

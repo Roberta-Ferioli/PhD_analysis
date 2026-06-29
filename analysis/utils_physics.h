@@ -17,7 +17,7 @@
 
 
 //*******************************++  Wave functions options *******************************
-void Use_P_D_waves(CATS & Kitty, const bool & pwaves, const bool & dwaves); //if true, use p or/and d waves also, if both false use only s wave
+void Use_P_D_waves(CATS & Kitty, const bool & pwaves, const bool & dwaves, const bool & useShortRangePotentials=true); //if true, use p or/and d waves also, if both false use only s wave
 
 
 #endif

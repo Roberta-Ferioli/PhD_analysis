@@ -81,8 +81,8 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
 void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gauss and fit them
 {
     bool CombinedFit = true; // if true use same parameters for both, if false fit with indipendent parameters
-    const double lParGen = LambdaParameters_pipi::LambdaPar_pipi_Gen;
-    const double lParFlat = LambdaParameters_pipi::LambdaPar_pipi_Flat;
+    double lParGen = pow(1-0.122,2)*LambdaParameters_pipi::LambdaPar_pipi_Gen;
+    double lParFlat = 1-pow(1-0.122,2)*LambdaParameters_pipi::LambdaPar_pipi_Gen;
 
     TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pipiWF_SC.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
@@ -128,7 +128,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/CF_pipi_Combined_fit.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/CF_pipi_Combined_fitTEST.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};
     //std::vector<double> lambda_variations = {0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2}; //10% variations on lambda parameters
@@ -559,7 +559,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             minim->SetVariable(
                 2,
                 "p_val",
-                0.35,
+                0.30,
                 0.001
             );
 
@@ -567,24 +567,25 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 3,
                 "r_p",
                 7.,
-                0.01
+                0.001
             );
 
             minim->SetVariable(
                 4,
                 "r_r",
-                12.,
+                10.,
                 0.01
             );
 
             minim->SetVariableLimits(0, 0.9, 1.1); // Norm_MC
             minim->SetVariableLimits(1, 0.9, 1.1); // Norm_SC
             minim->SetVariableLimits(2, 0.1, 0.99); // p_val
-            minim->SetVariableLimits(3, 2., 10.); // r_p
-            minim->SetVariableLimits(4, 0., 30.); // r_r
+            minim->SetVariableLimits(3, 3., 10.); // r_p
+            minim->SetVariableLimits(4, 6., 20.); // r_r
 
             minim->Minimize();
             const double* results = minim->X();
+            const double* errors = minim->Errors();
 
             std::cout << "Combined Fit results for repetition " << index_rep + 1 << ": " << std::endl;
             double chi2 = minim->MinValue();
@@ -592,12 +593,12 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             int nFreePars = 5; // number of free parameters in the combined fit
             double ndf = hData_MC->GetNbinsX() + hData_SC->GetNbinsX() -nFreePars; // sum of the degrees of freedom from both histograms
             std::cout << "NDF = " << ndf << std::endl;
-            std::cout <<"Norm_MC = " << results[0] << std::endl;
-            std::cout <<"Norm_SC = " << results[1] << std::endl;
-            std::cout <<"p_val = " << results[2] << std::endl;
-            std::cout <<"r_p = " << results[3] << std::endl;
-            std::cout <<"r_r = " << results[4] << std::endl;
-            std::cout << "r_pr = " << sqrt((results[3]*results[3] + results[4]*results[4])/2.) << std::endl;
+            std::cout <<"Norm_MC = " << results[0] << "+-" << errors[0] << std::endl;
+            std::cout <<"Norm_SC = " << results[1] << "+-" << errors[1] << std::endl;
+            std::cout <<"p_val = " << results[2] << "+-" << errors[2] << std::endl;
+            std::cout <<"r_p = " << results[3] << "+-" << errors[3] << std::endl;
+            std::cout <<"r_r = " << results[4] << "+-" << errors[4] << std::endl;
+            std::cout << "r_pr = " << sqrt((results[3]*results[3] + results[4]*results[4])/2.) << "+-" << errors[4] << std::endl;
 
 
             fit_pipi_MC->SetParameters(results[0], results[2], results[3], results[4]);
@@ -706,6 +707,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 [=](double* x, double*)
                 {
                     return results[2]*results[2]*GaussSource(x[0],results[3]);
+                    //return GaussSource(x[0],results[3]);
                 },
                 0.,100.,
                 0
@@ -716,6 +718,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 [=](double* x, double*)
                 {
                     return 2.*results[2]*(1.-results[2])*GaussSource(x[0],sqrt((results[3]*results[3] + results[4]*results[4])/2.));
+                    //return GaussSource(x[0],sqrt((results[3]*results[3] + results[4]*results[4])/2.));
                 },
                 0.,100.,
                 0
@@ -726,6 +729,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 [=](double* x, double*)
                 {
                     return (1.-results[2])*(1.-results[2])*GaussSource(x[0],results[4]);
+                    //return GaussSource(x[0],results[4]);
                 },
                 0.,100.,
                 0
@@ -756,7 +760,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                 Form("MC_TotalSource_%d",index_rep),
                 [=](double* x, double*)
                 {
-                    return (1.-results[2])*(1.-results[2])*fSr_MC->Eval(x[0]) + 2.*results[2]*(1.-results[2])*fSpr_MC->Eval(x[0]) + results[2]*results[2]*fSp_MC->Eval(x[0]);
+                    return (1.-results[2])*(1.-results[2])*GaussSource(x[0],results[4]) + 2.*results[2]*(1.-results[2])*GaussSource(x[0],sqrt((results[3]*results[3] + results[4]*results[4])/2.)) + results[2]*results[2]*GaussSource(x[0],results[3]);
                 },
                 0.,100.,
                 0

@@ -1,0 +1,120 @@
+input:
+
+  file1: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All.root"
+  hist1: "hMEtot"
+
+  file2: "/home/feriorob/data/PPXi/CF_raw_femtodream_all.root"
+  hist2: "hME_minBin_22"
+
+
+labels:
+
+  hist1: "Roby - new framework"
+  hist2: "Raffa - femtoDream"
+
+  ratio: "ratio"
+
+
+output:
+
+  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/ME_PPXi_ComparisonwithRaffa.root"
+
+  canvas_name: "c_comparison_ME"
+
+
+
+canvas:
+
+  width: 800
+  height: 800
+
+
+pads:
+
+  main:
+    y1: 0.3
+    y2: 1
+
+  ratio:
+    y1: 0.
+    y2: 0.3
+
+
+
+style:
+
+
+  hist1:
+
+    line_color: 861
+    line_width: 2
+
+    marker_color: 861
+    marker_style: 20
+    marker_size: 1.0
+
+
+  hist2:
+
+    line_color: 2
+    line_width: 2
+
+    line_style: 1
+
+    marker_color: 2
+    marker_style: 20
+    marker_size: 1.0
+
+
+
+ratio:
+
+  line_color: 1
+  line_width: 2
+
+  ymin: 0.
+  ymax: 3.
+
+
+  unity_line:
+
+    enabled: true
+    color: 921
+    style: 2
+
+
+
+axes:
+
+  x_title: "Q_{3} (GeV/c)"
+
+  main_y_title: "Counts"
+  ratio_y_title: "Roby/Raffa"
+
+
+  main:
+
+    logy: false
+
+    ymin: null
+    ymax: null
+
+
+legend:
+
+  enabled: true
+
+  x1: 0.65
+  y1: 0.75
+  x2: 0.88
+  y2: 0.88
+
+latex:
+  enabled: true
+  text: "pp#Xi^{-} #oplus #bar{p}#bar{p}#bar{#Xi}^{+} Run 3(2022+2023+2024) MB"
+  x: 0.18
+  y: 0.88
+  size: 0.045
+  color: 1
+  font: 42
+  align: 13
