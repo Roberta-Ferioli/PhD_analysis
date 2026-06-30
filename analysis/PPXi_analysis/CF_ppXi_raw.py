@@ -4,7 +4,11 @@ from turtle import title
 import sys
 import sys
 sys.path.append("/home/feriorob/PhD_analysis/analysis")
+<<<<<<< HEAD
 #import utilspy as utils
+=======
+import utilspy as utils
+>>>>>>> origin/main
 
 import numpy as np
 
