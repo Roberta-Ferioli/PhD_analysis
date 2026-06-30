@@ -1,0 +1,128 @@
+
+input:
+
+  file1: "/home/feriorob/data/PPXi/CF_raw_femtodream_all.root"
+  hist1: "hCF_minBin_shift_22"
+
+  file2: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_analysis_new.root"
+  hist2: "hCorrFunc_PPXi_Raw"
+
+
+output:
+
+  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_ComparisonwithRaffa_new.root"
+  canvas_name: "c_ratio"
+
+canvas:
+
+  width: 800
+  height: 800
+
+pads:
+
+  main:
+    y1: 0.30
+    y2: 1.00
+    bottom_margin: 0.02
+
+  ratio:
+    y1: 0.00
+    y2: 0.30
+    top_margin: 0.03
+    bottom_margin: 0.30
+
+labels:
+  hist1: "Raffa - FemtoDream"
+  hist2: "Roby - new Femto framework"
+  ratio: "Raffa / Roby"
+
+style:
+  hist1:
+    draw_option: "E1"
+    line_color: 2
+    line_width: 2
+    line_style: 1
+
+    marker_color: 2
+    marker_style: 20
+    marker_size: 1.1
+
+    fill_color: 0
+    fill_style: 0
+
+  hist2:
+    draw_option: "E1"
+    line_color: 861
+    line_width: 2
+    line_style: 1
+
+    marker_color: 861
+    marker_style: 21
+    marker_size: 1.1
+
+    fill_color: 0
+    fill_style: 0
+
+ratio:
+  draw_option: "E1"
+  line_color: 1
+  line_width: 2
+  marker_color: 1
+  marker_style: 20
+  marker_size: 1.0
+  ymin: 0.5
+  ymax: 1.5
+
+  unity_line:
+    enabled: true
+    color: 921
+    style: 2
+    width: 2
+
+axes:
+  x_title: "Q_{3} (GeV/c)"
+  main_y_title: "C(Q_{3})"
+  ratio_y_title: "Raffa / Roby"
+  main:
+    logx: false
+    logy: false
+    xmin: 0
+    xmax: 8.
+    ymin: 0.
+    ymax: 4.
+  ratio_axis:
+    logx: false
+
+legend:
+  enabled: true
+  x1: 0.65
+  y1: 0.75
+  x2: 0.88
+  y2: 0.88
+  border_size: 0
+  fill_style: 0
+  text_size: 0.04
+
+latex:
+  enabled: true
+  labels:
+    - text: "pp#Xi^{-} #oplus #bar{p}#bar{p}#bar{Xi}^{+} Run3 MB (2022 + 2023 + 2024)"
+      x: 0.16
+      y: 0.88
+      size: 0.050
+      font: 62
+      color: 1
+      align: 13
+
+    - text: "pp #sqrt{s} = 13.6 TeV"
+      x: 0.16
+      y: 0.82
+      size: 0.040
+      font: 42
+      color: 1
+      align: 13
+
+
+normalization:
+  enabled: false
+  method: "integral"
