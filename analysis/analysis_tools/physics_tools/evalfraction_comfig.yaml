@@ -1,0 +1,29 @@
+pairs:
+
+  - name: high5fm_over_tot_gen
+    file2: "/home/feriorob/PhD_analysis/task/CoulombStudies/output.root"
+    hist2: "histc"
+    file1: "/home/feriorob/PhD_analysis/task/CoulombStudies/AnalysisResults.root"
+    hist1: "pion-fraction/registryMC/hPion_strong_high5fm_gen"
+
+    style:
+      title: "high5fm_over_tot_gen"
+      x_title: "p_{T} (GeV/c)"
+      y_title: " #pi from resonance  c#tau > 5fm / primary #pi"
+      y_min: 0.0
+      y_max: 2.0
+
+      hist1_style:
+        color: 2      
+        marker: 20
+        line_width: 2
+
+      hist2_style:
+        color: 4       
+        marker: 20
+        line_width: 2
+
+      ratio_style:
+        color: 1        
+        marker: 20
+        line_width: 2

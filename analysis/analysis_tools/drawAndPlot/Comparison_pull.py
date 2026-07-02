@@ -119,7 +119,7 @@ h2.SetFillStyle(s2["fill_style"])
 
 h1.GetYaxis().SetTitle(cfg["axes"]["main_y_title"])
 h1.GetXaxis().SetTitle(cfg["axes"]["x_title"])
-h1.GetXaxis().SetLabelSize(0.08)
+h1.GetXaxis().SetLabelSize(0.03)
 
 if cfg["axes"]["main"]["xmin"] is not None:
     h1.GetXaxis().SetLimits(

@@ -2,7 +2,7 @@
 input:
 
   file1: "/home/feriorob/data/PPXi/CF_raw_femtodream_all.root"
-  hist1: "hCF_minBin_shift_22"
+  hist1: "hCk_tot_N_22"
 
   file2: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_analysis_new.root"
   hist2: "hCorrFunc_PPXi_Raw"
@@ -10,7 +10,7 @@ input:
 
 output:
 
-  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_ComparisonwithRaffa_new.root"
+  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_ComparisonwithRaffa_new2.root"
   canvas_name: "c_ratio"
 
 canvas:
@@ -57,7 +57,7 @@ style:
     line_style: 1
 
     marker_color: 861
-    marker_style: 21
+    marker_style: 20
     marker_size: 1.1
 
     fill_color: 0
@@ -89,7 +89,7 @@ axes:
     xmin: 0
     xmax: 8.
     ymin: 0.
-    ymax: 4.
+    ymax: 40000000.
   ratio_axis:
     logx: false
 
@@ -109,7 +109,7 @@ latex:
     - text: "pp#Xi^{-} #oplus #bar{p}#bar{p}#bar{Xi}^{+} Run3 MB (2022 + 2023 + 2024)"
       x: 0.16
       y: 0.88
-      size: 0.050
+      size: 0.040
       font: 62
       color: 1
       align: 13
@@ -118,7 +118,7 @@ latex:
       x: 0.16
       y: 0.82
       size: 0.040
-      font: 42
+      font: 62
       color: 1
       align: 13
 
