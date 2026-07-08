@@ -1,0 +1,14 @@
+#0  0x00007fb9cc0d9fba in wait4 () from /lib64/libc.so.6
+#1  0x00007fb9cc04f483 in do_system () from /lib64/libc.so.6
+#2  0x00007fb9ccb657ca in TUnixSystem::Exec (this=0x1617f20, shellcmd=<optimized out>) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.qe4n3Bfi0m/SOURCES/ROOT/v6-36-10-alice1/v6-36-10-alice1/core/unix/src/TUnixSystem.cxx:2157
+#3  TUnixSystem::StackTrace (this=0x1617f20) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.qe4n3Bfi0m/SOURCES/ROOT/v6-36-10-alice1/v6-36-10-alice1/core/unix/src/TUnixSystem.cxx:2448
+#4  0x00007fb9d0fc818a in FairLogger::LogFatalMessage () at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.NlChsmYGqn/SOURCES/FairRoot/v18.4.9-alice3/v18.4.9-alice3/fairtools/FairLogger.cxx:195
+#5  0x00007fb9ce320a88 in std::function<void()>::operator() (this=0x7fb9ce3325e0 <fair::Logger::fFatalCallback>) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.SkK5DKN6sm/slc9_x86-64/GCC-Toolchain/v14.2.0-alice2-1/include/c++/14.2.0/bits/std_function.h:587
+#6  fair::Logger::~Logger (this=0x7ffe8fce5d60, __in_chrg=<optimized out>) at /local/workspace/DailyBuilds/DailyO2Physics-slc9/daily-tags.SkK5DKN6sm/SOURCES/FairLogger/v2.3.1/v2.3.1/logger/Logger.cxx:279
+#7  0x00007fb9d18a8c57 in doUnknownException (s=..., processName=processName
+entry=0x7ffe8fce6ec9 "o2-analysis-pid-tof-merge") at /home/feriorob/alice/sw/slc9_x86-64/GCC-Toolchain/v14.2.0-alice2-1/include/c++/14.2.0/bits/allocator.h:182
+#8  0x00007fb9d15701e5 in callMain (argc=argc
+entry=4, argv=argv
+entry=0x7ffe8fce6538, mainNoCatch=mainNoCatch
+entry=0x41cfc0 <mainNoCatch(int, char**)>) at /home/feriorob/alice/sw/SOURCES/O2/daily-20260529-0000/daily-20260529-0000/Framework/Core/src/runDataProcessing.cxx:220
+#9  0x0000000000411e99 in main (argc=4, argv=0x7ffe8fce6538) at /home/feriorob/alice/sw/slc9_x86-64/O2/daily-20260529-0000-local1/include/Framework/runDataProcessing.h:218

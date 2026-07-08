@@ -647,7 +647,8 @@
                     "0.8"
                 ]
             },
-            "seed": "-1"
+            "seed": "-1",
+            "magField": "5"
         },
         "Mixing": {
             "multBins": {
@@ -718,7 +719,16 @@
             "policy": "0",
             "seed": "-1",
             "particle123AreSameSpecies": "false",
-            "particle12AreSameSpecies": "true"
+            "particle12AreSameSpecies": "true",
+            "enablePairCorrelationQa": "true",
+            "enableEventMixingQa": "false",
+            "particleBinning": {
+                "values": [
+                    "20",
+                    "-0.5",
+                    "19.5"
+                ]
+            }
         },
         "CprTrackCascadeBachelor": {
             "cutAverage": "true",
@@ -760,7 +770,8 @@
                     "0.8"
                 ]
             },
-            "seed": "-1"
+            "seed": "-1",
+            "magField": "5"
         },
         "CprTrackV0Daughter": {
             "cutAverage": "true",
@@ -802,7 +813,8 @@
                     "0.8"
                 ]
             },
-            "seed": "-1"
+            "seed": "-1",
+            "magField": "5"
         },
         "processXiSameEvent": "true",
         "processXiSameEventMc": "false",
