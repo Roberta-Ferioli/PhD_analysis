@@ -1028,13 +1028,9 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         std::cout<<"cout16"<<std::endl;
         SetTF1info(fPrim_SC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
         fPrim_SC_noWeight->Draw("L same");  
-        fMix_SC_noWeight->SetLineColor(kViolet+9);
-        fMix_SC_noWeight->SetLineWidth(2);
-        fMix_SC_noWeight->SetLineStyle(4);
+        SetTF1info(fMix_SC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
         fMix_SC_noWeight->Draw("L same");
-        fRes_SC_noWeight->SetLineColor(kViolet-8);
-        fRes_SC_noWeight->SetLineWidth(2);
-        fRes_SC_noWeight->SetLineStyle(9);
+        SetTF1info(fRes_SC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
         fRes_SC_noWeight->Draw("L same");
         std::cout<<"cout17"<<std::endl;
         SetTF1info(fFlat_SC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);   
@@ -1065,13 +1061,9 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         std::cout<<"cout19"<<std::endl;
         SetTF1info(fPrim_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
         fPrim_MC_noWeight->Draw("L same");
-        fMix_MC_noWeight->SetLineColor(kViolet+9);
-        fMix_MC_noWeight->SetLineWidth(2);
-        fMix_MC_noWeight->SetLineStyle(4);
+        SetTF1info(fMix_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
         fMix_MC_noWeight->Draw("L same");
-        fRes_MC_noWeight->SetLineColor(kViolet-8);
-        fRes_MC_noWeight->SetLineWidth(2);
-        fRes_MC_noWeight->SetLineStyle(9);
+        SetTF1info(fRes_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
         fRes_MC_noWeight->Draw("L same");
         std::cout<<"cout20"<<std::endl;
         SetTF1info(fFlat_MC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);
@@ -1099,16 +1091,16 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             cCanvasSource_SC->cd();
             cCanvasSource_SC->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; r (fm); S(r)");
             std::cout<<"cout21"<<std::endl;
-            SetTF1info(fSp_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 100);
+            SetTF1info(fSp_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 500);
             fSp_SC->Draw("L same");
             std::cout<<"cout22"<<std::endl;
-            SetTF1info(fSpr_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 100);
+            SetTF1info(fSpr_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 500);
             fSpr_SC->Draw("L same");
             std::cout<<"cout23"<<std::endl;
-            SetTF1info(fSr_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 100);
+            SetTF1info(fSr_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 500);
             fSr_SC->Draw("L same");
             std::cout<<"cout24"<<std::endl;
-            SetTF1info(TotalSource_SC, kRed +2, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+            SetTF1info(TotalSource_SC, kRed +2, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
             TotalSource_SC->Draw("L same");   
             TLegend *legendSource = new TLegend(0.6, 0.7, 0.9, 0.9);
             legendSource->AddEntry(TotalSource_SC, "Total Source", "l");
@@ -1123,23 +1115,23 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         TCanvas *cCanvasSource_MC = new TCanvas(Form("cCanvasSource_%d_MC", index_rep),Form("cCanvasSource_%d_MC", index_rep),800, 600);
         cCanvasSource_MC->cd();
         cCanvasSource_MC->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}; r (fm); S(r)");
-        SetTF1info(fSp_MC, kViolet-1, 20, 1.0, "#p^2 #cdot Primary-Primary", "r (fm)", "S(r)", 2, 100);
+        SetTF1info(fSp_MC, kViolet-1, 20, 1.0, "#p^2 #cdot Primary-Primary", "r (fm)", "S(r)", 2, 500);
         fSp_MC->Draw("L same");
         std::cout<<"cout25"<<std::endl;
 
-        SetTF1info(fSpr_MC, kViolet+9, 20, 1.0, "#p(1-p) #cdot Primary-Resonance", "r (fm)", "S(r)", 4, 100);
+        SetTF1info(fSpr_MC, kViolet+9, 20, 1.0, "#p(1-p) #cdot Primary-Resonance", "r (fm)", "S(r)", 4, 500);
         fSpr_MC->Draw("L same");
         std::cout<<"cout26"<<std::endl;
 
-        SetTF1info(fSr_MC, kViolet-8, 20, 1.0, "(1-p)^2 #cdot Resonance-Resonance", "r (fm)", "S(r)", 9, 100);
+        SetTF1info(fSr_MC, kViolet-8, 20, 1.0, "(1-p)^2 #cdot Resonance-Resonance", "r (fm)", "S(r)", 9, 500);
         fSr_MC->Draw("L same");
         std::cout<<"cout27"<<std::endl;
         if(CombinedFit){
-            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
         }
         else{
             std::cout<<"cout28"<<std::endl;
-            SetTF1info(TotalSource_MC, kOrange, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+            SetTF1info(TotalSource_MC, kOrange, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
         }
         TotalSource_MC->Draw("L same");
 
@@ -1173,13 +1165,13 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             TCanvas *cCanvasSource_MC_noWeight = new TCanvas(Form("cCanvasSource_%d_MC_noWeight", index_rep),Form("cCanvasSource_%d_MC_noWeight", index_rep),800, 600);
             cCanvasSource_MC_noWeight->cd();
             cCanvasSource_MC_noWeight->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+} without weight; r (fm); S(r)");
-            SetTF1info(fSp_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 100);
+            SetTF1info(fSp_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 500);
             fSp_MC_noWeight->Draw("L same");
-            SetTF1info(fSpr_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 100);
+            SetTF1info(fSpr_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 500);
             fSpr_MC_noWeight->Draw("L same");
-            SetTF1info(fSr_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 100);
+            SetTF1info(fSr_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 500);
             fSr_MC_noWeight->Draw("L same");
-            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 100);
+            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1,500);
             TotalSource_MC->Draw("L same");
             TLegend *legendSource_MC_noWeight = new TLegend(0.6, 0.7, 0.9, 0.9);
             legendSource_MC_noWeight->AddEntry(TotalSource_MC, "Total Source", "l");
