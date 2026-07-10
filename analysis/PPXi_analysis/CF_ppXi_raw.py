@@ -4,21 +4,12 @@ from turtle import title
 import sys
 import sys
 sys.path.append("/home/feriorob/PhD_analysis/analysis")
-<<<<<<< HEAD
-#import utilspy as utils
-=======
-import utilspy as utils
->>>>>>> origin/main
-
 import numpy as np
 
 from ROOT import TFile, TH1, TH2,gStyle, TCanvas, TDirectory, TH1F, TLatex, TLine
 
 EVENT_TYPES = {"SE", "ME"}
 SYSTEMS = {"ppXi", "antippXi"}
-
-
-
 
 def LoadData(file_paths, rebin):
 
@@ -454,26 +445,31 @@ def ProcessTriplets(distr:dict, outFile:TFile, normMin:float, normMax:float,doQA
 if __name__ == "__main__":
     
     input_files =[
-        '/home/feriorob/data/PPXi/PPXi_2022/AnalysisResults_PPXi_2022_new.root',
-        '/home/feriorob/data/PPXi/PPXi_2023/AnalysisResults_PPXi_2023_new.root',
-        '/home/feriorob/data/PPXi/PPXi_2024/AnalysisResults_PPXi_2024_new.root'
+        '/home/feriorob/data/PPXi/PPXi_2022/AnalysisResults_new_new.root',
+        '/home/feriorob/data/PPXi/PPXi_2023/AnalysisResults_new_new_2023.root',
+        '/home/feriorob/data/PPXi/PPXi_2024/AnalysisResults_PPXi_2024_new_new.root'
         
     ]
+    
+    #input_files =[
+        #'/home/feriorob/data/PPXi/PPXi_2024/AnalysisResults_PPXi_2024_new_new.root',
+        
+    #]
     
     boolQA = False
     if(boolQA):
         print("[INFO] Running in QA mode.")
-        outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_QA_new.root"
+        outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_Raffa2023.root"
     else:
         print("[INFO] Running in Analysis mode.")
-        outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_analysis_new.root"
+        outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_newNorm.root"
 
     outFile = TFile(outputFile_path, 'RECREATE')
     
     normMin = 1.7 #normalization range for the correlation function
     normMax = 2.
     
-    distr = LoadData(input_files, 16)
+    distr = LoadData(input_files, 22)
        
     ProcessTriplets(distr,outFile,normMin,normMax,boolQA)    
     
