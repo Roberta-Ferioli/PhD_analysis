@@ -1,0 +1,146 @@
+# ============================================================================
+# config.yaml — configuration for plot_tf1_pairs.py
+#
+# Every visual aspect (colors, markers, line styles, sizes, titles, legend,
+# pad geometry...) is defined here. Add as many "pairs" entries as you need;
+# each pair produces its own canvas (top pad: the two TF1 overlaid,
+# bottom pad: their ratio) written to the single output ROOT file below.
+# ============================================================================
+
+output:
+  file: "output/tf1_pairs_comparison.root"
+
+# ---------------------------------------------------------------------------
+# Canvas / pad geometry (applies to every pair)
+# ---------------------------------------------------------------------------
+canvas:
+  width: 800
+  height: 800
+  pad_split: 0.30       # fraction of the canvas height taken by the bottom (ratio) pad
+  left_margin: 0.12
+  right_margin: 0.05
+  top_margin: 0.08
+  bottom_margin: 0.35   # bottom margin of the ratio pad (needs to be larger: x-axis labels/title live here)
+
+# ---------------------------------------------------------------------------
+# Top pad (function overlay) — global defaults, can be overridden per-pair
+# with "y_range_top" inside a pair entry.
+# ---------------------------------------------------------------------------
+top_pad:
+  y_title: "C(k*)"
+  y_range: [0.8, 1.6]     # set to null (or remove) to let ROOT auto-scale
+  log_y: false
+  y_title_size: 0.05
+  y_label_size: 0.045
+  y_title_offset: 1.1
+
+# ---------------------------------------------------------------------------
+# Bottom pad (ratio) — global defaults, can be overridden per-pair with
+# "y_range_bottom" inside a pair entry.
+# ---------------------------------------------------------------------------
+bottom_pad:
+  x_title: "k* (GeV/c)"
+  y_title: "Ratio"
+  y_range: [0.85, 1.15]
+  log_y: false
+  ref_line: 1.0           # horizontal reference line; set to null to disable
+  ref_line_style: 2
+  ref_line_color: "kGray+2"
+  ref_line_width: 1
+  y_ndivisions: 505
+  # x_title_size / y_title_size / x_label_size / y_label_size: if omitted,
+  # they are auto-rescaled from the TF1 defaults to compensate for the
+  # smaller pad height (based on canvas.pad_split).
+
+# ---------------------------------------------------------------------------
+# Legend (applies to every pair's top pad)
+# ---------------------------------------------------------------------------
+legend:
+  x1: 0.62
+  y1: 0.68
+  x2: 0.90
+  y2: 0.88
+  text_size: 0.045
+  border_size: 0
+  fill_style: 0           # 0 = transparent background
+
+# ---------------------------------------------------------------------------
+# Pairs of TF1 to compare. Each "functions" entry points to its OWN file
+# and object name, so the two TF1 of a pair can live in completely
+# different ROOT files.
+# ---------------------------------------------------------------------------
+pairs:
+
+  - name: "pipi_SC_vs_MC"
+    title: "#pi#pi correlation function: same-charge vs mixed-charge"
+    x_range: [0.0, 0.4]     # x-range used to draw both functions and the ratio
+    n_points: 1000          # number of points used to sample the TF1 (TF1::SetNpx)
+
+    functions:
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
+        obj_name: "function_pipi_0_SC"
+        legend_label: "Same charge"
+        color: "kRed"
+        line_style: 1
+        line_width: 2
+        marker_style: 20
+        marker_size: 1.0
+        draw_option: "L"          # "L" = line only, "P" = points, "LP" = both
+
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
+        obj_name: "function_pipi_0_MC"
+        legend_label: "Mixed charge"
+        color: "kAzure+2"
+        line_style: 2
+        line_width: 2
+        marker_style: 21
+        marker_size: 1.0
+        draw_option: "L"
+
+    # ratio = functions[numerator] / functions[denominator] (indices into the list above)
+    ratio:
+      numerator: 0
+      denominator: 1
+      draw_option: "L"
+      style:
+        color: "kBlack"
+        line_style: 1
+        line_width: 2
+        marker_style: 20
+
+    # optional per-pair overrides of the global top_pad/bottom_pad y-ranges:
+    # y_range_top: [0.9, 1.5]
+    # y_range_bottom: [0.9, 1.1]
+
+  - name: "pipi_genuine_vs_total"
+    title: "Genuine source vs total source"
+    x_range: [0.0, 35.0]
+    n_points: 500
+
+    functions:
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
+        obj_name: "MC_fPrim_0"
+        legend_label: "Primary component"
+        color: "#1f77b4"          # hex colors are also supported
+        line_style: 1
+        line_width: 2
+        draw_option: "L"
+
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
+        obj_name: "MC_TotalSource_0"
+        legend_label: "Total source"
+        color: "kOrange+7"
+        line_style: 1
+        line_width: 2
+        draw_option: "L"
+
+    ratio:
+      numerator: 0
+      denominator: 1
+      draw_option: "L"
+      style:
+        color: "kGray+3"
+        line_width: 2
+
+    y_range_top: [0.0, 0.5]
+    y_range_bottom: [0.0, 1.2]
