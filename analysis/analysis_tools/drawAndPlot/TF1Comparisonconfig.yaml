@@ -8,7 +8,7 @@
 # ============================================================================
 
 output:
-  file: "output/tf1_pairs_comparison.root"
+  file: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/ResonacesEffectComparison.root"
 
 # ---------------------------------------------------------------------------
 # Canvas / pad geometry (applies to every pair)
@@ -45,7 +45,7 @@ bottom_pad:
   log_y: false
   ref_line: 1.0           # horizontal reference line; set to null to disable
   ref_line_style: 2
-  ref_line_color: "kGray+2"
+  ref_line_color: 921
   ref_line_width: 1
   y_ndivisions: 505
   # x_title_size / y_title_size / x_label_size / y_label_size: if omitted,
@@ -71,39 +71,39 @@ legend:
 # ---------------------------------------------------------------------------
 pairs:
 
-  - name: "pipi_SC_vs_MC"
-    title: "#pi#pi correlation function: same-charge vs mixed-charge"
-    x_range: [0.0, 0.4]     # x-range used to draw both functions and the ratio
-    n_points: 1000          # number of points used to sample the TF1 (TF1::SetNpx)
+  - name: "pipi_SC_resonanceEffect"
+    title: "#pi#pi correlation function SM 5fm vs 25 fm"
+    x_range: [0.0, 35]     # x-range used to draw both functions and the ratio
+    n_points: 100000         # number of points used to sample the TF1 (TF1::SetNpx)
 
     functions:
-      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
-        obj_name: "function_pipi_0_SC"
-        legend_label: "Same charge"
-        color: "kRed"
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck5fm.root"
+        obj_name: "Fit with CF SC"
+        legend_label: "cut 5 fm"
+        color: 632
         line_style: 1
         line_width: 2
         marker_style: 20
         marker_size: 1.0
-        draw_option: "L"          # "L" = line only, "P" = points, "LP" = both
+        draw_option: "PL"          # "L" = line only, "P" = points, "LP" = both
 
-      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
-        obj_name: "function_pipi_0_MC"
-        legend_label: "Mixed charge"
-        color: "kAzure+2"
-        line_style: 2
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck25fm.root"
+        obj_name: "Fit with CF SC"
+        legend_label: "cut 25 fm"
+        color: 600
+        line_style: 1
         line_width: 2
         marker_style: 21
         marker_size: 1.0
-        draw_option: "L"
+        draw_option: "PL"
 
     # ratio = functions[numerator] / functions[denominator] (indices into the list above)
     ratio:
       numerator: 0
       denominator: 1
-      draw_option: "L"
+      draw_option: "PL"
       style:
-        color: "kBlack"
+        color: 1
         line_style: 1
         line_width: 2
         marker_style: 20
@@ -112,34 +112,34 @@ pairs:
     # y_range_top: [0.9, 1.5]
     # y_range_bottom: [0.9, 1.1]
 
-  - name: "pipi_genuine_vs_total"
-    title: "Genuine source vs total source"
+  - name: "pipi_MC_resonanceEffect"
+    title: "#pi#pi correlation function MC 5fm vs 25 fm"
     x_range: [0.0, 35.0]
     n_points: 500
 
     functions:
-      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
-        obj_name: "MC_fPrim_0"
-        legend_label: "Primary component"
-        color: "#1f77b4"          # hex colors are also supported
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck5fm.root"
+        obj_name: "Fit with CF MC"
+        legend_label: "cut 5 fm"
+        color: 632          # hex colors are also supported
         line_style: 1
         line_width: 2
-        draw_option: "L"
+        draw_option: "PL"
 
-      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck.root"
-        obj_name: "MC_TotalSource_0"
-        legend_label: "Total source"
-        color: "kOrange+7"
+      - path: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck25fm.root"
+        obj_name: "Fit with CF MC"
+        legend_label: "cut 25 fm"
+        color: 600
         line_style: 1
         line_width: 2
-        draw_option: "L"
+        draw_option: "PL"
 
     ratio:
       numerator: 0
       denominator: 1
-      draw_option: "L"
+      draw_option: "PL"
       style:
-        color: "kGray+3"
+        color: 1
         line_width: 2
 
     y_range_top: [0.0, 0.5]

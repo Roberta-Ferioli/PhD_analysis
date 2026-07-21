@@ -1,44 +1,50 @@
-comparisons:
+output:
+  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/ME_PPXi_ComparisonYears.root"
 
-  - name: energia
-    title: "Confronto Energia"
-    type: hist
+canvas:
+  name: "comparison"
+  title: "Histogram comparison"
+  width: 900
+  height: 700
+  logy: false
+  gridx: false
+  gridy: false
 
-    range:
-      x_min: 0
-      x_max: 200
-      y_min: 0
-      y_max: 5000   # 👈 AGGIUNTO
+axes:
+  x_title: "Q_{3} (GeV/c)"
+  y_title: "C(Q_{3})"
+  y_min: 0
+  y_max: 5000000.
 
-    histograms:
-      - file: file1.root
-        name: h_energia
-        label: "A"
-        color: 2
+legend:
+  x1: 0.60
+  y1: 0.70
+  x2: 0.88
+  y2: 0.88
+  border: 0
 
-      - file: file2.root
-        name: h_energia
-        label: "B"
-        color: 4
+histograms:
 
+  - label: "2022"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_2022_analysis_new_new.root"
+    hist: "hMEtot"
+    color: 2
+    marker: 20
+    line_width: 2
+    draw: "E"
 
-  - name: momento
-    title: "Confronto Momento"
-    type: graph
+  - label: "2023"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_2023_analysis_new_new.root"
+    hist: "hMEtot"
+    color: 4
+    marker: 21
+    line_width: 2
+    draw: "E SAME"
 
-    range:
-      x_min: 0
-      x_max: 100
-      y_min: -1
-      y_max: 1     # 👈 anche per TGraph
-
-    histograms:
-      - file: file1.root
-        name: g_momento
-        label: "A"
-        color: 1
-
-      - file: file2.root
-        name: g_momento
-        label: "B"
-        color: 3
+  - label: "2024"
+    file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_2024_analysis_new_new.root"
+    hist: "hMEtot"
+    color: 6
+    marker: 22
+    line_width: 2
+    draw: "E SAME"

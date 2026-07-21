@@ -1,16 +1,16 @@
 
 input:
 
-  file1: "/home/feriorob/data/PPXi/CF_raw_femtodream_all.root"
+  file1: "/home/feriorob/data/PPXi/PPXi_2023/CFOutput_ppXi_syst_mixing_depth_10.root"
   hist1: "hCk_tot_N_22"
 
-  file2: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_analysis_new.root"
-  hist2: "hCorrFunc_PPXi_Raw"
+  file2: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_Raffa2023.root"
+  hist2: "hSEtot"
 
 
 output:
 
-  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_ComparisonwithRaffa_new2.root"
+  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_ComparisonwithRaffaWithRaffa.root"
   canvas_name: "c_ratio"
 
 canvas:
@@ -32,9 +32,9 @@ pads:
     bottom_margin: 0.30
 
 labels:
-  hist1: "Raffa - FemtoDream"
-  hist2: "Roby - new Femto framework"
-  ratio: "Raffa / Roby"
+  hist1: "Raffa post processing"
+  hist2: "Roby post processing"
+  ratio: "Old / New"
 
 style:
   hist1:
@@ -52,12 +52,12 @@ style:
 
   hist2:
     draw_option: "E1"
-    line_color: 861
-    line_width: 2
+    line_color: 800
+    line_width: 2 
     line_style: 1
 
-    marker_color: 861
-    marker_style: 20
+    marker_color: 800
+    marker_style: 21
     marker_size: 1.1
 
     fill_color: 0
@@ -68,7 +68,7 @@ ratio:
   line_color: 1
   line_width: 2
   marker_color: 1
-  marker_style: 20
+  marker_style: 21
   marker_size: 1.0
   ymin: 0.5
   ymax: 1.5
@@ -82,14 +82,14 @@ ratio:
 axes:
   x_title: "Q_{3} (GeV/c)"
   main_y_title: "C(Q_{3})"
-  ratio_y_title: "Raffa / Roby"
+  ratio_y_title: "Old / New"
   main:
     logx: false
     logy: false
     xmin: 0
     xmax: 8.
     ymin: 0.
-    ymax: 40000000.
+    ymax: 400000.
   ratio_axis:
     logx: false
 
@@ -106,7 +106,7 @@ legend:
 latex:
   enabled: true
   labels:
-    - text: "pp#Xi^{-} #oplus #bar{p}#bar{p}#bar{Xi}^{+} Run3 MB (2022 + 2023 + 2024)"
+    - text: "pp#Xi^{-} #oplus #bar{p}#bar{p}#bar{#Xi}^{+} Run3 MB (2022 + 2023 + 2024)"
       x: 0.16
       y: 0.88
       size: 0.040
