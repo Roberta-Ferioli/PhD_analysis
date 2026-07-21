@@ -66,8 +66,8 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
 
 void CF_pipi_ResonanceTest() // take a TH2 with WF value, integrate the source with 3 Gauss and fit them
 {
-    double p_val =  0.4219; // fraction of primordial
-    double FractionOut = 0.122; // fraction of pions from resonances out of interaction zone from TermalFIST
+    double p_val =  0.3679; // fraction of primordial
+    double FractionOut = 0.0342; // fraction of pions from resonances out of interaction zone from TermalFIST
     double lParGen=0.8; //(Fract_DCA)^2*(purity)^2 from Run1 Analysis note
     double lParGenCorrected = lParGen*(1-FractionOut)*(1-FractionOut); // correct the lambda parameter for the fraction of pions from resonances out of the interaction zone
     double lParFlat = 1-lParGenCorrected;
@@ -81,7 +81,7 @@ void CF_pipi_ResonanceTest() // take a TH2 with WF value, integrate the source w
     hWF_MC = h_WF_mc; 
 
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck5fm.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck25fm.root", "RECREATE");
 
 
     outputFile->cd();
@@ -460,13 +460,13 @@ void CF_pipi_ResonanceTest() // take a TH2 with WF value, integrate the source w
     );
 
     
-    SetTF1info(function_pipi_SC, kRed, 20, 1.0, "Fit with CF SC", "r (fm)", "S(r)", 1, 24);
+    SetTF1info(function_pipi_SC, kRed, 20, 1.0, "Fit with CF SC", "r (fm)", "S(r)", 1,1000);
     function_pipi_SC->Write();
     
-    SetTF1info(function_pipi_MC, kOrange, 20, 1.0, "Fit with CF MC", "r (fm)", "S(r)", 1, 24);
+    SetTF1info(function_pipi_MC, kOrange, 20, 1.0, "Fit with CF MC", "r (fm)", "S(r)", 1,1000);
     function_pipi_MC->Write();
 
-    SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
+    SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1,1000);
     TotalSource_MC->Write();
 
     std::cout<<"All repetitions completed. Saving output file..."<<std::endl;
