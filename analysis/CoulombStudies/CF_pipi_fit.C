@@ -72,11 +72,11 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
     double lParGen=0.8;
     double lParFlat = 1-lParGen;
 
-    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/pipiWF_SC.root","read");
+    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
     hWF_SC = h_WF_sc; // assign to global variable for use in the fit function
 
-    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/pipiWF_MC.root","read");
+    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","read");
     TH2F *h_WF_mc = (TH2F*)InputFileWF_MC -> Get("hWFpipi"); 
     hWF_MC = h_WF_mc; 
 
@@ -86,13 +86,13 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
 
     TFile *InputKorviserSourceFile = new TFile("/home/feriorob/data/CoulombStudies/SourceFunction_RSM_totalAmount_0_61_mEff_1_12_cTauEff_1_50_for_pipi.root","read");
 
-    TH1F *hData_qinv_SC = (TH1F*)InputDataFile -> Get("Table 3/Hist1D_y1");  //table 1= same charge
-    TH1F *hSystErrData_SC = (TH1F*)InputDataFile -> Get("Table 3/Hist1D_y1_e2");
-    TH1F *hStatErrData_SC = (TH1F*)InputDataFile -> Get("Table 3/Hist1D_y1_e1");
+    TH1F *hData_qinv_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1");  //table 1= same charge
+    TH1F *hSystErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e2");
+    TH1F *hStatErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e1");
 
-    TH1F *hData_qinv_MC = (TH1F*)InputDataFile -> Get("Table 4/Hist1D_y1");  // table 2 = opposite charge
-    TH1F *hSystErrData_MC = (TH1F*)InputDataFile -> Get("Table 4/Hist1D_y1_e2");
-    TH1F *hStatErrData_MC = (TH1F*)InputDataFile -> Get("Table 4/Hist1D_y1_e1");
+    TH1F *hData_qinv_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1");  // table 2 = opposite charge
+    TH1F *hSystErrData_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e2");
+    TH1F *hStatErrData_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e1");
 
     //put errors on bin contents
     for (int idexBin=1; idexBin<=hData_qinv_SC->GetNbinsX(); idexBin++){ 
@@ -144,7 +144,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_CombinedFit_40_50.root", "RECREATE");
+    TFile *outputFile = new TFile("PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_CombinedFit_MaximilianFraction.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};
     //std::vector<double> lambda_variations = {0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2}; //10% variations on lambda parameters
@@ -346,41 +346,42 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         minim->SetVariable(
             2,
             "p_val",
-            0.331,
+            0.4100,
             0.001
         );
 
         minim->SetVariable(
             3,
             "r_p",
-            2.,
+            6.72,
             0.01
         );
 
         minim->SetVariable(
             4,
             "r_r",
-            7.,
+            15.16,
             0.01
         );
 
         minim->SetVariable(
             5,
             "lambda",
-            0.2528,
+            0.399,
             0.001
         );
 
-        //minim->SetVariableLimits(0, 0.9, 1.1); // Norm_MC
-        //minim->SetVariableLimits(1, 0.9, 1.1); // Norm_SC
-        minim->FixVariable(0); // Fix Norm_MC
-        minim->FixVariable(1); // Fix Norm_SC
-        //minim->SetVariableLimits(2, 0.41, 0.43); // p_val
-        minim->FixVariable(2); // Fix p_val
-        minim->SetVariableLimits(3, 1., 12.); // r_p
-        minim->SetVariableLimits(4, 1., 30.); // r_r
-        minim->FixVariable(5); // Fix lambda
-        //minim->SetVariableLimits(5, 0.01, 0.55); // lambda
+        minim->SetVariableLimits(0, 0.99, 1.01); // Norm_MC
+        minim->SetVariableLimits(1, 0.99, 1.01); // Norm_SC
+        //minim->FixVariable(0); // Fix Norm_MC
+        //minim->FixVariable(1); // Fix Norm_SC
+        minim->SetVariableLimits(2, 0.39, 0.43); // p_val
+        //minim->FixVariable(2); // Fix p_val
+        //minim->SetVariableLimits(2, 0.33, 0.39); // p_val
+        minim->SetVariableLimits(3, 6.6, 6.8); // r_p
+        minim->SetVariableLimits(4, 13., 16.); // r_r
+        //minim->FixVariable(5); // Fix lambda
+        minim->SetVariableLimits(5, 0.36, 0.44); // lambda
 
         minim->Minimize();
         // **** checks ******
@@ -690,15 +691,15 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         SetHistInfo(hData_SC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "k* (MeV/c)", "C(k*)", 1);
         hData_SC->Draw("E same");
         
-        SetTF1info(fit_pipi_SC, kRed, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1, 24);
+        SetTF1info(fit_pipi_SC, kRed, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
         fit_pipi_SC->Draw("L same");
-        SetTF1info(fPrim_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
+        SetTF1info(fPrim_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
         fPrim_SC->Draw("L same");
-        SetTF1info(fMix_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
+        SetTF1info(fMix_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4);
         fMix_SC->Draw("L same");
-        SetTF1info(fRes_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
+        SetTF1info(fRes_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9);
         fRes_SC->Draw("L same");
-        SetTF1info(fFlat_SC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);
+        SetTF1info(fFlat_SC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3);
         fFlat_SC->Draw("L same");
         
         double baseline_value = fit_pipi_SC->GetParameter(0);
@@ -723,15 +724,15 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         
         SetHistInfo(hData_MC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "k* (MeV/c)", "C(k*)", 1);
         hData_MC->Draw("E same");
-        SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1, 24);
+        SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
         fit_pipi_MC->Draw("L same");
-        SetTF1info(fPrim_MC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
+        SetTF1info(fPrim_MC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
         fPrim_MC->Draw("L same");
-        SetTF1info(fMix_MC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
+        SetTF1info(fMix_MC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4);
         fMix_MC->Draw("L same");
-        SetTF1info(fRes_MC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
+        SetTF1info(fRes_MC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9);
         fRes_MC->Draw("L same");
-        SetTF1info(fFlat_MC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);
+        SetTF1info(fFlat_MC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3);
         fFlat_MC->Draw("L same");
 
         double baseline_value_MC = fit_pipi_MC->GetParameter(0);
@@ -759,15 +760,15 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         gPad->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-} without weight; k* (MeV/c); C(k*)");
         SetHistInfo(hData_SC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{+} #oplus #pi^{-}# pi^{-}", "k* (MeV/c)", "C(k*)", 1);
         hData_SC->Draw("E same");
-        SetTF1info(fit_pipi_SC, kRed, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1, 24);
+        SetTF1info(fit_pipi_SC, kRed, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
         fit_pipi_SC->Draw("L same");
-        SetTF1info(fPrim_SC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
+        SetTF1info(fPrim_SC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
         fPrim_SC_noWeight->Draw("L same");  
-        SetTF1info(fMix_SC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
+        SetTF1info(fMix_SC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4);
         fMix_SC_noWeight->Draw("L same");
-        SetTF1info(fRes_SC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
+        SetTF1info(fRes_SC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9);
         fRes_SC_noWeight->Draw("L same");
-        SetTF1info(fFlat_SC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);   
+        SetTF1info(fFlat_SC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3);   
         fFlat_SC->Draw("L same");
         double baseline_value_noWeight_SC = fit_pipi_SC->GetParameter(0);
         TLine *line_noWeight_SC = new TLine(0., baseline_value_noWeight_SC, hData_SC->GetXaxis()->GetXmax(), baseline_value_noWeight_SC);
@@ -789,15 +790,15 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         gPad->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+} without weight; k* (MeV/c); C(k*)");
         SetHistInfo(hData_MC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "k* (MeV/c)", "C(k*)", 1);
         hData_MC->Draw("E same");
-        SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1, 24);
+        SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
         fit_pipi_MC->Draw("L same");
-        SetTF1info(fPrim_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 24);
+        SetTF1info(fPrim_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
         fPrim_MC_noWeight->Draw("L same");
-        SetTF1info(fMix_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 24);
+        SetTF1info(fMix_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4);
         fMix_MC_noWeight->Draw("L same");
-        SetTF1info(fRes_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 24);
+        SetTF1info(fRes_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9);
         fRes_MC_noWeight->Draw("L same");
-        SetTF1info(fFlat_MC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3, 24);
+        SetTF1info(fFlat_MC, kMagenta, 20, 1.0, "Flat", "r (fm)", "S(r)", 3);
         fFlat_MC->Draw("L same");
         double baseline_value_noWeight_MC = fit_pipi_MC->GetParameter(0);
         TLine *line_noWeight_MC = new TLine(0., baseline_value_noWeight_MC, hData_MC->GetXaxis()->GetXmax(), baseline_value_noWeight_MC);
@@ -821,13 +822,13 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             TCanvas *cCanvasSource_SC = new TCanvas(Form("cCanvasSource_%d_SC", index_rep),Form("cCanvasSource_%d_SC", index_rep),800, 600);
             cCanvasSource_SC->cd();
             cCanvasSource_SC->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; r (fm); S(r)");
-            SetTF1info(fSp_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 500);
+            SetTF1info(fSp_SC, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
             fSp_SC->Draw("L same");
-            SetTF1info(fSpr_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 500);
+            SetTF1info(fSpr_SC, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4);
             fSpr_SC->Draw("L same");
-            SetTF1info(fSr_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 500);
+            SetTF1info(fSr_SC, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9);
             fSr_SC->Draw("L same");
-            SetTF1info(TotalSource_SC, kRed +2, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
+            SetTF1info(TotalSource_SC, kRed +2, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1);
             TotalSource_SC->Draw("L same");   
             TLegend *legendSource = new TLegend(0.6, 0.7, 0.9, 0.9);
             legendSource->AddEntry(TotalSource_SC, "Total Source", "l");
@@ -842,19 +843,19 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         TCanvas *cCanvasSource_MC = new TCanvas(Form("cCanvasSource_%d_MC", index_rep),Form("cCanvasSource_%d_MC", index_rep),800, 600);
         cCanvasSource_MC->cd();
         cCanvasSource_MC->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}; r (fm); S(r)");
-        SetTF1info(fSp_MC, kViolet-1, 20, 1.0, "#p^2 #cdot Primary-Primary", "r (fm)", "S(r)", 2, 500);
+        SetTF1info(fSp_MC, kViolet-1, 20, 1.0, "#p^2 #cdot Primary-Primary", "r (fm)", "S(r)", 2);
         fSp_MC->Draw("L same");
 
-        SetTF1info(fSpr_MC, kViolet+9, 20, 1.0, "#p(1-p) #cdot Primary-Resonance", "r (fm)", "S(r)", 4, 500);
+        SetTF1info(fSpr_MC, kViolet+9, 20, 1.0, "#p(1-p) #cdot Primary-Resonance", "r (fm)", "S(r)", 4);
         fSpr_MC->Draw("L same");
 
-        SetTF1info(fSr_MC, kViolet-8, 20, 1.0, "(1-p)^2 #cdot Resonance-Resonance", "r (fm)", "S(r)", 9, 500);
+        SetTF1info(fSr_MC, kViolet-8, 20, 1.0, "(1-p)^2 #cdot Resonance-Resonance", "r (fm)", "S(r)", 9);
         fSr_MC->Draw("L same");
         if(CombinedFit){
-            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
+            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1);
         }
         else{
-            SetTF1info(TotalSource_MC, kOrange, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1, 500);
+            SetTF1info(TotalSource_MC, kOrange, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1);
         }
         TotalSource_MC->Draw("L same");
 
@@ -898,13 +899,13 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             TCanvas *cCanvasSource_MC_noWeight = new TCanvas(Form("cCanvasSource_%d_MC_noWeight", index_rep),Form("cCanvasSource_%d_MC_noWeight", index_rep),800, 600);
             cCanvasSource_MC_noWeight->cd();
             cCanvasSource_MC_noWeight->DrawFrame(0., 0., 100., 0.25, "Source functions for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+} without weight; r (fm); S(r)");
-            SetTF1info(fSp_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2, 500);
+            SetTF1info(fSp_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
             fSp_MC_noWeight->Draw("L same");
-            SetTF1info(fSpr_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4, 500);
+            SetTF1info(fSpr_MC_noWeight, kViolet+9, 20, 1.0, "Primary-Resonance", "r (fm)", "S(r)", 4);
             fSpr_MC_noWeight->Draw("L same");
-            SetTF1info(fSr_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9, 500);
+            SetTF1info(fSr_MC_noWeight, kViolet-8, 20, 1.0, "Resonance-Resonance", "r (fm)", "S(r)", 9);
             fSr_MC_noWeight->Draw("L same");
-            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1,500);
+            SetTF1info(TotalSource_MC, kOrange +7, 20, 1.0, "Total Source", "r (fm)", "S(r)", 1);
             TotalSource_MC->Draw("L same");
             TLegend *legendSource_MC_noWeight = new TLegend(0.6, 0.7, 0.9, 0.9);
             legendSource_MC_noWeight->AddEntry(TotalSource_MC, "Total Source", "l");

@@ -59,17 +59,17 @@ double GetCorrFunc(double k, TH1F* hSource, TH2F* hWaveFun)
 void CF_pipi_inputSource()
 {
     double Purity_fraction_2=0.8;
-    double fraction_res_cut=0.042;
+    double fraction_res_cut=0.0122;
 
     double lParGen=Purity_fraction_2*(1-fraction_res_cut)*(1-fraction_res_cut);
-    double lParFlat=1.-lParGen;
+    double lParFlat=0.34388;
 
      //*************************** Input  / output files ***************************//
-    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/pipiWF_SC.root","read");
+    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
     hWF_SC = h_WF_sc; // assign to global variable for use in the fit function
 
-    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/pipiWF_MC.root","read");
+    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","read");
     TH2F *h_WF_mc = (TH2F*)InputFileWF_MC -> Get("hWFpipi"); 
     hWF_MC = h_WF_mc; 
 
@@ -87,7 +87,7 @@ void CF_pipi_inputSource()
     TH1F *hKorviserSource2 = GraphToHist(gKorviserSource2, "hKorwieserSource_8.5");
     NormalizeHist(hKorviserSource2, hKorviserSource2->GetXaxis()->GetXmin(), hKorviserSource2->GetXaxis()->GetXmax());
 
-    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_inputSource.root","recreate");
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_inputSource_5fm_DOWN.root","recreate");
     OutputFile->cd();
 
     //*************************** loop for fit function with different sources ***************************//
@@ -158,12 +158,8 @@ void CF_pipi_inputSource()
             fit_pipi_SC->SetLineColor(kMagenta+3);
             fit_pipi_MC->SetLineColor(kMagenta+3);
         }
-        TGraph* gCF_SC = FitToGraph(fit_pipi_SC,0.,35.,1000);
-        TGraph* gCF_MC = FitToGraph(fit_pipi_MC,0.,35.,1000);
-        gCF_SC->SetName(Form("gCF_%s_SC",sourceName.Data()));
-        gCF_MC->SetName(Form("gCF_%s_MC",sourceName.Data()));
-        gCF_SC->Write();
-        gCF_MC->Write();
+        fit_pipi_SC->Write();
+        fit_pipi_MC->Write();
     }
     OutputFile->Close();
 }

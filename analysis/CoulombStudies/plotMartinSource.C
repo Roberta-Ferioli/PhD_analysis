@@ -51,6 +51,19 @@ void plotMartinSource()
     std::vector<double> x, y1, y2, y3;
     std::vector<double> x_2, y1_2, y2_2, y3_2;
 
+    double norm = 1.0; // Normalization factor for the correlation function
+    double lambdaGenData = 0.8; // Lambda parameter from purity and primary fraction
+    double fractionCut5fm= 0.122; // fraction of pions from resonances with c*tau > 5 fm, from ThermalFIST
+    double fractionCut25fm= 0.0342; // fraction of pions from resonances with c*tau > 25 fm, from ThermalFIST
+
+    double lambdaGen3B5fm= pow(lambdaGenData*(1.0 - fractionCut5fm)*(1.0 - fractionCut5fm),1.5); // sqaure root ^3 of 2B case
+    std::cout<<"Lambda 3B for cut 5fm: "<<lambdaGen3B5fm<<std::endl;
+    double lambdaGen3B25fm= pow(lambdaGenData*(1.0 - fractionCut25fm)*(1.0 - fractionCut25fm),1.5); // sqare root ^3 of 2B case
+    std::cout<<"Lambda 3B for cut 25fm: "<<lambdaGen3B25fm<<std::endl;
+
+    double lambdaFlat3B5fm = 1.0 - lambdaGen3B5fm; // Lambda parameter for the flat contribution
+    double lambdaFlat3B25fm = 1.0 - lambdaGen3B25fm;
+
     std::ifstream infile("/home/feriorob/data/CoulombStudies/pi+pi+pi+_3B_source_cut5fm.dat");
     if (!infile.is_open()) {
         std::cerr << "Errore: impossibile aprire il primo file .dat" << std::endl;
@@ -98,6 +111,11 @@ void plotMartinSource()
     int n = x.size();
     std::cout << "Letti " << n << " punti dal primo file" << std::endl;
 
+    double xmin =x.front();
+    double xmax =x.back();
+    std::cout<<"Xmin: "<<xmin<<", Xmax: "<<xmax<<std::endl;
+
+
     // --- Lettura secondo file ---
     std::string header2;
     std::getline(infile2, header2); // salta intestazione
@@ -124,6 +142,19 @@ void plotMartinSource()
     TGraph *g2_2 = new TGraph(n2, &x_2[0], &y2_2[0]);
     TGraph *g3_2 = new TGraph(n2, &x_2[0], &y3_2[0]);
 
+    TF1* CF_func_3B_5fm = getRealCF(g1, "CF_func_3B_5fm", xmin, xmax, norm, lambdaFlat3B5fm);
+    TF1* CF_func_3B_25fm = getRealCF(g1_2, "CF_func_3B_25fm", xmin, xmax, norm, lambdaFlat3B25fm);
+
+    CF_func_3B_5fm->FixParameter(0, norm);
+    CF_func_3B_5fm->FixParameter(1, lambdaFlat3B5fm);
+    CF_func_3B_25fm->FixParameter(0, norm);
+    CF_func_3B_25fm->FixParameter(1, lambdaFlat3B25fm);
+
+    TF1* CF_flat_3B_5fm = new TF1("CF_flat_3B_5fm", [=](double *x, double *p) { return p[0] * p[1]; }, xmin, xmax, 2);
+    CF_flat_3B_5fm->SetParameters(norm, lambdaFlat3B5fm);
+    TF1* CF_flat_3B_25fm = new TF1("CF_flat_3B_25fm", [=](double *x, double *p) { return p[0] * p[1]; }, xmin, xmax, 2);
+    CF_flat_3B_25fm->SetParameters(norm, lambdaFlat3B25fm);
+
     TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipipi.root", "RECREATE");
 
     // Stile grafici primo file (linea continua, marker pieno)
@@ -144,6 +175,9 @@ void plotMartinSource()
     g3->SetMarkerStyle(22);
     g3->SetLineWidth(2);
     g3->SetTitle("kmax = 100, cut =5fm");
+
+    CF_func_3B_5fm->SetLineColor(kAzure+2);
+    CF_flat_3B_5fm->SetLineColor(kGreen+1);
 
     // Stile grafici secondo file (linea tratteggiata, marker vuoto, stessi colori)
     g1_2->SetLineColor(kRed+2);
@@ -167,19 +201,24 @@ void plotMartinSource()
     g3_2->SetLineWidth(2);
     g3_2->SetTitle("kmax = 100 , cut =25fm");
 
+    CF_func_3B_25fm->SetLineColor(kAzure+4);
+    CF_func_3B_25fm->SetLineStyle(2);
+    CF_flat_3B_25fm->SetLineColor(kGreen+3);
+    CF_flat_3B_25fm->SetLineStyle(2);
+
     // Canvas
     TCanvas *c1 = new TCanvas("c1", "3B CF", 900, 700);
 
     // TMultiGraph per combinare tutto
     TMultiGraph *mg = new TMultiGraph();
-    mg->Add(g1, "LP");
+    mg->Add(g1, "L");
     //mg->Add(g2, "LP");
     //mg->Add(g3, "LP");
-    mg->Add(g1_2, "LP");
+    mg->Add(g1_2, "L");
     //mg->Add(g2_2, "LP");
     //mg->Add(g3_2, "LP");
 
-    mg->SetTitle("Comparison CF;Q3 (MeV/c) ;C_{#pi^{+}#pi^{+}#pi^{+}}");
+    mg->SetTitle("Comparison CF;Q_{3} (MeV/c) ;C_{#pi^{+}#pi^{+}#pi^{-}}(Q_{3})");
     mg->Draw("A");
 
     hData_SC->SetMarkerStyle(20);
@@ -187,12 +226,34 @@ void plotMartinSource()
     hData_SC->SetLineColor(kBlack);
     hData_SC->Draw("same PL");
 
+    CF_func_3B_5fm->Draw("same");
+    CF_func_3B_25fm->Draw("same");
+    CF_flat_3B_5fm->Draw("same");
+    CF_flat_3B_25fm->Draw("same");
+
     // Legenda
     TLegend *leg = new TLegend(0.65, 0.6, 0.9, 0.9);
     leg->AddEntry(hData_SC, "Data", "lp");
-    leg->AddEntry(g1, "kmax = 70, cut =5fm", "lp");
-    leg->AddEntry(g1_2, "kmax = 70, cut =25fm", "lp");
+    leg->AddEntry(CF_func_3B_5fm, "Total CF , cut = 5fm", "l");
+    leg->AddEntry(CF_func_3B_25fm, "Total CF , cut = 25fm", "l");
+    leg->AddEntry(g1, "Model, cut = 5fm", "l");
+    leg->AddEntry(g1_2, "Model, cut = 25fm", "l");
+    leg->AddEntry(CF_flat_3B_5fm, "Flat, cut = 5fm", "l");
+    leg->AddEntry(CF_flat_3B_25fm, "Flat, cut = 25fm", "l");
+
+    leg->SetBorderSize(0);
+    leg->SetFillStyle(0);
     leg->Draw();
+
+    TLatex *text = new TLatex(0.2, 0.85, "#pi^{+}#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{-}#pi^{+}, #sqrt{s_{NN}} = 2.76 TeV");
+    text->SetNDC();
+    text->SetTextSize(0.04);
+    text->Draw();
+
+    TLatex *text2 = new TLatex(0.2, 0.8, "0-5%, 0.16 < k_{t,3} < 0.3 GeV/c");
+    text2->SetNDC();
+    text2->SetTextSize(0.04);
+    text2->Draw();
 
     c1->Write();
     outputFile->Close();

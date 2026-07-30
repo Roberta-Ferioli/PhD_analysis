@@ -66,22 +66,22 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
 
 void CF_pipi_ResonanceTest() // take a TH2 with WF value, integrate the source with 3 Gauss and fit them
 {
-    double p_val =  0.3679; // fraction of primordial
-    double FractionOut = 0.0342; // fraction of pions from resonances out of interaction zone from TermalFIST
+    double p_val =  0.4050; // fraction of primordial
+    double FractionOut = 0.122; // fraction of pions from resonances out of interaction zone from TermalFIST
     double lParGen=0.8; //(Fract_DCA)^2*(purity)^2 from Run1 Analysis note
     double lParGenCorrected = lParGen*(1-FractionOut)*(1-FractionOut); // correct the lambda parameter for the fraction of pions from resonances out of the interaction zone
     double lParFlat = 1-lParGenCorrected;
 
-    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/pipiWF_SC.root","read");
+    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
     hWF_SC = h_WF_sc; // assign to global variable for use in the fit function
 
-    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/pipiWF_MC.root","read");
+    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","read");
     TH2F *h_WF_mc = (TH2F*)InputFileWF_MC -> Get("hWFpipi"); 
     hWF_MC = h_WF_mc; 
 
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck25fm.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_ResonanceCheck5fm.root", "RECREATE");
 
 
     outputFile->cd();

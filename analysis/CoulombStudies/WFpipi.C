@@ -53,12 +53,12 @@ void WFpipi()
     const double massPion = ParticleMass::MassPionPlusMinus;
     const double mu12=massPion/2.; // m1*m2/(m1+m2)
     const double SourceRadValue=1.25;
-    const int nBins = 200;
+    const int nBins = 1000;
     const double kmin = 0.;
-    const double kmax = 400.;
-    const int nRadBins = 400;
-    const double rmax = 100; //fm
-    bool SameCharge=false; // true for pp, false for pLambda
+    const double kmax = 50;
+    const int nRadBins = 40000;
+    const double rmax = 10000; //fm
+    bool SameCharge=true; // true for pp, false for pLambda
 
     CATS Kitty;
     Kitty.SetMomBins(nBins, kmin, kmax);
@@ -119,7 +119,7 @@ void WFpipi()
         hSource->SetBinContent(iRad+1,SourceValue);
     }
 
-    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/output_files/CoulomStudies/pipiWF_MC_test2fm.root","recreate");
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC2.root","recreate");
     OutputFile->cd();
     gCFpp->Write("gCFpipi");
     hWFpp->GetXaxis()->SetTitle("r (fm)");
