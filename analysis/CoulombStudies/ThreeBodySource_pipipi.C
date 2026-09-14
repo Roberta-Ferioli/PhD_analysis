@@ -7,7 +7,7 @@
 #include "TSystem.h"
 #include "TString.h"
 #include "TFile.h"
-#include "Math/SpecFuncMathMore.h"
+//#include "Math/SpecFuncMathMore.h"
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -115,6 +115,33 @@ double I_func_ppr(double *xx, double *par) //function integrated
 }
 
 
+void writeGridToFile(TF1 *f1, TF1 *f2, TF1 *f3, TF1 *f4, TF1 *f5,
+                           double xmin = 0.0, double xmax = 100.0,
+                           double step = 0.01,
+                           const std::string &filename = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/egrid_3B_source.dat")
+{
+    std::ofstream outFile(filename);
+    if (!outFile.is_open()) {
+        std::cerr << "Error: could not open " << filename << " for writing." << std::endl;
+        return;
+    }
+
+    outFile << "# #rho\tSppp(#rho)*#rho^5\tSppr(#rho)*#rho^5\tSprr(#rho)*#rho^5\tSrrr(#rho)*#rho^5\tTot(#rho)*#rho^5\n";
+
+    for (double x = xmin; x <= xmax + 1e-9; x += step) {
+        outFile << x << "\t"
+                << f1->Eval(x) << "\t"
+                << f2->Eval(x) << "\t"
+                << f3->Eval(x) << "\t"
+                << f4->Eval(x) << "\t"
+                << f5->Eval(x) << "\n";
+    }
+
+    outFile.close();
+    std::cout << "Data written to " << filename << std::endl;
+}
+
+
 
 
 void ThreeBodySource_pipipi()
@@ -122,12 +149,13 @@ void ThreeBodySource_pipipi()
     gSystem->Load("libMathMore.so");
     gStyle->SetOptStat(0);
 
-    TFile *fout = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/3BSource_pipipi.root", "RECREATE");
+    TFile *fout = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/3BSource_pipipi_new.root", "RECREATE");
 
     double rho_min = 0.0, rho_max = 100.;
     std::vector<double> Rr_values = {14.52,13.154}; // different effect of resonance
     std::vector<double> Rp_values = { 6.224, 6.570}; 
     std::vector<double> p_values = { 0.3679, 0.4219};
+    std::vector<std::string> labels = {"25fm", "5fm"};
 
     std::vector<int> colors = {kOrange, kAzure};
     std::vector<int> color_sum = {kRed, kGreen+2};
@@ -170,7 +198,7 @@ void ThreeBodySource_pipipi()
         // ***********************************************************************************************
         // ******************. integration on phi ********************************
 
-        double other_integration_angles = std::pow(4.*TMath::Pi(), 2); //integral on phi is 8*pi^3 integral on phi between 0 and pi/2, the factor is 8*pi^3
+        double other_integration_angles = std::pow(4.*TMath::Pi(), 2); 
 
         TF1 *Source_ppp_integrated = new TF1(
             Form("Source_ppp_integrated_%d", index_cut),
@@ -193,15 +221,17 @@ void ThreeBodySource_pipipi()
             0
         ); //integral on phi is 8*pi^3 integral on phi between 0 and pi/2, the factor is 8*pi^3
         SetTF1info(Source_rrr_integrated, colors[index_cut]-8, 20, 1.0, Form("Source rrr integrated (Rr=%.2f)", Rr), "#rho (fm)", "S(#rho)", 4, 500);
-
+        
         TF1 *Source_prr_integrated = new TF1(Form("Source_prr_integrated_%d", index_cut), I_func_prr, rho_min, rho_max, 3);
         Source_prr_integrated->SetParameters(Rr, Rp, other_integration_angles * 3.*p_val*(1.-p_val)*(1.-p_val)); //cubic developement
+        std::cout<<"Integral of Source prr (Rr=" << Rr << ", Rp=" << Rp << "): " << Source_prr_integrated->Integral(rho_min, rho_max)/(3.*p_val*(1.-p_val)*(1.-p_val)) << std::endl;
         Source_prr_integrated->SetParNames(Form("Rr_%d", index_cut), Form("Rp_%d", index_cut), Form("3p(1-p)^2_%d", index_cut));
         SetTF1info(Source_prr_integrated, colors[index_cut]+1, 20, 1.0, Form("Source prr integrated (Rr=%.2f)", Rr), "#rho (fm)", "S(#rho)", 3, 500);
 
         TF1 *Source_ppr_integrated = new TF1(Form("Source_ppr_integrated_%d", index_cut), I_func_ppr, rho_min, rho_max, 3);
         Source_ppr_integrated->SetParameters(Rr, Rp, other_integration_angles * 3.*p_val*p_val*(1.-p_val)); //cubic developement
         Source_ppr_integrated->SetParNames(Form("Rr_%d", index_cut), Form("Rp_%d", index_cut), Form("3p^2(1-p)_%d", index_cut));
+        std::cout<<"Integral of Source ppr (Rr=" << Rr << ", Rp=" << Rp << "): " << Source_ppr_integrated->Integral(rho_min, rho_max)/(3.*p_val*p_val*(1.-p_val)) << std::endl;
         SetTF1info(Source_ppr_integrated, colors[index_cut]+3, 20, 1.0, Form("Source ppr integrated (Rp=%.2f)", Rp), "#rho (fm)", "S(#rho)", 2, 500);
 
         TF1 *TotalSource = new TF1(Form("TotalSource_%d", index_cut), [=](double* x, double* par) {
@@ -213,6 +243,14 @@ void ThreeBodySource_pipipi()
         TotalSource_vector.push_back(TotalSource);
         double integral_TotalSource = TotalSource->Integral(rho_min, rho_max);
         std::cout << "Integral of Total Source (Rp=%.2f, Rr=%.2f): " << integral_TotalSource << std::endl;
+
+        // **************************************************************************************************************************
+        // **************************************************** Save to file.dat ****************************************************
+        writeGridToFile(Source_ppp_integrated, Source_prr_integrated, Source_ppr_integrated, Source_rrr_integrated, TotalSource,
+                           0.0, 100.0,
+                           0.01,
+                          Form("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/grid_3B_source_cut_%s.dat", labels[index_cut].c_str()));
+
 
         // **********************************************************************************************************
         // *************************************************** plot *************************************************
@@ -268,6 +306,10 @@ void ThreeBodySource_pipipi()
 
     fout->Write();
     fout->Close();
+
+    //*****************************************************************************************************************************
+    // ******************************************** grid of values for sources vs rho **********************************************
+    
 
     std::cout << "Done" << std::endl;
 }
