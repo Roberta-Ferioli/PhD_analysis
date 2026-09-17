@@ -1,0 +1,88 @@
+# config.yaml
+# Configurazione # config.yaml
+# Configurazione per compare_histos.py (versione multi-istogramma)
+
+# --- Lista degli istogrammi da plottare ---
+# Ogni voce ha un "name" univoco, usato poi per definire i rapporti (ratios).
+histograms:
+  - name: "h1"
+    file: "/home/feriorob/PhD_analysis/task/PPXi/femtoDream/AnalysisResults.root"
+    path: "femto-dream-triplet-task-track-track-cascade/MixedEvent/relTripletDist"
+    rebin: 8                                     # 1 = nessun rebinning
+    color: "kBlue+1"
+    line_width: 2
+    line_style: 1
+    marker_style: 0        # 0 = nessun marker, disegna solo la linea
+    legend_label: "Roby - femtodream"
+
+  - name: "h2"
+    file: "/home/feriorob/data/PPXi/testPPXi/AnalysisResults_MEpart.root"
+    path: "femto-dream-triplet-task-track-track-cascade/MixedEvent/relTripletDist"
+    rebin: 8
+    color: "kRed+1"
+    line_width: 2
+    line_style: 1
+    marker_style: 0
+    legend_label: "Raffa"
+
+  - name: "h3"
+    file: "/home/feriorob/data/PPXi/September_data_new_framework/2024dir/AnalysisResults.root"
+    path: "femto-triplet-track-track-cascade_ppXi/TrackTrackCascade/ME/Analysis/hQ3"
+    rebin: 8
+    color: "kGreen+1"
+    line_width: 2
+    line_style: 1
+    marker_style: 0
+    legend_label: "Roby - new framework"
+
+# --- Opzioni di elaborazione ---
+normalize: true       # true = normalizza tutti gli istogrammi allo stesso integrale (1)
+plot_ratio: false       # true = disegna il pannello dei rapporti sotto (serve anche "ratios" non vuoto)
+
+# --- Rapporti da plottare ---
+# Ogni voce definisce un rapporto numerator/denominator tra due "name" definiti sopra.
+# Puoi mettere quante coppie vuoi (anche nessuna, o più di una).
+ratios:
+  - numerator: "h1"
+    denominator: "h2"
+    color: "kBlack"
+    marker_style: 20
+    legend_label: "h1 / h2"
+
+  # Esempio di un secondo rapporto (richiede h3 definito sopra):
+  # - numerator: "h3"
+  #   denominator: "h2"
+  #   color: "kGreen+2"
+  #   marker_style: 21
+  #   legend_label: "h3 / h2"
+
+# --- Stile pannello ratio (comune a tutte le curve di rapporto) ---
+ratio_panel:
+  y_axis_title: "Rapporto"
+  ref_line: 1.0           # valore della linea di riferimento tratteggiata
+  y_min: 0.0               # lascia null per auto-range
+  y_max: 2.0
+  show_legend: true        # mostra la legenda dei rapporti nel pannello sotto
+
+# --- Stile grafico generale ---
+style:
+  canvas:
+    width: 800
+    height: 800
+    title: "Confronto istogrammi"
+
+  axis:
+    x_title: ""          # vuoto = usa il titolo asse x originale del primo istogramma
+    y_title: ""          # vuoto = usa il titolo asse y originale del primo istogramma
+
+  legend:
+    x1: 0.65
+    y1: 0.70
+    x2: 0.88
+    y2: 0.88
+    border_size: 0
+
+  stat_box: false         # mostra/nasconde la stat box di ROOT
+
+# --- Output ---
+output: "comaprison_roby_Raffa2.png"
