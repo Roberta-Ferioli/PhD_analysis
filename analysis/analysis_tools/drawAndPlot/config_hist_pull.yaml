@@ -7,8 +7,8 @@
 histograms:
   - name: "h1"
     file: "/home/feriorob/PhD_analysis/task/PPXi/femtoDream/AnalysisResults.root"
-    path: "femto-dream-triplet-task-track-track-cascade/MixedEvent/relTripletDist"
-    rebin: 8                                     # 1 = nessun rebinning
+    path: "femto-dream-triplet-task-track-track-cascade/SameEvent/relTripletDist"
+    rebin: 25                           # 1 = nessun rebinning
     color: "kBlue+1"
     line_width: 2
     line_style: 1
@@ -16,9 +16,9 @@ histograms:
     legend_label: "Roby - femtodream"
 
   - name: "h2"
-    file: "/home/feriorob/data/PPXi/testPPXi/AnalysisResults_MEpart.root"
-    path: "femto-dream-triplet-task-track-track-cascade/MixedEvent/relTripletDist"
-    rebin: 8
+    file: "/home/feriorob/data/PPXi/testPPXi/AnalysisResults_SEpart.root"
+    path: "femto-dream-triplet-task-track-track-cascade/SameEvent/relTripletDist"
+    rebin: 25
     color: "kRed+1"
     line_width: 2
     line_style: 1
@@ -27,8 +27,8 @@ histograms:
 
   - name: "h3"
     file: "/home/feriorob/data/PPXi/September_data_new_framework/2024dir/AnalysisResults.root"
-    path: "femto-triplet-track-track-cascade_ppXi/TrackTrackCascade/ME/Analysis/hQ3"
-    rebin: 8
+    path: "femto-triplet-track-track-cascade_ppXi/TrackTrackCascade/SE/Analysis/hQ3"
+    rebin: 25
     color: "kGreen+1"
     line_width: 2
     line_style: 1
@@ -85,4 +85,4 @@ style:
   stat_box: false         # mostra/nasconde la stat box di ROOT
 
 # --- Output ---
-output: "comaprison_roby_Raffa2.png"
+output: "comaprison_roby_Raffa_SE.png"

@@ -1,0 +1,103 @@
+# =============================================================================
+# PlotBandsConfig.yaml
+#
+# Configurazione per PlotBands.py
+#
+# Logica generale:
+#  - Si legge un file di "dati" (punti sperimentali con errore su y)
+#  - Si leggono N coppie di file .root, in ciascuno dei quali vive un oggetto
+#    (TF1 o TGraph, vedi "object_type") che rappresenta una variazione
+#    (es. "up"/"down", "nominal_syst1"/"nominal_syst2", ecc...)
+#  - Per ogni coppia (objA, objB) si fa una scansione in x e si costruisce
+#    una banda con:
+#       centro(x)      = (yA(x) + yB(x)) / 2
+#       mezza_altezza(x) = |yA(x) - yB(x)| / 2
+#  - Si plottano dati + banda, si calcola il chi2 tra dati e banda e si
+#    disegna, in un pad sotto, l'nsigma punto per punto.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Dati sperimentali
+# -----------------------------------------------------------------------------
+data:
+  file: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFit_SC_5fm.root"    
+  canvas_name: "cFitData_SC"      # file .root con i dati
+  name: "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}"      
+  type: "TH1"       # "TGraphErrors" | "TGraph" (errore y = 0) | "TH1"
+  title: "Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}"
+  marker_style: 20
+  marker_color: 1
+  marker_size: 1.0
+
+# -----------------------------------------------------------------------------
+# Tipo di default degli oggetti nelle coppie di file (puo' essere sovrascritto
+# per singola banda con "object_type_a" / "object_type_b" nella singola banda)
+# -----------------------------------------------------------------------------
+object_type: "TF1"           # "TF1" | "TGraph"
+
+scan:
+  x_min: 0.0
+  x_max: 35.0
+  n_points: 400
+
+# -----------------------------------------------------------------------------
+# Elenco delle bande. Ogni banda nasce da una coppia di file/oggetti.
+# -----------------------------------------------------------------------------
+bands:
+  - name: "Total CF"
+    file_a: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_inputSource_5fm_UP.root" #aggiiungere canvas_a: o canvas_b: se l'oggetto non e' direttamente nel file root
+    object_a: "fit_pipi_Korwieser_8.5_SC"
+
+    file_b: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_inputSource_5fm_DOWN.root"
+    object_b: "fit_pipi_Korwieser_8.5_SC"
+    # object_type_a: "TF1"      # opzionale, sovrascrive il default globale
+    # object_type_b: "TF1"
+    title: "Total CF"
+    fill_color: 596           # kRed
+    fill_style: 3000
+    line_color: 2
+    center_line: false          # disegna anche la linea centrale della banda
+    compare_to_data: true       # true (default): sovrappone i dati, calcola chi2/nsigma
+                                 # false: disegna solo la banda, niente dati/chi2/pad nsigma
+
+
+# -----------------------------------------------------------------------------
+# Layout / stile plot
+# -----------------------------------------------------------------------------
+plot:
+    fill_color: 4               # kBlue
+    fill_style: 3005
+    line_color: 4
+    center_line: true
+    compare_to_data: false       # esempio: banda "solo grafica", senza confronto dati
+
+# -----------------------------------------------------------------------------
+# Layout / stile plot
+# -----------------------------------------------------------------------------
+plot:
+  combined_canvas: true         # true: un canvas unico con una riga (main+nsigma) per banda
+                                 # false: un canvas separato per ogni banda
+  canvas_width: 900
+  canvas_height_per_band: 600   # altezza per ogni "riga" banda (main+nsigma) se combined
+  main_pad_fraction: 0.7        # frazione di altezza dedicata al pad principale
+  x_title: "x"
+  y_title: "y"
+  nsigma_title: "n#sigma"
+  legend_x1: 0.55
+  legend_y1: 0.70
+  legend_x2: 0.89
+  legend_y2: 0.89
+  grid: true
+  log_x: false
+  log_y: false
+
+# -----------------------------------------------------------------------------
+# Output
+# -----------------------------------------------------------------------------
+output:
+  outdir: "output"
+  canvas_name: "PlotBands"
+  save_formats: ["root"]
+  root_file: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/PlotBands_TotalCF_Korwieser_8.5_SC_5fm.root"   # nome del singolo file .root in cui salvare TUTTI i canvas
+                                        # (usato solo se "root" e' tra i save_formats)
+  batch_mode: true

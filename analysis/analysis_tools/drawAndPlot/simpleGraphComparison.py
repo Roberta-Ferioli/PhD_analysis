@@ -91,6 +91,7 @@ def main(config):
 
             if cfg["axes"].get("y_max") is not None:
                 h.SetMaximum(cfg["axes"]["y_max"])
+                h.SetName(f"{h.GetName()}_first")
 
             h.Draw(hcfg.get("draw","E"))
 

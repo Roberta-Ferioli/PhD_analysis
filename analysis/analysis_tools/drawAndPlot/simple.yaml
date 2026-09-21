@@ -1,5 +1,5 @@
 output:
-  file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/ME_PPXi_ComparisonYears.root"
+  file: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/SE_PPXi_LiteNewComparison.root"
 
 canvas:
   name: "comparison"
@@ -12,9 +12,9 @@ canvas:
 
 axes:
   x_title: "Q_{3} (GeV/c)"
-  y_title: "C(Q_{3})"
+  y_title: "Entries"
   y_min: 0
-  y_max: 5000000.
+  y_max: 5.
 
 legend:
   x1: 0.60
@@ -25,26 +25,18 @@ legend:
 
 histograms:
 
-  - label: "2022"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_2022_analysis_new_new.root"
-    hist: "hMEtot"
+  - label: "Lite production 2024"
+    file: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/CF_PPXi_testLiteProduction.root"
+    hist: "hSEtot"
     color: 2
-    marker: 20
+    marker: 21
     line_width: 2
     draw: "E"
 
-  - label: "2023"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_2023_analysis_new_new.root"
-    hist: "hMEtot"
+  - label: "New production 2024"
+    file: "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/CF_PPXi_testNewProduction.root"
+    hist: "hSEtot"
     color: 4
-    marker: 21
-    line_width: 2
-    draw: "E SAME"
-
-  - label: "2024"
-    file: "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_2024_analysis_new_new.root"
-    hist: "hMEtot"
-    color: 6
-    marker: 22
+    marker: 20
     line_width: 2
     draw: "E SAME"
