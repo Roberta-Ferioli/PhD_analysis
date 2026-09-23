@@ -392,7 +392,25 @@ def QA_histograms(distributions, directory, indexCall) -> None:
         c_CF_ratio.BuildLegend()
         c_CF_ratio.Write()
 
-def ProcessTriplets(distr:dict, outFile:TFile, normMin:float, normMax:float,doQA:bool) -> None:
+def WriteSeparateParticleAntiparticle(distr:dict, normMin:float, normMax:float) -> None:
+    """Scrive nel file .root corrente SE, ME reweighted e funzione di correlazione
+    separati per ogni sistema (ppXi, antippXi), con nomi distinti per sistema."""
+    for system in SYSTEMS:
+        hSE = distr[system]['SE']['q3'].Clone(f'hSE_{system}')
+        hME = distr[system]['ME']['q3_reweighted'].Clone(f'hME_{system}')
+        hSE.Write()
+        hME.Write()
+
+        hCorrFunc = ComputeCorrelationFunction(hSE, hME, normMin, normMax)
+        hCorrFunc.SetName(f'hCorrFunc_{system}')
+        if system == 'ppXi':
+            hCorrFunc.SetTitle('pp#Xi^{-};Q_{{3}} (GeV/c); C(Q_{{3}})')
+        else:
+            hCorrFunc.SetTitle('#bar{p}#bar{p}#bar{#Xi}^{+};Q_{{3}} (GeV/c); C(Q_{{3}})')
+        hCorrFunc.Write()
+
+
+def ProcessTriplets(distr:dict, outFile:TFile, normMin:float, normMax:float, doQA:bool, sumParticleAntiparticle:bool=True) -> None:
     outFile.cd()
     if(doQA):
         initQAdir=outFile.mkdir('Initial_QA')
@@ -407,69 +425,46 @@ def ProcessTriplets(distr:dict, outFile:TFile, normMin:float, normMax:float,doQA
         QA_histograms(distr, partAntipartQAdir,2)
         
     if(not doQA):
-        hSEtot, hMEtot = SumParticleAntiparticle(distr)
-        hSEtot.SetName('hSEtot')
-        hMEtot.SetName('hMEtot')
-        hSEtot.Write()
-        hMEtot.Write()
-        hCorrFunc = ComputeCorrelationFunction(hSEtot, hMEtot,normMin,normMax)
-        hCorrFunc.SetTitle('pp#Xi^{-} + #bar{p}#bar{p}#bar{#Xi}^{+};Q_{{3}} (GeV/c); C(Q_{{3}})')
-        hCorrFunc.SetName('hCorrFunc_PPXi_Raw')
-        hCorrFunc.Write()
-    
-    '''for event_type in EVENT_TYPES:
-        hPP = distr['ppXi'][event_type]['q3']
-        hPP.SetName(f'hPP_q3_{event_type}') 
-        hAntiPP = distr['antippXi'][event_type]['q3']
-        hAntiPP.SetName(f'hAntiPP_q3_{event_type}')
+        # Salva sempre i risultati separati per particella e antiparticella
+        WriteSeparateParticleAntiparticle(distr, normMin, normMax)
 
-        c = TCanvas(f'c_q3_particle_antiparticle_{event_type}',f'q3 comparison {event_type}',800,600)
-        hPP.SetLineColor(906)
-        hAntiPP.SetLineColor(8)
-        hPP.SetStats(0)
-        hAntiPP.SetStats(0)
-        hPP.SetTitle('particle;Q_{{3}} (GeV/c);Counts')
-        hPP.Draw('E1')
-        hAntiPP.SetTitle('antiparticle;Q_{{3}} (GeV/c);Counts')
-        hAntiPP.Draw('E1 same')
-        c.BuildLegend()
-        c.Write()
-        
-        hTOT_event_type = hPP.Clone(f'hTOT_q3_{event_type}')
-        hTOT_event_type.Add(hAntiPP)
-        hTOT_event_type.SetTitle(f'particle + antiparticle;Q_{{3}} (GeV/c);Counts')
-        hTOT_event_type.Write()'''
+        # Somma le due specie solo se richiesto
+        if(sumParticleAntiparticle):
+            hSEtot, hMEtot = SumParticleAntiparticle(distr)
+            hSEtot.SetName('hSEtot')
+            hMEtot.SetName('hMEtot')
+            hSEtot.Write()
+            hMEtot.Write()
+            hCorrFunc = ComputeCorrelationFunction(hSEtot, hMEtot,normMin,normMax)
+            hCorrFunc.SetTitle('pp#Xi^{-} + #bar{p}#bar{p}#bar{#Xi}^{+};Q_{{3}} (GeV/c); C(Q_{{3}})')
+            hCorrFunc.SetName('hCorrFunc_PPXi_Raw')
+            hCorrFunc.Write()
     
 
   
 if __name__ == "__main__":
     
     input_files =[
-        '/home/feriorob/data/PPXi/PPXi_2022/AnalysisResults_new_new.root',
-        '/home/feriorob/data/PPXi/PPXi_2023/AnalysisResults_new_new_2023.root',
-        '/home/feriorob/data/PPXi/PPXi_2024/AnalysisResults_PPXi_2024_new_new.root'
+        '/home/feriorob/data/PPXi/September_data_new_framework/2022dir/AnalysisResults.root',
+        '/home/feriorob/data/PPXi/September_data_new_framework/2023dir/AnalysisResults.root',
+        '/home/feriorob/data/PPXi/September_data_new_framework/2024dir/AnalysisResults.root',
         
     ]
     
-    #input_files =[
-        #'/home/feriorob/data/PPXi/PPXi_2024/AnalysisResults_PPXi_2024_new_new.root',
-        
-    #]
-    
     boolQA = False
+    sumParticleAntiparticle = True  # se False, particella e antiparticella restano separate (vengono comunque sempre scritte separate)
     if(boolQA):
         print("[INFO] Running in QA mode.")
-        outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_Raffa2023.root"
+        outputFile_path = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/CF_PPXi_testLiteProduction_QA.root"
     else:
         print("[INFO] Running in Analysis mode.")
-        outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_All_newNorm.root"
+        outputFile_path = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/CF_PPXi_testNewProduction.root"
 
     outFile = TFile(outputFile_path, 'RECREATE')
     
     normMin = 1.7 #normalization range for the correlation function
     normMax = 2.
     
-    distr = LoadData(input_files, 22)
+    distr = LoadData(input_files, 20)
        
-    ProcessTriplets(distr,outFile,normMin,normMax,boolQA)    
-    
+    ProcessTriplets(distr,outFile,normMin,normMax,boolQA,sumParticleAntiparticle)
