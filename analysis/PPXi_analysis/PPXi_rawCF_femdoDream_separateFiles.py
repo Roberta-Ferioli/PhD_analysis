@@ -457,7 +457,7 @@ if __name__ == "__main__":
                 "/home/feriorob/data/PPXi/testPPXi/AnalysisResults_SEpart.root",
             ],
             "MixedEvent": [
-                "/home/feriorob/data/PPXi/testPPXi/AnalysisResults_MEpart.root",
+                "/home/feriorob/data/PPXi/testPPXi_femtoDream2023_pass4/Raffa_test_new/Analysis_3body_22-23-24_noCPR_TESTBUG/summed_ME_Raffa_new.root",
             ],
         },
         # niente "antippXi" se voglio aggiungere basta aggiungere qui e cambaire doSUm
@@ -470,7 +470,7 @@ if __name__ == "__main__":
         outputFile_path = "/home/feriorob/PhD_analysis/analysis/output_files/PPXi/CF_PPXi_Raffa2023_QA.root"
     else:
         print("[INFO] Running in Analysis mode.")
-        outputFile_path = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/CF_PPXi_Raffa_OldME.root"
+        outputFile_path = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/PPXi/CF_PPXi_Raffa_NewdME.root"
 
     outFile = TFile(outputFile_path, 'RECREATE')
 
