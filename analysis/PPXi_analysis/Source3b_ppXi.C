@@ -22,7 +22,7 @@ double S_ppXi(double *x, double *par) {
 
     double s = par[0]; //=r0 pp
     double rpXi = par[1]; //=r0 from pXi
-    double s3 =std::sqrt(4*std::pow(rpXi,2)-std::pow(s,2));
+    double s3 =std::sqrt(2*std::pow(rpXi,2)-std::pow(s,2));
     //cout << "s3 = " << s3 << std::endl;
     double m=par[2]; //=mp
     double m3 =par[3]; //=mXi
