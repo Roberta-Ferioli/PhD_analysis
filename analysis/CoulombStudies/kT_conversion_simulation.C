@@ -19,12 +19,108 @@
 #include "TStyle.h"
 #include "TMath.h"
 #include "TRandom3.h"
+#include "TLorentzVector.h"
 
 // Levy-Tsallis, pT in GeV/c. Parameters: [0] = dN/dy, [1] = n, [2] = C (GeV/c)
 //   d2N/(dpT dy) = dN/dy * pT * (n-1)(n-2) / [nC (nC + m0 (n-2))] * (1 + (mT - m0)/(nC))^(-n)
 // The input spectra are 1/Nev * 1/(2 pi pT) d2N/(dpT dy), so the fit uses the
 // form divided by 2 pi pT and the sampling uses d2N/(dpT dy).
 static const double kMassPion_GeV = 0.13957039;
+
+// q_ij^2 Negative Minkowski metric, q_ij^2 = -(p_i - p_j)^2
+double Q2_pair(const TLorentzVector &pi, const TLorentzVector &pj)
+{
+    TLorentzVector P = pi + pj;
+    TLorentzVector d = pi - pj;
+    TLorentzVector q = d - (d.Dot(P) / P.Dot(P)) * P;
+    return q.Dot(q);
+}
+
+
+double ComputeQ3(const TLorentzVector &p1, const TLorentzVector &p2, const TLorentzVector &p3)
+{
+    double s = -(Q2_pair(p1, p2) + Q2_pair(p2, p3) + Q2_pair(p3, p1));
+    return std::sqrt(std::max(0., s));
+}
+
+
+void DistributionForEachInterval(TH2F* h_KT3_kt,TFile* outputFile,TString ChargeCombo ="Mixed",TString ktval ="kt12") // y: KT3, x: kT12, kT23, kT13
+{
+    std::vector<double> kT12_bins = {0.2,0.3,0.4,0.5,0.6,0.7,0.8};
+    double probs[2] = {0.16,0.84};
+    double quantiles[2] = {0.,0.};
+
+    TGraphAsymmErrors* g_KT3_kt12_mode = new TGraphAsymmErrors();
+    g_KT3_kt12_mode->SetName(Form("g_KT3_kt_mode_%s_%s", ChargeCombo.Data(), ktval.Data()));
+    g_KT3_kt12_mode->SetTitle("Mode of k_{T,3} for each k_{T,12} interval; k_{T,12} (GeV/c); mode of k_{T,3} (GeV/c)");
+    g_KT3_kt12_mode->SetMarkerStyle(20);
+    g_KT3_kt12_mode->SetMarkerColor(kBlue);
+    g_KT3_kt12_mode->SetLineColor(kBlue);
+
+    TGraphErrors* g_KT3_kt12_mean = new TGraphErrors();
+    g_KT3_kt12_mean->SetName(Form("g_KT3_kt_mean_%s_%s", ChargeCombo.Data(), ktval.Data()));
+    g_KT3_kt12_mean->SetTitle("Mean of k_{T,3} for each k_{T,12} interval; k_{T,12} (GeV/c); mean of k_{T,3} (GeV/c)");
+    g_KT3_kt12_mean->SetMarkerStyle(21);
+    g_KT3_kt12_mean->SetMarkerColor(kRed);
+    g_KT3_kt12_mean->SetLineColor(kRed);
+
+    outputFile->cd();
+
+    for(int i_bin = 0; i_bin < kT12_bins.size()-1; i_bin++)
+    {
+        double kT12_min = kT12_bins[i_bin];
+        double kT12_max = kT12_bins[i_bin+1];
+
+        TH1F* h_KT3_kt12 = (TH1F*)h_KT3_kt->ProjectionY(Form("h_KT3_kt%s_%.2f_%.2f_ChargeSyst=%s",ktval.Data(),kT12_min,kT12_max,ChargeCombo.Data()),h_KT3_kt->GetXaxis()->FindBin(kT12_min),h_KT3_kt->GetXaxis()->FindBin(kT12_max));
+
+        double mode = h_KT3_kt12->GetBinCenter(h_KT3_kt12->GetMaximumBin());
+        h_KT3_kt12->GetQuantiles(2, quantiles, probs);
+        double q16 = quantiles[0];
+        double q84 = quantiles[1];
+
+
+        g_KT3_kt12_mode->SetPoint(i_bin, (kT12_min + kT12_max) / 2, mode);
+        g_KT3_kt12_mode->SetPointError(i_bin, (kT12_max - kT12_min) / 2, (kT12_max - kT12_min) / 2, mode - q16, q84 - mode);
+
+        g_KT3_kt12_mean->SetPoint(i_bin, (kT12_min + kT12_max) / 2, h_KT3_kt12->GetMean());
+        g_KT3_kt12_mean->SetPointError(i_bin, (kT12_max - kT12_min) / 2, h_KT3_kt12->GetRMS());
+
+        h_KT3_kt12->SetTitle(Form("k_{T,3} distribution for %.2f < k_{T,12} < %.2f",kT12_min,kT12_max));
+        h_KT3_kt12->GetXaxis()->SetTitle("k_{T,3} (GeV/c)");
+        h_KT3_kt12->GetYaxis()->SetTitle("Counts");
+
+        h_KT3_kt12->Write();
+
+      
+
+        std::cout << "For kT2b = " << ktval <<"System=" << ChargeCombo << " in [" << kT12_min << "," << kT12_max << "] the mode of kT3 is " << mode << " and the quantiles are " << q16 << " and " << q84 << std::endl;
+    }
+    TCanvas* c_KT3_kt12 = new TCanvas(Form("c_KT3_kt%s_%s",ktval.Data(),ChargeCombo.Data()),Form("c_KT3_kt%s_%s",ktval.Data(),ChargeCombo.Data()),900,700);
+    c_KT3_kt12->cd();
+    g_KT3_kt12_mode->Draw("AP");
+    g_KT3_kt12_mean->Draw("P SAME");
+    TLegend* leg_KT3_kt12 = new TLegend(0.45,0.62,0.88,0.88);
+    leg_KT3_kt12->AddEntry(g_KT3_kt12_mode,"Mode of k_{T,3}","p");
+    leg_KT3_kt12->AddEntry(g_KT3_kt12_mean,"Mean of k_{T,3}","p");
+    leg_KT3_kt12->Draw();
+    c_KT3_kt12->Write();
+}
+
+void FixHist_pTNormalization(TH1F* hist,TFile *outputFile)
+{
+    for (int i_bin = 1; i_bin <= hist->GetNbinsX(); i_bin++)
+    {
+        double binContent = hist->GetBinContent(i_bin);
+        double pt_val= hist->GetBinCenter(i_bin);
+        hist->SetBinContent(i_bin, binContent * 2 * TMath::Pi() * pt_val);
+        hist->SetBinError(i_bin, hist->GetBinError(i_bin) * 2 * TMath::Pi() * pt_val);
+    }
+    outputFile->cd();
+    TString histName = hist->GetName();
+    hist->Write(Form("pT_Normalized_%s",histName.Data()));
+}
+
+
 
 TString LevyTsallisFormula(bool forSampling)
 {
@@ -34,6 +130,8 @@ TString LevyTsallisFormula(bool forSampling)
     if (forSampling) return TString("[0]*x*") + core;
     return TString("[0]*") + core + TString("/(2*TMath::Pi())");
 }
+
+
 
 TF1 *FitLevyTsallis(TH1F *h, const char *name)
 {
@@ -67,6 +165,7 @@ TF1 *FitLevyTsallis(TH1F *h, const char *name)
     return f;
 }
 
+
 // d2N/(dpT dy) with the fitted parameters, used to sample pT.
 // The range is the one of the fit function: from 0 to the end of the data.
 TF1 *MakeSamplingFunction(TF1 *fFit, const char *name)
@@ -78,11 +177,13 @@ TF1 *MakeSamplingFunction(TF1 *fFit, const char *name)
     return f;
 }
 
+
+
 void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
                                  TFile *outputFile, TString chargeType = "MixedCharge",
-                                 Long64_t number_of_events = 1000000)
+                                 Long64_t number_of_events = 1000000, bool doQA = false)
 {
-    const int kBins = 200;
+    const int kBins = 100;
     const double kMax = 1.; // GeV/c
 
     outputFile->cd();
@@ -90,6 +191,11 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
     TH1F *h_kT_3B = new TH1F(Form("h_kT3_%s", chargeType.Data()),
                              Form("k_{T,3} (%s);k_{T,3} (GeV/c);Counts", chargeType.Data()),
                              kBins, 0, kMax);
+
+    TH1F *h_Q3_Tot = new TH1F(Form("h_Q3_Tot_%s", chargeType.Data()),Form("Q_{3,Tot} (%s);Q_{3,Tot} (GeV/c);Counts", chargeType.Data()),kBins, 0, kMax);
+    TH1F *h_Q3_FirstBin = new TH1F(Form("h_FirstBin_%s", chargeType.Data()),Form("Q_{3,FirstBin} (%s);Q_{3,FirstBin} (GeV/c);Counts", chargeType.Data()),kBins, 0, kMax);
+    TH1F *h_Q3_SecondBin = new TH1F(Form("h_SecondBin_%s", chargeType.Data()),Form("Q_{3,SecondBin} (%s);Q_{3,SecondBin} (GeV/c);Counts", chargeType.Data()),kBins, 0, kMax);
+
     TH2F *h_kT_3B_vs_kT12 = new TH2F(Form("h_kT3_vs_kT12_%s", chargeType.Data()),
                                      Form("k_{T,3} vs k_{T,12} (%s);k_{T,12} (GeV/c);k_{T,3} (GeV/c)", chargeType.Data()),
                                      kBins, 0, kMax, kBins, 0, kMax);
@@ -99,6 +205,17 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
     TH2F *h_kT_3B_vs_kT13 = new TH2F(Form("h_kT3_vs_kT13_%s", chargeType.Data()),
                                      Form("k_{T,3} vs k_{T,13} (%s);k_{T,13} (GeV/c);k_{T,3} (GeV/c)", chargeType.Data()),
                                      kBins, 0, kMax, kBins, 0, kMax);
+
+
+    TH2F *hPalla12_23 = new TH2F(Form("hPalla12_%s", chargeType.Data()), Form("hPalla12 (%s);k_{T,12} (GeV/c);k_{T,23} (GeV/c)", chargeType.Data()), kBins, 0, kMax, kBins, 0, kMax);
+    TH2F *hPalla23_13 = new TH2F(Form("hPalla23_%s", chargeType.Data()), Form("hPalla23 (%s);k_{T,23} (GeV/c);k_{T,13} (GeV/c)", chargeType.Data()), kBins, 0, kMax, kBins, 0, kMax);
+    TH2F *hPalla13_12 = new TH2F(Form("hPalla13_%s", chargeType.Data()), Form("hPalla13 (%s);k_{T,13} (GeV/c);k_{T,12} (GeV/c)", chargeType.Data()), kBins, 0, kMax, kBins, 0, kMax);
+
+    TH2F *hPalla12_23_secondBin = new TH2F(Form("hPalla12_secondBin_%s", chargeType.Data()), Form("hPalla12_secondBin (%s);k_{T,12} (GeV/c);k_{T,23} (GeV/c)", chargeType.Data()), kBins, 0, kMax, kBins, 0, kMax);
+    TH2F *hPalla23_13_secondBin = new TH2F(Form("hPalla23_secondBin_%s", chargeType.Data()), Form("hPalla23_secondBin (%s);k_{T,23} (GeV/c);k_{T,13} (GeV/c)", chargeType.Data()), kBins, 0, kMax, kBins, 0, kMax);
+    TH2F *hPalla13_12_secondBin = new TH2F(Form("hPalla13_secondBin_%s", chargeType.Data()), Form("hPalla13_secondBin (%s);k_{T,13} (GeV/c);k_{T,12} (GeV/c)", chargeType.Data()), kBins, 0, kMax, kBins, 0, kMax);
+
+
 
     h_kT_3B_vs_kT12->GetZaxis()->SetTitle("Counts");
     h_kT_3B_vs_kT23->GetZaxis()->SetTitle("Counts");
@@ -137,11 +254,25 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
         double phi2 = rng.Uniform(0., 2. * TMath::Pi());
         double phi3 = rng.Uniform(0., 2. * TMath::Pi());
 
-        h_phi1->Fill(phi1);
-        h_cos_phi1->Fill(cos(phi1));
-        h_sin_phi1->Fill(sin(phi1));
+        if(doQA)
+        {
+            h_phi1->Fill(phi1);
+            h_cos_phi1->Fill(cos(phi1));
+            h_sin_phi1->Fill(sin(phi1));
+            hP_T_campionate->Fill(pt1);
+        }
 
-        hP_T_campionate->Fill(pt1);
+        double y1 = rng.Uniform(-0.5, 0.5); //rapidity
+        double y2 = rng.Uniform(-0.5, 0.5);
+        double y3 = rng.Uniform(-0.5, 0.5);
+
+        double mt1=sqrt(pt1 * pt1 + kMassPion_GeV * kMassPion_GeV);
+        double mt2=sqrt(pt2 * pt2 + kMassPion_GeV * kMassPion_GeV);
+        double mt3=sqrt(pt3 * pt3 + kMassPion_GeV * kMassPion_GeV);
+
+        double pz1=mt1 * sinh(y1);
+        double pz2=mt2 * sinh(y2);
+        double pz3=mt3 * sinh(y3);
 
         double px1 = pt1 * cos(phi1);
         double py1 = pt1 * sin(phi1);
@@ -149,6 +280,13 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
         double py2 = pt2 * sin(phi2);
         double px3 = pt3 * cos(phi3);
         double py3 = pt3 * sin(phi3);
+
+        TLorentzVector p1(px1, py1, pz1, mt1*cosh(y1));
+        TLorentzVector p2(px2, py2, pz2, mt2*cosh(y2));
+        TLorentzVector p3(px3, py3, pz3, mt3*cosh(y3));
+
+        double Q3_Tot = ComputeQ3(p1, p2, p3);
+        h_Q3_Tot->Fill(Q3_Tot);
 
         double k_T = sqrt((px1 + px2 + px3) * (px1 + px2 + px3) + (py1 + py2 + py3) * (py1 + py2 + py3)) / 3.;
         double k_t12 = sqrt((px1 + px2) * (px1 + px2) + (py1 + py2) * (py1 + py2)) / 2.;
@@ -160,40 +298,76 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
         h_kT_3B_vs_kT23->Fill(k_t23, k_T);
         h_kT_3B_vs_kT13->Fill(k_t13, k_T);
 
-        h_kT12->Fill(k_t12);
-        h_kT23->Fill(k_t23);
-        h_kT13->Fill(k_t13);
+        if(0.16 <= k_T && k_T <= 0.3)
+        {
+            hPalla12_23->Fill(k_t12, k_t23);
+            hPalla23_13->Fill(k_t23, k_t13);
+            hPalla13_12->Fill(k_t13, k_t12);
+            h_Q3_FirstBin->Fill(Q3_Tot);
+        }
 
-        h_px->Fill(px1);
-        h_py->Fill(py1);
-        totPx->Fill(px1 + px2 + px3);
-        TotPx2b->Fill(px1 + px2);
+        if(0.3 < k_T && k_T <= 1)
+        {
+            hPalla12_23_secondBin->Fill(k_t12, k_t23);
+            hPalla23_13_secondBin->Fill(k_t23, k_t13);
+            hPalla13_12_secondBin->Fill(k_t13, k_t12);
+            h_Q3_SecondBin->Fill(Q3_Tot);
+        }
 
-        Py_2->Fill((py1 + py2) * (py1 + py2));
-        Px_2->Fill((px1 + px2) * (px1 + px2));
-        Pt_2->Fill((px1 + px2) * (px1 + px2) + (py1 + py2) * (py1 + py2));
+        if(doQA)
+        {
+            h_px->Fill(px1);
+            h_py->Fill(py1);
+            totPx->Fill(px1 + px2 + px3);
+            TotPx2b->Fill(px1 + px2);
+
+            Py_2->Fill((py1 + py2) * (py1 + py2));
+            Px_2->Fill((px1 + px2) * (px1 + px2));
+            Pt_2->Fill((px1 + px2) * (px1 + px2) + (py1 + py2) * (py1 + py2));
+        }
     }
 
     outputFile->cd();
+
+    DistributionForEachInterval(h_kT_3B_vs_kT12,outputFile,chargeType,"kt12");
+    DistributionForEachInterval(h_kT_3B_vs_kT23,outputFile,chargeType,"kt23");
+    DistributionForEachInterval(h_kT_3B_vs_kT13,outputFile,chargeType,"kt13");
+
     h_kT_3B->Write();
     h_kT_3B_vs_kT12->Write();
     h_kT_3B_vs_kT23->Write();
     h_kT_3B_vs_kT13->Write();
-    h_px->Write();
-    h_py->Write();
-    h_phi1->Write();
-    h_cos_phi1->Write();
-    h_sin_phi1->Write();
-    totPx->Write();
-    TotPx2b->Write();
-    Px_2->Write();
-    Py_2->Write();
-    Pt_2->Write();
+
+    if(doQA)
+    {
+        h_px->Write();
+        h_py->Write();
+        h_phi1->Write();
+        h_cos_phi1->Write();
+        h_sin_phi1->Write();
+        totPx->Write();
+        TotPx2b->Write();
+        Px_2->Write();
+        Py_2->Write();
+        Pt_2->Write();
+        hP_T_campionate->Write();
+    }
+
     h_kT12->Write();
     h_kT23->Write();
     h_kT13->Write();
-    hP_T_campionate->Write();
+    hPalla12_23->Write();
+    hPalla23_13->Write();
+    hPalla13_12->Write();
+    h_Q3_FirstBin->Write();
+    h_Q3_Tot->Write();
+    h_Q3_SecondBin->Write();
+    hPalla12_23_secondBin->Write();
+    hPalla23_13_secondBin->Write();
+    hPalla13_12_secondBin->Write();
 }
+
+
 
 void kT_conversion_simulation()
 {
@@ -243,7 +417,7 @@ void kT_conversion_simulation()
     // output file
     TString outDir = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies";
     gSystem->mkdir(outDir.Data(), kTRUE);
-    TString outName = outDir + "/kT-KT_simulation3.root";
+    TString outName = outDir + "/kT-KT_simulationIntResults_Q3.root";
     TFile *f_output = TFile::Open(outName.Data(), "RECREATE");
     if (!f_output || f_output->IsZombie())
     {
@@ -318,8 +492,8 @@ void kT_conversion_simulation()
     TF1 *f_pT_piPlus = MakeSamplingFunction(f_fit_piPlus, "f_pT_piPlus");
     TF1 *f_pT_piMinus = MakeSamplingFunction(f_fit_piMinus, "f_pT_piMinus");
 
-    ThreeParticle_kT_conversion(rng, f_pT_piPlus, f_pT_piMinus, f_output, "MixedCharge", number_of_events);
-    ThreeParticle_kT_conversion(rng, f_pT_piPlus, f_pT_piPlus, f_output, "SameCharge", number_of_events);
+    ThreeParticle_kT_conversion(rng, f_pT_piPlus, f_pT_piMinus, f_output, "MixedCharge", number_of_events,false);
+    ThreeParticle_kT_conversion(rng, f_pT_piPlus, f_pT_piPlus, f_output, "SameCharge", number_of_events,false);
 
     f_output->Close();
 }
