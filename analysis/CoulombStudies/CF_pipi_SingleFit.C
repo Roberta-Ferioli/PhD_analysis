@@ -31,6 +31,7 @@
 #include "TGraphErrors.h"
 
 TH2F* hWF_SC = nullptr;
+TH2F* hWF_MC = nullptr;
 
 
 double GaussSource(double r, double r0)
@@ -63,7 +64,7 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
 
 void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 3 Gauss and fit them
 {
-    double LamParGen= 0.8;
+    double LamParGen= 0.84*0.93;
     double fracResCut= 0.122;
     LamParGen = LamParGen*(1-fracResCut)*(1-fracResCut); // lambda flat value
     //double lParFlat=1. -LamParGen; // lambda flat value
@@ -76,11 +77,20 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
     TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
     hWF_SC = h_WF_sc; // assign to global variable for use in the fit function
+
+    TFile *InputFileWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","read");
+    TH2F *h_WF_mc = (TH2F*)InputFileWF_MC -> Get("hWFpipi"); 
+    hWF_MC = h_WF_mc; // assign to global variable for use in the fit function
+
     TFile *InputDataFile = new TFile("/home/feriorob/data/CoulombStudies/pipiRun1data.root","read");
 
     TH1F *hData_qinv_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1");  //table 1= same charge
     TH1F *hSystErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e2");
     TH1F *hStatErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e1");
+
+    TH1F *hData_qinv_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1");  //table 1= same charge
+    TH1F *hSystErrData_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e2");
+    TH1F *hStatErrData_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e1");
 
         //put errors on bin contents
     for (int idexBin=1; idexBin<=hData_qinv_SC->GetNbinsX(); idexBin++){ 
@@ -89,13 +99,27 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
         double totalErr = sqrt(systErr*systErr + statErr*statErr);
         hData_qinv_SC->SetBinError(idexBin, totalErr);
     }
+
+    for (int idexBin=1; idexBin<=hData_qinv_MC->GetNbinsX(); idexBin++){ 
+        double systErr = hSystErrData_MC->GetBinContent(idexBin);
+        double statErr = hStatErrData_MC->GetBinContent(idexBin);
+        double totalErr = sqrt(systErr*systErr + statErr*statErr);
+        hData_qinv_MC->SetBinError(idexBin, totalErr);
+    }
+
     TH1F *hData_SC = new TH1F("hData","hData",hData_qinv_SC->GetNbinsX(),hData_qinv_SC->GetXaxis()->GetXmin()*1000./2.,hData_qinv_SC->GetXaxis()->GetXmax()*1000./2.);
     for (int idexBin=1; idexBin<=hData_qinv_SC->GetNbinsX(); idexBin++){
        hData_SC->SetBinContent(idexBin,hData_qinv_SC->GetBinContent(idexBin));
        hData_SC->SetBinError(idexBin,hData_qinv_SC->GetBinError(idexBin));
     }
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFit_SC_SingleGauss.root", "RECREATE");
+    TH1F *hData_MC = new TH1F("hData","hData",hData_qinv_MC->GetNbinsX(),hData_qinv_MC->GetXaxis()->GetXmin()*1000./2.,hData_qinv_MC->GetXaxis()->GetXmax()*1000./2.);
+    for (int idexBin=1; idexBin<=hData_qinv_MC->GetNbinsX(); idexBin++){
+       hData_MC->SetBinContent(idexBin,hData_qinv_MC->GetBinContent(idexBin));
+       hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
+    }
+
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFit_Sc_NewOctober.root", "RECREATE");
 
     TF1* fit_pipi_SC = new TF1(
         "fit_pipi_SC",
@@ -177,6 +201,65 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
         }
     }
 
+        TF1* fit_pipi_MC = new TF1(
+        "fit_pipi_MC",
+        [](double* x, double* par)
+        {
+            double k = x[0]; 
+            double baseline = par[0];
+            double p_val    = par[1];
+            double r_p      = par[2];
+            double r_r      = par[3];
+            double lambdaFlat = par[4];
+            double r_pr = sqrt((r_p*r_p + r_r*r_r)/2.); // effective radius for the mixed pairs
+
+            double CF_p  = GetCorrFunc(k,r_p,hWF_SC);
+            double CF_r  = GetCorrFunc(k,r_r,hWF_SC);
+            double CF_pr = GetCorrFunc(k,r_pr,hWF_SC);
+            //return baseline * ((1. - LFlatVal) * ( p_val*p_val*CF_p + 2.*p_val*(1-p_val)*CF_pr + (1-p_val)*(1-p_val)*CF_r ) + LFlatVal); // source is sum of 3 gauss, possible to separate the integral in 3 different CF
+            return baseline * ((1. - lambdaFlat) * ( p_val*p_val*CF_p + 2.*p_val*(1-p_val)*CF_pr + (1-p_val)*(1-p_val)*CF_r ) + lambdaFlat); // source is sum of 3 gauss, possible to separate the integral in 3 different CF
+        },
+        0.,
+        hData_MC->GetXaxis()->GetXmax(),
+        5
+    );
+
+    fit_pipi_MC->SetParLimits(0, 0.99, 1.01);  // Norm
+    fit_pipi_MC->SetParLimits(1, p_val_min, p_val_max);  // p
+    //fit_pipi_MC->FixParameter(1, p_val);  // p
+    //fit_pipi_MC->FixParameter(0, 1.);  // p
+    //fit_pipi_MC->FixParameter(2, 6.);      // r_p
+    fit_pipi_MC->SetParLimits(2, 3., 9.);      // r_p
+    //fit_pipi_MC->SetParLimits(2, 6, 7.);      // r_p
+    fit_pipi_MC->SetParLimits(3, 11., 17.);    // r_r
+    //fit_pipi_MC->FixParameter(3, 14.74);    // r_r
+    fit_pipi_MC->FixParameter(4, lParFlat);  // lambdaFlat
+
+    // -------------------- the actual fit --------------------
+    TFitResultPtr fitResultMC = hData_MC->Fit(fit_pipi_MC, "MRNS", "", 0., hData_MC->GetXaxis()->GetXmax());
+
+    std::cout << "Fit status: " << fitResultMC->Status() << " (0 = OK)" << std::endl;
+
+    double chi2MC = fit_pipi_MC->GetChisquare();
+    int    ndfMC  = fit_pipi_MC->GetNDF();
+    std::cout << "Chi2 = " << chi2MC << std::endl;
+    std::cout << "NDF  = " << ndfMC  << std::endl;
+    std::cout << "Chi2/NDF = " << (ndfMC > 0 ? chi2MC/ndfMC : -1.) << std::endl;
+
+    double norm_MC   = fit_pipi_MC->GetParameter(0);
+    double p_MC      = fit_pipi_MC->GetParameter(1);
+    double rp_MC     = fit_pipi_MC->GetParameter(2);
+    double rr_MC     = fit_pipi_MC->GetParameter(3);
+    double lambda_MC = fit_pipi_MC->GetParameter(4);
+    double rpr_MC    = sqrt((rp_MC*rp_MC + rr_MC*rr_MC)/2.);
+
+    std::cout << "Norm       = " << norm_MC   << " +/- " << fit_pipi_MC->GetParError(0) << std::endl;
+    std::cout << "p_val      = " << p_MC      << " +/- " << fit_pipi_MC->GetParError(1) << std::endl;
+    std::cout << "r_p        = " << rp_MC     << " +/- " << fit_pipi_MC->GetParError(2) << std::endl;
+    std::cout << "r_r        = " << rr_MC     << " +/- " << fit_pipi_MC->GetParError(3) << std::endl;
+    std::cout << "r_pr       = " << rpr_MC    << std::endl;
+    std::cout << "lambdaFlat = " << lambda_MC << " +/- " << fit_pipi_MC->GetParError(4) << std::endl;
+
     // --------------------single gaussian source function for comparison--------------------
     TF1* fSingleGauss_SC = new TF1("SC_fSingleGauss",
         [=](double* x, double* par){
@@ -200,18 +283,8 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
         fSingleGauss_SC->SetParLimits(1, 3., 16.);     // r_single
         fSingleGauss_SC->FixParameter(2, lParFlat_singleGauss);  // lambdaFlat
 
-        TFitResultPtr fitResultSingle = hData_SC->Fit(fSingleGauss_SC, "MRNS", "", 0., hData_SC->GetXaxis()->GetXmax());
-        std::cout << "Fit status (single gauss): " << fitResultSingle->Status() << " (0 = OK)" << std::endl;
-
-        std::cout << "Single Gaussian Fit Results:" << std::endl;
-        std::cout << "Baseline = " << fSingleGauss_SC->GetParameter(0) << " +/- " << fSingleGauss_SC->GetParError(0) << std::endl;
-        std::cout << "r_single = " << fSingleGauss_SC->GetParameter(1) << " +/- " << fSingleGauss_SC->GetParError(1) << std::endl;
-        std::cout << "lambdaFlat = " << fSingleGauss_SC->GetParameter(2) << " +/- " << fSingleGauss_SC->GetParError(2) << std::endl;
-        std::cout << "Chi2/NDF (single gauss) = " << fSingleGauss_SC->GetChisquare() / fSingleGauss_SC->GetNDF() << std::endl;
-
-        double r_single= fSingleGauss_SC->GetParameter(1);
-        double flat_single= fSingleGauss_SC->GetParameter(2);
-
+        //TFitResultPtr fitResultSingle = hData_SC->Fit(fSingleGauss_SC, "MRNS", "", 0., hData_SC->GetXaxis()->GetXmax());
+        
     // -------------------- decomposed components (weighted) --------------------
     TF1* fPrim_SC = new TF1("SC_fPrim",
         [=](double* x, double*) {
@@ -308,6 +381,25 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
     legend_SC->Draw();
     cFitData->Write();
 
+
+    TCanvas *cFitData_MC = new TCanvas("cFitData_MC","cFitData_MC",800,600);
+    cFitData_MC->cd();
+    gPad->DrawFrame(0., 0., hData_MC->GetXaxis()->GetXmax(), 5., "Fit of CF for #pi^{-}#pi^{+} #oplus #pi^{+}#pi^{-} (MC); k* (MeV/c); C(k*)");
+
+    SetHistInfo(hData_MC, kBlack, 20, 1.0, "Data #pi^{-}#pi^{+} #oplus #pi^{+}#pi^{-}", "k* (MeV/c)", "C(k*)", 1);
+    hData_MC->Draw("E same");
+
+    SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
+    fit_pipi_MC->Draw("L same");
+
+    TLegend *legend_MC = new TLegend(0.6, 0.65, 0.9, 0.9);
+    legend_MC->AddEntry(hData_MC, "Data #pi^{-}#pi^{+} #oplus #pi^{+}#pi^{-}", "lep");
+    legend_MC->AddEntry(fit_pipi_MC, "Fit with CF", "l");
+    legend_MC->SetBorderSize(0);
+    legend_MC->Draw();
+    cFitData_MC->Write();
+
+
     // -------------------- canvas: fit + data (no-weight components) --------------------
     TCanvas *cFitData_noWeight = new TCanvas("cFitData_SC_noWeight","cFitData_SC_noWeight",800,600);
     cFitData_noWeight->cd();
@@ -362,7 +454,7 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
     legendSource->Draw();
     cCanvasSource_SC->Write();
 
-    TCanvas *cSingleGaussSourceFit = new TCanvas("cSingleGaussSourceFit_SC","cSingleGaussSourceFit_SC",800,600);
+    /*TCanvas *cSingleGaussSourceFit = new TCanvas("cSingleGaussSourceFit_SC","cSingleGaussSourceFit_SC",800,600);
     cSingleGaussSourceFit->cd();
     gPad->DrawFrame(0., 0., 100., 0.25, "Single Gaussian Source Fit for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; r (fm); S(r)");
     SetTF1info(fSingleGauss_SC, kRed, 20, 1.0, "Single Gaussian Fit", "r (fm)", "S(r)", 1);
@@ -383,7 +475,7 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
     legendSingleGauss->AddEntry(line_single_baseline, "Baseline", "l");
     legendSingleGauss->SetBorderSize(0);
     legendSingleGauss->Draw();
-    cSingleGaussSourceFit->Write();
+    cSingleGaussSourceFit->Write();*/
 
 
     std::cout << "Done. Saving output file..." << std::endl;

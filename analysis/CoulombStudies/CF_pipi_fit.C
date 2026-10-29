@@ -67,10 +67,6 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
 void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gauss and fit them
 {
     bool CombinedFit = true; // if true use same parameters for both, if false fit with indipendent parameters
-    double frac_res_higher5fm = 0.12; // fraction of pions from resonances with c*tau > 5 fm, from MC
-    //double lParGen = LambdaParameters_pipi::LambdaPar_pipi_Gen*(1-frac_res_higher5fm)*(1-frac_res_higher5fm);
-    double lParGen=0.8;
-    double lParFlat = 1-lParGen;
 
     TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
@@ -80,17 +76,29 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
     TH2F *h_WF_mc = (TH2F*)InputFileWF_MC -> Get("hWFpipi"); 
     hWF_MC = h_WF_mc; 
 
+
+    TFile *inputPurity = new TFile("/home/feriorob/coulomb3b/data/pair_purities.root","read");
+    TF1 *fPuritySC = (TF1*)inputPurity->Get("fPairPurity_kT1"); //AAAA
+
+    TFile *inputPrimaryFraction = new TFile("/home/feriorob/coulomb3b/data/pair_frac.root","read");
+    TGraph *gFractionSC = (TGraph*)inputPrimaryFraction->Get("gPairFrac_sc");
+    TGraph *gFractionMC = (TGraph*)inputPrimaryFraction->Get("gPairFrac_oc");
+
+    TFile *inputPrim_ResoFile = new TFile("/home/feriorob/data/CoulombStudies/PairFractions.root","read");
+    TH1F *hPrim_SC = (TH1F*)inputPrim_ResoFile->Get("sc/kT200_300MeV/hFracPrimordial"); //AAAA
+    TH1F *hPrim__MC = (TH1F*)inputPrim_ResoFile->Get("oc/kT200_300MeV/hFracPrimordial"); //AAAA
+    TH1F *hReso_SC = (TH1F*)inputPrim_ResoFile->Get("sc/kT200_300MeV/hFracFromLongLivedReso"); //AAAA
+    TH1F *hReso_MC = (TH1F*)inputPrim_ResoFile->Get("oc/kT200_300MeV/hFracFromLongLivedReso"); //AAAA
+
     TFile *InputDataFile = new TFile("/home/feriorob/data/CoulombStudies/pipiRun1data.root","read");
 
     TFile *InputTerminatorSourceFile = new TFile("/home/feriorob/data/CoulombStudies/Source_terminator.root","read");
 
-    TFile *InputKorviserSourceFile = new TFile("/home/feriorob/data/CoulombStudies/SourceFunction_RSM_totalAmount_0_61_mEff_1_12_cTauEff_1_50_for_pipi.root","read");
-
-    TH1F *hData_qinv_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1");  //table 1= same charge
+    TH1F *hData_qinv_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1");  //table 1= same charge AAAA
     TH1F *hSystErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e2");
     TH1F *hStatErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e1");
 
-    TH1F *hData_qinv_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1");  // table 2 = opposite charge
+    TH1F *hData_qinv_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1");  // table 2 = opposite charge AAAA
     TH1F *hSystErrData_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e2");
     TH1F *hStatErrData_MC = (TH1F*)InputDataFile -> Get("Table 2/Hist1D_y1_e1");
 
@@ -114,24 +122,6 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
     std::cout<<"Terminator source integral: "<<hTerminatorSource->Integral("width")<<std::endl;
 
 
-    TGraph *gKorviserSource_3p0 = (TGraph*)InputKorviserSourceFile -> Get("grCATS_WithReso_GaussR_3p0_Bintest");
-    TH1F *hKorviserSource_3p0 = GraphToHist(gKorviserSource_3p0, "hKorviserSource_3p0");
-    NormalizeHist(hKorviserSource_3p0, hKorviserSource_3p0->GetXaxis()->GetXmin(), hKorviserSource_3p0->GetXaxis()->GetXmax());
-
-    std::cout<<"Korviser source 3p0 integral: "<<hKorviserSource_3p0->Integral("width")<<std::endl;
-
-    TGraph *gKorviserSource_5p0 = (TGraph*)InputKorviserSourceFile -> Get("grCATS_WithReso_GaussR_5p0_Bin0");
-    TH1F *hKorviserSource_5p0 = GraphToHist(gKorviserSource_5p0, "hKorviserSource_5p0");
-    NormalizeHist(hKorviserSource_5p0, hKorviserSource_5p0->GetXaxis()->GetXmin(), hKorviserSource_5p0->GetXaxis()->GetXmax());
-
-    std::cout<<"Korviser source 5p0 integral: "<<hKorviserSource_5p0->Integral("width")<<std::endl;
-
-    TGraph *gKorviserSource_8p5 = (TGraph*)InputKorviserSourceFile -> Get("grCATS_WithReso_GaussR_8p5_Bin1");
-    TH1F *hKorviserSource_8p5 = GraphToHist(gKorviserSource_8p5, "hKorviserSource_8p5");
-    NormalizeHist(hKorviserSource_8p5, hKorviserSource_8p5->GetXaxis()->GetXmin(), hKorviserSource_8p5->GetXaxis()->GetXmax());
-
-    std::cout<<"Korviser source 8p5 integral: "<<hKorviserSource_8p5->Integral("width")<<std::endl;
-
     // Convert the qinv histograms to k* histograms (k* = qinv/2) and from GeV to MeV for consinstency with the WF histograms
     TH1F *hData_SC = new TH1F("hData","hData",hData_qinv_SC->GetNbinsX(),hData_qinv_SC->GetXaxis()->GetXmin()*1000./2.,hData_qinv_SC->GetXaxis()->GetXmax()*1000./2.);
     for (int idexBin=1; idexBin<=hData_qinv_SC->GetNbinsX(); idexBin++){
@@ -144,12 +134,11 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
 
-    TFile *outputFile = new TFile("PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipi_CombinedFit_MaximilianFraction.root", "RECREATE");
+    TFile *outputFile = new TFile("PhD_analysis/analysis/analysis_output_files/CoulomStudies/New_CF_pipi_CombinedFit_Frac_kstar.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};
     //std::vector<double> lambda_variations = {0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2}; //10% variations on lambda parameters
     int nRep=lambda_variations.size();
-    //TH1F* hChi2Map = new TH1F("hChi2Map","Chi2 map for variations of r0 and lambda parameters; r0 (fm); lambda variation",  nRep, 0.795, 1.205); // to store the chi2 values for each variation of r0 and lambda parameters, for the posterior evaluation
 
     double lCoeff=0.;
     double LGenVal=0;
@@ -159,10 +148,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
      
     for(int index_rep=0; index_rep<nRep; index_rep++){
         std::cout<<"Starting repetition "<<index_rep+1<<" out of "<<nRep<<std::endl;
-        lCoeff = lambda_variations[index_rep];
 
-        LFlatVal= lCoeff * lParFlat; //LGen will be 1 - lFlatVal
-        std::cout<<"Lambda flat value: "<<LFlatVal<<std::endl;
 
 
         TF1* fit_pipi_SC = new TF1(
@@ -872,14 +858,9 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         cSourceComaprison->cd();
         cSourceComaprison->DrawFrame(0., 0., 100., 0.25, "Source functions comparison; r (fm); S(r)");
         SetHistInfo(hTerminatorSource, kTeal+1, 20, 1.0, "Terminator Source", "r (fm)", "S(r)", 1);
-        SetHistInfo(hKorviserSource_3p0, kBlue, 20, 1.0, "Max Source 3p0", "r (fm)", "S(r)", 2);
-        SetHistInfo(hKorviserSource_5p0, kBlue+3, 20, 1.0, "Max Source 5p0", "r (fm)", "S(r)", 6);
-        SetHistInfo(hKorviserSource_8p5, kBlue -9, 20, 1.0, "Max Source 8p5", "r (fm)", "S(r)", 9);
 
         hTerminatorSource->Draw("L same");
-        hKorviserSource_3p0->Draw("L same");
-        hKorviserSource_5p0->Draw("L same");
-        hKorviserSource_8p5->Draw("L same");
+
         TH1F* totalMCsourceHist = TF1ToHist(TotalSource_MC, hTerminatorSource, "totalMCsourceHist");
         NormalizeHist(totalMCsourceHist,totalMCsourceHist->GetXaxis()->GetXmin(),totalMCsourceHist->GetXaxis()->GetXmax());
         SetHistInfo(totalMCsourceHist, kOrange +7, 20, 1.0, "Total MC Source", "r (fm)", "S(r)", 1);
@@ -888,9 +869,6 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         TLegend *legendSourceComparison = new TLegend(0.6, 0.7, 0.9, 0.9);
         legendSourceComparison->AddEntry(hTerminatorSource, "Terminator Source", "l");
         legendSourceComparison->AddEntry(totalMCsourceHist, "Total Source from fit", "l");
-        legendSourceComparison->AddEntry(hKorviserSource_3p0, "Max Source 3p0", "l");
-        legendSourceComparison->AddEntry(hKorviserSource_5p0, "Max Source 5p0", "l");
-        legendSourceComparison->AddEntry(hKorviserSource_8p5, "Max Source 8p5", "l");
         legendSourceComparison->SetBorderSize(0);
         legendSourceComparison->Draw();
         cSourceComaprison->Write();
