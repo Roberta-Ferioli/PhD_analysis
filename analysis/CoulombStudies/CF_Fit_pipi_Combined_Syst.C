@@ -92,9 +92,9 @@ TF1* MakeModel(const TString& name, TH2F* wf, double kmaxHist)
 // Build the k* histogram (k* = qinv/2, GeV -> MeV, as the WF histograms) with total error = stat (+) syst
 TH1F* PrepareData(TFile* f, const char* table, const char* newName)
 {
-    TH1F* h  = (TH1F*)f->Get(Form("%s/Hist1D_y2",    table));
-    TH1F* hs = (TH1F*)f->Get(Form("%s/Hist1D_y2_e2", table));  // syst error
-    TH1F* ht = (TH1F*)f->Get(Form("%s/Hist1D_y2_e1", table));  // stat error
+    TH1F* h  = (TH1F*)f->Get(Form("%s/Hist1D_y1",    table));
+    TH1F* hs = (TH1F*)f->Get(Form("%s/Hist1D_y1_e2", table));  // syst error
+    TH1F* ht = (TH1F*)f->Get(Form("%s/Hist1D_y1_e1", table));  // stat error
     if (!h || !hs || !ht) return nullptr;
     TH1F* out = new TH1F(newName, newName, h->GetNbinsX(),
                          h->GetXaxis()->GetXmin()*1000./2.,
@@ -133,6 +133,9 @@ struct Config {
     double kFitMin = 0.;                            // MeV/c
     double kFitMax = -1.;                           // MeV/c, -1 = no upper cut (histogram maximum)
     FitRes res;
+    double LambdaGenDataVar = 0.;     // lambdagenuine with variation of secondary fraction, from data
+    double LambdaFlatData = 0.;          //lambdaFlat from data    
+
 };
 // Global chi2 = chi2(MC) + chi2(SC) with shared source parameters.
 // Minimizer parameters:
@@ -302,13 +305,22 @@ void DrawBandCanvas(TH1F* h, std::vector<TF1*>& fits, const char* cname, const c
     }
 // diagnostics: maximum band width
     double maxW = 0.;
-    for (int i = 0; i < N; ++i) maxW = std::max(maxW, hi[i]-lo[i]);
-    printf("[%s] maximum band width = %.4f ; Eval(nominal, k=0.5*kmax) = %.4f\n",
-           cname, maxW, fits[0]->Eval(0.5*kmax));
+    double minW = 1e9;
+
+    for (int i = 0; i < N; ++i) {
+        double width = hi[i] - lo[i];
+
+        maxW = std::max(maxW, width);
+        minW = std::min(minW, width);
+}
+
+printf("[%s] min width = %.8f, max width = %.8f\n",
+       cname, minW, maxW);
 // band polygon, clamped to the frame range to avoid clipping problems
     const double yFrameMin = 0., yFrameMax = 5.;
     auto clampY = [&](double y) { return std::min(std::max(y, yFrameMin), yFrameMax); };
     TGraph* gb = new TGraph(2*N);
+    gb->SetName(Form("%s_band", cname));
     for (int i = 0; i < N; ++i) {
         gb->SetPoint(i,   xs[i],      clampY(hi[i]));
         gb->SetPoint(N+i, xs[N-1-i],  clampY(lo[N-1-i]));
@@ -317,12 +329,14 @@ void DrawBandCanvas(TH1F* h, std::vector<TF1*>& fits, const char* cname, const c
     float cr = 0.f, cg = 0.f, cb = 0.f;
     gROOT->GetColor(col)->GetRGB(cr, cg, cb);
     const float w = 0.65f;
-    Int_t fillCol = TColor::GetColor(1.f - (1.f-cr)*(1.f-w), 1.f - (1.f-cg)*(1.f-w), 1.f - (1.f-cb)*(1.f-w));
+    //Int_t fillCol = TColor::GetColor(1.f - (1.f-cr)*(1.f-w), 1.f - (1.f-cg)*(1.f-w), 1.f - (1.f-cb)*(1.f-w));
+    int fillCol = 861;
     gb->SetFillColor(fillCol);
-    gb->SetFillStyle(1001);
+    gb->SetFillStyle(3001);
     gb->SetLineColor(fillCol);
 // ---------------- canvas with two pads: CF on top, pull below ----------------
     TCanvas* c = new TCanvas(cname, cname, 800, 800);
+    c->cd();
     TPad* pad1 = new TPad(Form("%s_p1", cname), "", 0., 0.30, 1., 1.);
     TPad* pad2 = new TPad(Form("%s_p2", cname), "", 0., 0.00, 1., 0.30);
     pad1->SetBottomMargin(0.02);
@@ -335,7 +349,7 @@ void DrawBandCanvas(TH1F* h, std::vector<TF1*>& fits, const char* cname, const c
     fr1->GetXaxis()->SetLabelSize(0.);       // the x axis is shown in the pull pad
     fr1->GetXaxis()->SetTitleSize(0.);
     if (doFill) gb->Draw("F same");
-    fits[0]->SetLineColor(col); fits[0]->SetLineWidth(2); fits[0]->SetLineStyle(1);
+    fits[0]->SetLineColor(fillCol); fits[0]->SetLineWidth(2); fits[0]->SetLineStyle(1);
     fits[0]->Draw("L same");
     h->SetMarkerStyle(20); h->SetMarkerColor(kBlack); h->SetLineColor(kBlack);
     h->Draw("E same");
@@ -408,9 +422,148 @@ void DrawBandCanvas(TH1F* h, std::vector<TF1*>& fits, const char* cname, const c
             ls->SetLineColor(kGray+1); ls->SetLineStyle(1); ls->Draw("same");
         }
     printf("[%s] max |n-sigma| (with band) = %.2f\n", cname, maxAbsPull);
+
+    c->Write();
+}
+
+const int kNComp = 5;
+const char* kCompName[kNComp]  = {"Baseline", "Primary-Primary", "Primary-Resonance", "Resonance-Resonance", "Flat"};
+const int   kCompColor[kNComp] = {kGray+2, kViolet-1, kViolet+9, kViolet-8, kMagenta};
+ 
+// Solid (non transparent) colour = given colour lightened towards white
+Int_t LightColor(int col, float w = 0.65f)
+{
+    float cr = 0.f, cg = 0.f, cb = 0.f;
+    gROOT->GetColor(col)->GetRGB(cr, cg, cb);
+    return TColor::GetColor(1.f - (1.f-cr)*(1.f-w), 1.f - (1.f-cg)*(1.f-w), 1.f - (1.f-cb)*(1.f-w));
+}
+ 
+// Components of the fitted CF at k*, with baseline and weights included:
+//   out[0] = baseline                                  = a + b*k*
+//   out[1] = baseline * (1-lambda) * p^2       * CF_p     (primary-primary)
+//   out[2] = baseline * (1-lambda) * 2p(1-p)   * CF_pr    (primary-resonance)
+//   out[3] = baseline * (1-lambda) * (1-p)^2   * CF_r     (resonance-resonance)
+//   out[4] = baseline * lambda                             (flat)
+// so that out[1] + out[2] + out[3] + out[4] = fit
+void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
+{
+    const double a    = isMC ? r.normMC  : r.normSC;
+    const double b    = isMC ? r.slopeMC : r.slopeSC;
+    const double base = a + b*k;
+    const double p    = r.p;
+    const double lam  = r.lambda;
+    const double rpr  = sqrt((r.rp*r.rp + r.rr*r.rr)/2.);   // effective radius for the mixed pairs
+
+    out[0] = base;
+    out[1] = base*(1.-lam)*p*p*GetCorrFunc(k, r.rp, wf);
+    out[2] = base*(1.-lam)*2.*p*(1.-p)*GetCorrFunc(k, rpr, wf);
+    out[3] = base*(1.-lam)*(1.-p)*(1.-p)*GetCorrFunc(k, r.rr, wf);
+    out[4] = base*lam;
+}
+// Real (not symmetric) variation band of every component: min/max over all the valid fits, nominal included.
+// Prints the maximum upward/downward variation of each component and draws a 3x2 canvas:
+// one pad per component (nominal line + band), plus a summary pad with data, fit and nominal components.
+void ComponentBands(const std::vector<Config>& cfgs, bool isMC, TH2F* wf, TH1F* hData, TF1* fitNom,
+                    const char* cname, const char* chanTitle, int fitColor, bool doFill)
+{
+    const int N = 100;
+    const double kmax = hData->GetXaxis()->GetXmax();
+ 
+    std::vector<double> xs(N);
+    std::vector<double> nom[kNComp], lo[kNComp], hi[kNComp];
+    for (int ic = 0; ic < kNComp; ++ic) { nom[ic].resize(N); lo[ic].resize(N); hi[ic].resize(N); }
+ 
+    for (int i = 0; i < N; ++i) {
+        const double k = kmax*(i+0.5)/N;
+        xs[i] = k;
+        double v[kNComp];
+        EvalComponents(k, cfgs[0].res, isMC, wf, v);                 // nominal fit
+        for (int ic = 0; ic < kNComp; ++ic) nom[ic][i] = lo[ic][i] = hi[ic][i] = v[ic];
+        for (size_t j = 1; j < cfgs.size(); ++j) {                   // all the variations
+            if (!cfgs[j].res.valid) continue;                        // skipped fit
+            EvalComponents(k, cfgs[j].res, isMC, wf, v);
+            for (int ic = 0; ic < kNComp; ++ic) {
+                if (!std::isfinite(v[ic])) continue;
+                lo[ic][i] = std::min(lo[ic][i], v[ic]);
+                hi[ic][i] = std::max(hi[ic][i], v[ic]);
+            }
+        }
+    }
+ 
+    // ---- numerical summary: maximum upward / downward variation over k* ----
+    printf("\n===== Component variation (%s) =====\n", cname);
+    for (int ic = 0; ic < kNComp; ++ic) {
+        double maxUp = 0., maxDn = 0., kUp = 0., kDn = 0.;
+        for (int i = 0; i < N; ++i) {
+            double up = hi[ic][i] - nom[ic][i];
+            double dn = nom[ic][i] - lo[ic][i];
+            if (up > maxUp) { maxUp = up; kUp = xs[i]; }
+            if (dn > maxDn) { maxDn = dn; kDn = xs[i]; }
+        }
+        printf("%-22s max up = +%.4f (at k*=%.1f)   max down = -%.4f (at k*=%.1f)\n",
+               kCompName[ic], maxUp, kUp, maxDn, kDn);
+    }
+
+ 
+    // ---- canvas: one pad per component + summary pad ----
+    TCanvas* c = new TCanvas(cname, cname, 1500, 900);
+    c->Divide(3, 2);
+ 
+    std::vector<TGraph*> gNom(kNComp);
+    for (int ic = 0; ic < kNComp; ++ic) {
+        gNom[ic] = new TGraph(N);
+        gNom[ic]->SetName(Form("%s_nom", kCompName[ic]));
+        for (int i = 0; i < N; ++i) gNom[ic]->SetPoint(i, xs[i], nom[ic][i]);
+        gNom[ic]->SetLineColor(kCompColor[ic]);
+        gNom[ic]->SetLineWidth(2);
+        gNom[ic]->SetLineStyle(1);
+ 
+        c->cd(ic+1);
+        // y range chosen on the band itself so that the variation is visible
+        double ymin = 1e9, ymax = -1e9;
+        for (int i = 0; i < N; ++i) { ymin = std::min(ymin, lo[ic][i]); ymax = std::max(ymax, hi[ic][i]); }
+        const double margin = std::max(0.25*(ymax - ymin), 0.01);
+        gPad->DrawFrame(0., ymin - margin, kmax, ymax + margin,
+                        Form("%s (%s); k* (MeV/c); %s", kCompName[ic], chanTitle, kCompName[ic]));
+ 
+        TGraph* gb = new TGraph(2*N);                                // band polygon
+        for (int i = 0; i < N; ++i) {
+            gb->SetPoint(i,   xs[i],     hi[ic][i]);
+            gb->SetPoint(N+i, xs[N-1-i], lo[ic][N-1-i]);
+        }
+        Int_t fillCol = LightColor(kCompColor[ic]);
+        gb->SetFillColor(fillCol);
+        gb->SetFillStyle(1001);
+        gb->SetLineColor(fillCol);
+        if (doFill) gb->Draw("F same");
+        gNom[ic]->Draw("L same");
+        gPad->RedrawAxis();
+    }
+ 
+    // ---- summary pad: data + nominal fit + nominal components ----
+    c->cd(kNComp+1);
+    gPad->DrawFrame(0., 0., kmax, 5., Form("Nominal components (%s); k* (MeV/c); C(k*)", chanTitle));
+    hData->SetMarkerStyle(20); hData->SetMarkerColor(kBlack); hData->SetLineColor(kBlack);
+    hData->Draw("E same");
+    fitNom->SetLineColor(fitColor); fitNom->SetLineWidth(2); fitNom->SetLineStyle(1);
+    fitNom->Draw("L same");
+    TLegend* leg = new TLegend(0.55, 0.60, 0.9, 0.9);
+    leg->AddEntry(hData, "Data", "lep");
+    leg->AddEntry(fitNom, "Fit (nominal)", "l");
+    for (int ic = 0; ic < kNComp; ++ic) {
+        TGraph* g = (TGraph*)gNom[ic]->Clone();
+        g->Draw("L same");
+        leg->AddEntry(g, kCompName[ic], "l");
+    }
+    leg->SetBorderSize(0);
+    leg->Draw();
+    gPad->RedrawAxis();
+ 
     c->cd();
     c->Write();
 }
+
+
 // ===========================================================================
 // 5) Main macro
 // ===========================================================================
@@ -418,16 +571,16 @@ void CF_Fit_pipi_Combined_Syst()
 {
 // ===================== nominal values =====================
     const double purityDCA_nom = 0.84*0.93;   // purity x fracDCA
-    const double fracRes_nom   = 0.1197;      // 5 fm fracResCut
-    const double p_nom         = 0.40;    // 5 fm cut
-    //const double fracRes_nom   = 0.03047;      // 50 fm cutfracResCut
-    //const double p_nom         = 0.3634; // 50 fm cut
+    //const double fracRes_nom   = 0.1197;      // 5 fm fracResCut
+    //const double p_nom         = 0.40;    // 5 fm cut
+    const double fracRes_nom   = 0.03047;      // 50 fm cutfracResCut
+    const double p_nom         = 0.3634; // 50 fm cut
 // ===================== variation ranges of the fractions (TO ADAPT) =====================
     const double relVarPD = 0.10;                        // +-10% on purity x fracDCA
-    const double fResLow = 0.1187,  fResHigh = 0.12055;  //  5 fm extremes of fracResCut
-    const double pLow    = 0.386,   pHigh    = 0.4148;   // 5 fm extremes of p_val
-    //const double fResLow = 0.03033,  fResHigh = 0.03058;  // extremes of fracResCut
-    //const double pLow    = 0.3502,   pHigh    = 0.377;   // extremes of p_val
+    //const double fResLow = 0.1187,  fResHigh = 0.12055;  //  5 fm extremes of fracResCut
+    //const double pLow    = 0.386,   pHigh    = 0.4148;   // 5 fm extremes of p_val
+    const double fResLow = 0.03033,  fResHigh = 0.03058;  // extremes of fracResCut
+    const double pLow    = 0.3502,   pHigh    = 0.377;   // extremes of p_val
 // ===================== fit range: SET BY HAND (values in MeV/c, same for SC and MC) =====================
 // Parts of the range outside the histogram are ignored (clipped to the data range).
     const double kMinNom = 0.;                           // kmin of the nominal reference fit
@@ -458,34 +611,42 @@ void CF_Fit_pipi_Combined_Syst()
     printf("MC histogram range: [%.3f, %.3f] MeV/c, %d bins, bin width %.3f\n",
            hMC->GetXaxis()->GetXmin(), kmaxMC, hMC->GetNbinsX(), hMC->GetXaxis()->GetBinWidth(1));
 // ===================== output =====================
-    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_CombinedFit_Syst_5_bin2.root", "RECREATE");
+    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST.root", "RECREATE");
     outputFile->cd();
 // ===================== list of configurations =====================
     std::vector<Config> cfgs;
     auto add = [&](const TString& n, double pd, double fr, double p) -> Config& {
-        Config c; c.name = n; c.purityDCA = pd; c.fracRes = fr; c.p = p;
+        Config c; c.name = n; c.LambdaFlatData = pd; c.fracRes = fr; c.p = p;
 // genuine lambda = purity*fracDCA*(1-fracRes)^2 ; lambdaFlat = 1 - genuine lambda
-        c.lambdaFlat = 1. - pd*(1.-fr)*(1.-fr);
+        //c.lambdaFlat = 1. - pd*(1.-fr)*(1.-fr);
+        c.LambdaGenDataVar = 1.- c.LambdaFlatData; // lambdagenuine with variation of secondary fraction, from data
+        c.lambdaFlat=1. - c.LambdaGenDataVar*(1-c.fracRes)*(1-c.fracRes); //lambdaFlat considering resonance variations
         c.kFitMin = kMinNom;  c.kFitMax = kMaxNom;       // nominal range
         cfgs.push_back(c);
         return cfgs.back();
     };
-    add("nominal", purityDCA_nom, fracRes_nom, p_nom);   // index 0 = nominal reference fit
+
+    add("nominal", 1.-purityDCA_nom, fracRes_nom, p_nom);   // index 0 = nominal reference fit
 // full grid: 3 x 2 x 2 x 2 x 1 x 2 = 48 configurations
     const double pdVals[3] = { purityDCA_nom*(1.-relVarPD), purityDCA_nom, purityDCA_nom*(1.+relVarPD) };
+    const double LambdaFlatDataVals[3] = {(1.-purityDCA_nom)*(1.-relVarPD),(1.-purityDCA_nom),(1.-purityDCA_nom)*(1.+relVarPD)}; // to var 10% lambdaPar
     const double frVals[2] = { fResLow, fResHigh };
     const double pVals[2]  = { pLow, pHigh };
     for (int ipd = 0; ipd < 3; ++ipd)                  // purity x fracDCA: -10%, nominal, +10%
       for (int ifr = 0; ifr < 2; ++ifr)                // fracResCut: low / high extreme
         for (int ip = 0; ip < 2; ++ip)                 // p_val: low / high extreme
           for (int ilin = 0; ilin < 2; ++ilin)         // baseline: 0 = constant, 1 = a + b*k
-            for (int ikmin = 0; ikmin < 1; ++ikmin)    // kmin of the fit
+            for (int ikmin = 0; ikmin < 1; ++ikmin)    // kmin of the fitv//giusto che sia 1, gli altri 2
               for (int ikmax = 0; ikmax < 2; ++ikmax) {// kmax of the fit
                   Config& c = add(Form("pd%d_fr%d_p%d_lin%d_kmin%d_kmax%d", ipd, ifr, ip, ilin, ikmin, ikmax),
-                                  pdVals[ipd], frVals[ifr], pVals[ip]);
+                                  LambdaFlatDataVals[ipd], frVals[ifr], pVals[ip]);
                   c.linBase = (ilin == 1);
                   c.kFitMin = kMinVals[ikmin];
                   c.kFitMax = kMaxVals[ikmax];
+                  std::cout << "Added configuration: " << c.name << std::endl;
+                  std::cout << "LambdaFlatdata: " << c.LambdaFlatData << std::endl;
+                  std::cout << "LambdaGenVar: " << 1.- c.LambdaFlatData << std::endl;
+                  std::cout << "LambdaFlat: " << c.lambdaFlat << std::endl;
               }
     printf("Configurations: %zu variations + 1 nominal\n", cfgs.size()-1);
 // ===================== fits =====================
@@ -544,8 +705,11 @@ void CF_Fit_pipi_Combined_Syst()
            cfgs[0].res.chi2, cfgs[0].res.ndf, cfgs[0].res.chi2/cfgs[0].res.ndf);
 // ===================== plots =====================
     outputFile->cd();
-    DrawBandCanvas(hSC, fitsSC, "cBand_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kRed, fillSC);
+    ComponentBands(cfgs, true, wfSC, hSC, fitsSC[0], "cComponents_SC", "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", kRed,    fillSC);
+    ComponentBands(cfgs, true,  wfMC, hMC, fitsMC[0], "cComponents_MC", "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", kOrange, fillMC);
     DrawBandCanvas(hMC, fitsMC, "cBand_MC", "CF #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}: systematic band; k* (MeV/c); C(k*)", kOrange, fillMC);
+    DrawBandCanvas(hSC, fitsSC, "cBand_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kRed, fillSC);
     std::cout << "All fits completed. Saving output file..." << std::endl;
     outputFile->Close();
 }
+
