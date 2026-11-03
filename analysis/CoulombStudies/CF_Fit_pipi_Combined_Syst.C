@@ -460,55 +460,79 @@ void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
     out[3] = base*(1.-lam)*(1.-p)*(1.-p)*GetCorrFunc(k, r.rr, wf);
     out[4] = base*lam;
 }
-// Real (not symmetric) variation band of every component: min/max over all the valid fits, nominal included.
-// Prints the maximum upward/downward variation of each component and draws a 3x2 canvas:
-// one pad per component (nominal line + band), plus a summary pad with data, fit and nominal components.
+// Variation bands of the components: min/max over all the valid fits (nominal included).
+// Exception: the Baseline pad shows TWO bands, one for the pol0 fits (around cfgs[0])
+// and one for the pol1 fits (around cfgs[1]).
+// Requires: cfgs[0] = nominal pol0, cfgs[1] = nominal pol1.
 void ComponentBands(const std::vector<Config>& cfgs, bool isMC, TH2F* wf, TH1F* hData, TF1* fitNom,
                     const char* cname, const char* chanTitle, int fitColor, bool doFill)
 {
     const int N = 100;
     const double kmax = hData->GetXaxis()->GetXmax();
- 
+
     std::vector<double> xs(N);
-    std::vector<double> nom[kNComp], lo[kNComp], hi[kNComp];
+    std::vector<double> nom[kNComp], lo[kNComp], hi[kNComp];     // all fits (used for components 1..4)
+    std::vector<double> nomB[2], loB[2], hiB[2];                 // baseline: [0] = pol0, [1] = pol1
     for (int ic = 0; ic < kNComp; ++ic) { nom[ic].resize(N); lo[ic].resize(N); hi[ic].resize(N); }
- 
+    for (int g = 0; g < 2; ++g) { nomB[g].resize(N); loB[g].resize(N); hiB[g].resize(N); }
+
     for (int i = 0; i < N; ++i) {
         const double k = kmax*(i+0.5)/N;
         xs[i] = k;
         double v[kNComp];
-        EvalComponents(k, cfgs[0].res, isMC, wf, v);                 // nominal fit
+
+        // components: envelope of all the fits, around the nominal (index 0)
+        EvalComponents(k, cfgs[0].res, isMC, wf, v);
         for (int ic = 0; ic < kNComp; ++ic) nom[ic][i] = lo[ic][i] = hi[ic][i] = v[ic];
-        for (size_t j = 1; j < cfgs.size(); ++j) {                   // all the variations
-            if (!cfgs[j].res.valid) continue;                        // skipped fit
+        for (size_t j = 1; j < cfgs.size(); ++j) {
+            if (!cfgs[j].res.valid) continue;
             EvalComponents(k, cfgs[j].res, isMC, wf, v);
-            for (int ic = 0; ic < kNComp; ++ic) {
+            for (int ic = 1; ic < kNComp; ++ic) {
                 if (!std::isfinite(v[ic])) continue;
                 lo[ic][i] = std::min(lo[ic][i], v[ic]);
                 hi[ic][i] = std::max(hi[ic][i], v[ic]);
             }
         }
+
+        // baseline: one band per baseline type
+        for (int g = 0; g < 2; ++g) {
+            EvalComponents(k, cfgs[g].res, isMC, wf, v);          // nominal of the group
+            nomB[g][i] = loB[g][i] = hiB[g][i] = v[0];
+            for (size_t j = 2; j < cfgs.size(); ++j) {
+                if (!cfgs[j].res.valid || cfgs[j].linBase != (g == 1)) continue;
+                EvalComponents(k, cfgs[j].res, isMC, wf, v);
+                if (!std::isfinite(v[0])) continue;
+                loB[g][i] = std::min(loB[g][i], v[0]);
+                hiB[g][i] = std::max(hiB[g][i], v[0]);
+            }
+        }
     }
- 
+
     // ---- numerical summary: maximum upward / downward variation over k* ----
     printf("\n===== Component variation (%s) =====\n", cname);
-    for (int ic = 0; ic < kNComp; ++ic) {
+    auto printVar = [&](const char* label, const std::vector<double>& nm,
+                        const std::vector<double>& l, const std::vector<double>& h) {
         double maxUp = 0., maxDn = 0., kUp = 0., kDn = 0.;
         for (int i = 0; i < N; ++i) {
-            double up = hi[ic][i] - nom[ic][i];
-            double dn = nom[ic][i] - lo[ic][i];
+            double up = h[i] - nm[i];
+            double dn = nm[i] - l[i];
             if (up > maxUp) { maxUp = up; kUp = xs[i]; }
             if (dn > maxDn) { maxDn = dn; kDn = xs[i]; }
         }
         printf("%-22s max up = +%.4f (at k*=%.1f)   max down = -%.4f (at k*=%.1f)\n",
-               kCompName[ic], maxUp, kUp, maxDn, kDn);
-    }
+               label, maxUp, kUp, maxDn, kDn);
+    };
+    printVar("Baseline pol0", nomB[0], loB[0], hiB[0]);
+    printVar("Baseline pol1", nomB[1], loB[1], hiB[1]);
+    for (int ic = 1; ic < kNComp; ++ic) printVar(kCompName[ic], nom[ic], lo[ic], hi[ic]);
 
- 
     // ---- canvas: one pad per component + summary pad ----
     TCanvas* c = new TCanvas(cname, cname, 1500, 900);
     c->Divide(3, 2);
- 
+
+    const int colB[2] = { kGray, kGray+2 };             // baseline colours: pol0, pol1
+    const char* nameB[2] = { "pol0", "pol1" };
+
     std::vector<TGraph*> gNom(kNComp);
     for (int ic = 0; ic < kNComp; ++ic) {
         gNom[ic] = new TGraph(N);
@@ -517,16 +541,50 @@ void ComponentBands(const std::vector<Config>& cfgs, bool isMC, TH2F* wf, TH1F* 
         gNom[ic]->SetLineColor(kCompColor[ic]);
         gNom[ic]->SetLineWidth(2);
         gNom[ic]->SetLineStyle(1);
- 
+
         c->cd(ic+1);
-        // y range chosen on the band itself so that the variation is visible
+
+        if (ic == 0) {
+            // ---------- Baseline pad: two bands (pol0 and pol1) ----------
+            double ymin = 1e9, ymax = -1e9;
+            for (int g = 0; g < 2; ++g)
+                for (int i = 0; i < N; ++i) { ymin = std::min(ymin, loB[g][i]); ymax = std::max(ymax, hiB[g][i]); }
+            const double margin = std::max(0.25*(ymax - ymin), 0.01);
+            gPad->DrawFrame(0., ymin - margin, kmax, ymax + margin,
+                            Form("Baseline (%s); k* (MeV/c); Baseline", chanTitle));
+            TLegend* lb = new TLegend(0.55, 0.75, 0.9, 0.9);
+            lb->SetBorderSize(0);
+            for (int g = 0; g < 2; ++g) {
+                TGraph* gb = new TGraph(2*N);
+                for (int i = 0; i < N; ++i) {
+                    gb->SetPoint(i,   xs[i],     hiB[g][i]);
+                    gb->SetPoint(N+i, xs[N-1-i], loB[g][N-1-i]);
+                }
+                Int_t fc = LightColor(colB[g]);
+                gb->SetFillColor(fc);
+                gb->SetFillStyle(3001);                          // hatched/transparent: the two bands can overlap
+                gb->SetLineColor(fc);
+                if (doFill) gb->Draw("F same");
+                TGraph* gn = new TGraph(N);
+                for (int i = 0; i < N; ++i) gn->SetPoint(i, xs[i], nomB[g][i]);
+                gn->SetLineColor(colB[g]); gn->SetLineWidth(2); gn->SetLineStyle(1);
+                gn->Draw("L same");
+                lb->AddEntry(gn, Form("%s nominal", nameB[g]), "l");
+                if (doFill) lb->AddEntry(gb, Form("%s variations", nameB[g]), "f");
+            }
+            lb->Draw();
+            gPad->RedrawAxis();
+            continue;
+        }
+
+        // ---------- other components: envelope of all the fits ----------
         double ymin = 1e9, ymax = -1e9;
         for (int i = 0; i < N; ++i) { ymin = std::min(ymin, lo[ic][i]); ymax = std::max(ymax, hi[ic][i]); }
         const double margin = std::max(0.25*(ymax - ymin), 0.01);
         gPad->DrawFrame(0., ymin - margin, kmax, ymax + margin,
                         Form("%s (%s); k* (MeV/c); %s", kCompName[ic], chanTitle, kCompName[ic]));
- 
-        TGraph* gb = new TGraph(2*N);                                // band polygon
+
+        TGraph* gb = new TGraph(2*N);
         for (int i = 0; i < N; ++i) {
             gb->SetPoint(i,   xs[i],     hi[ic][i]);
             gb->SetPoint(N+i, xs[N-1-i], lo[ic][N-1-i]);
@@ -539,7 +597,7 @@ void ComponentBands(const std::vector<Config>& cfgs, bool isMC, TH2F* wf, TH1F* 
         gNom[ic]->Draw("L same");
         gPad->RedrawAxis();
     }
- 
+
     // ---- summary pad: data + nominal fit + nominal components ----
     c->cd(kNComp+1);
     gPad->DrawFrame(0., 0., kmax, 5., Form("Nominal components (%s); k* (MeV/c); C(k*)", chanTitle));
@@ -549,16 +607,22 @@ void ComponentBands(const std::vector<Config>& cfgs, bool isMC, TH2F* wf, TH1F* 
     fitNom->Draw("L same");
     TLegend* leg = new TLegend(0.55, 0.60, 0.9, 0.9);
     leg->AddEntry(hData, "Data", "lep");
-    leg->AddEntry(fitNom, "Fit (nominal)", "l");
+    leg->AddEntry(fitNom, "Fit (nominal pol0)", "l");
     for (int ic = 0; ic < kNComp; ++ic) {
         TGraph* g = (TGraph*)gNom[ic]->Clone();
         g->Draw("L same");
         leg->AddEntry(g, kCompName[ic], "l");
     }
+    // nominal pol1 baseline, dashed
+    TGraph* gB1 = new TGraph(N);
+    for (int i = 0; i < N; ++i) gB1->SetPoint(i, xs[i], nomB[1][i]);
+    gB1->SetLineColor(colB[1]); gB1->SetLineWidth(2); gB1->SetLineStyle(2);
+    gB1->Draw("L same");
+    leg->AddEntry(gB1, "Baseline pol1 (nominal)", "l");
     leg->SetBorderSize(0);
     leg->Draw();
     gPad->RedrawAxis();
- 
+
     c->cd();
     c->Write();
 }
@@ -611,7 +675,7 @@ void CF_Fit_pipi_Combined_Syst()
     printf("MC histogram range: [%.3f, %.3f] MeV/c, %d bins, bin width %.3f\n",
            hMC->GetXaxis()->GetXmin(), kmaxMC, hMC->GetNbinsX(), hMC->GetXaxis()->GetBinWidth(1));
 // ===================== output =====================
-    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST.root", "RECREATE");
+    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST2.root", "RECREATE");
     outputFile->cd();
 // ===================== list of configurations =====================
     std::vector<Config> cfgs;
@@ -627,7 +691,8 @@ void CF_Fit_pipi_Combined_Syst()
     };
 
     add("nominal", 1.-purityDCA_nom, fracRes_nom, p_nom);   // index 0 = nominal reference fit
-// full grid: 3 x 2 x 2 x 2 x 1 x 2 = 48 configurations
+// full grid: 3 x 2 x 2 x 2 x 1 x 2 = 48 configurations                   // index 0 = nominal pol0
+    add("nominal_pol1", 1.-purityDCA_nom, fracRes_nom, p_nom).linBase = true;   // index 1 = nominal pol1
     const double pdVals[3] = { purityDCA_nom*(1.-relVarPD), purityDCA_nom, purityDCA_nom*(1.+relVarPD) };
     const double LambdaFlatDataVals[3] = {(1.-purityDCA_nom)*(1.-relVarPD),(1.-purityDCA_nom),(1.-purityDCA_nom)*(1.+relVarPD)}; // to var 10% lambdaPar
     const double frVals[2] = { fResLow, fResHigh };
@@ -674,6 +739,10 @@ void CF_Fit_pipi_Combined_Syst()
         std::cerr << "ERROR: the nominal fit failed, cannot continue" << std::endl;
         return;
     }
+        if (!cfgs[1].res.valid) {
+        std::cerr << "ERROR: the nominal pol1 fit failed, cannot continue" << std::endl;
+        return;
+    }
 // ===================== table =====================
     printf("\n%-28s %7s %6s %3s %6s %6s | %7s %7s | %9s %5s %8s | %9s %9s | %4s\n",
            "config", "lamFlat", "p", "lin", "kmin", "kmax", "r_p", "r_r", "chi2", "ndf", "chi2/ndf", "chi2_SC", "chi2_MC", "stat");
@@ -703,12 +772,52 @@ void CF_Fit_pipi_Combined_Syst()
     report("chi2/ndf", [](const Config& c){ return c.res.chi2/c.res.ndf; });
     printf("Nominal: chi2 = %.2f, NDF = %.0f, chi2/NDF = %.3f\n",
            cfgs[0].res.chi2, cfgs[0].res.ndf, cfgs[0].res.chi2/cfgs[0].res.ndf);
+
+    // ===================== baseline parameters: min / max for pol0 and pol1 =====================
+    // pol0 group = nominal + all the configurations with constant baseline
+    // pol1 group = all the configurations with baseline a + b*k*
+    auto reportBaseline = [&](const char* groupLabel, bool lin)
+    {
+        struct Stat { double vmin = 1e30, vmax = -1e30; TString nMin, nMax; };
+        auto scan = [&](auto getter) {
+            Stat s;
+            for (auto& c : cfgs) {
+                if (!c.res.valid || c.linBase != lin) continue;
+                double v = getter(c.res);
+                if (!std::isfinite(v)) continue;
+                if (v < s.vmin) { s.vmin = v; s.nMin = c.name; }
+                if (v > s.vmax) { s.vmax = v; s.nMax = c.name; }
+            }
+            return s;
+        };
+        int nCfg = 0;
+        for (auto& c : cfgs) if (c.res.valid && c.linBase == lin) ++nCfg;
+
+        printf("\n----- Baseline %s (%d valid fits) -----\n", groupLabel, nCfg);
+        if (nCfg == 0) { printf("no valid fit in this group\n"); return; }
+
+        auto print = [&](const char* name, const Stat& s) {
+            printf("%-8s min = %12.5g (%s)\n", name, s.vmin, s.nMin.Data());
+            printf("%-8s max = %12.5g (%s)\n", "",   s.vmax, s.nMax.Data());
+        };
+        print("a_MC", scan([](const FitRes& r){ return r.normMC; }));
+        print("a_SC", scan([](const FitRes& r){ return r.normSC; }));
+        if (lin) {   // the slope is free only in the pol1 group (fixed to 0 in pol0)
+            print("b_MC", scan([](const FitRes& r){ return r.slopeMC; }));
+            print("b_SC", scan([](const FitRes& r){ return r.slopeSC; }));
+        }
+    };
+    printf("\n===== Baseline parameters: min / max per baseline type =====\n");
+    reportBaseline("pol0 (a), nominal included", false);
+    reportBaseline("pol1 (a + b*k*)",true);
 // ===================== plots =====================
     outputFile->cd();
-    ComponentBands(cfgs, true, wfSC, hSC, fitsSC[0], "cComponents_SC", "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", kRed,    fillSC);
-    ComponentBands(cfgs, true,  wfMC, hMC, fitsMC[0], "cComponents_MC", "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", kOrange, fillMC);
-    DrawBandCanvas(hMC, fitsMC, "cBand_MC", "CF #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}: systematic band; k* (MeV/c); C(k*)", kOrange, fillMC);
-    DrawBandCanvas(hSC, fitsSC, "cBand_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kRed, fillSC);
+// ===================== plots =====================
+    outputFile->cd();
+    ComponentBands(cfgs, true, wfSC, hSC, fitsSC[0], "cComponents_SC", "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", kAzure+1,    fillSC);
+    ComponentBands(cfgs, false,  wfMC, hMC, fitsMC[0], "cComponents_MC", "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", kAzure+1, fillMC);
+    DrawBandCanvas(hMC, fitsMC, "cBand_MC", "CF #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillMC);
+    DrawBandCanvas(hSC, fitsSC, "cBand_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillSC);
     std::cout << "All fits completed. Saving output file..." << std::endl;
     outputFile->Close();
 }
