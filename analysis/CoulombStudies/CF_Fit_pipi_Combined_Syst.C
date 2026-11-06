@@ -35,6 +35,8 @@
 #include "Math/Minimizer.h"
 #include "Math/Factory.h"
 #include "Math/Functor.h"
+#include "TGraphErrors.h"
+#include "TGraphAsymmErrors.h"
 // ===========================================================================
 // 1) Physics helpers and CF model
 // ===========================================================================
@@ -465,6 +467,132 @@ Int_t LightColor(int col, float w = 0.65f)
     out[4] = base*lam;
 }*/
 
+// ---------------------------------------------------------------------------
+// Band canvas with RATIO pad: (model - data) / model, errors NOT considered
+//   points : r = (f_nom - d)/f_nom
+//   band   : per bin, [min_j r_j , max_j r_j] with r_j = (f_j - d)/f_j over all valid fits
+//            (nominal included) -> real envelope of the model variations, asymmetric
+// ---------------------------------------------------------------------------
+void DrawBandRatioCanvas(TH1F* h, std::vector<TF1*>& fits, const char* cname, const char* title, int col, bool doFill)
+{
+    const double kmax = h->GetXaxis()->GetXmax();
+    const int fillCol = 861;
+
+    // ---- model band for the top pad (same envelope as in DrawBandCanvas) ----
+    const int N = 200;
+    std::vector<double> xs(N), lo(N), hi(N);
+    for (int i = 0; i < N; ++i) {
+        double k = kmax*(i+0.5)/N;
+        xs[i] = k;
+        double v0 = fits[0]->Eval(k);
+        lo[i] = hi[i] = v0;
+        for (size_t j = 1; j < fits.size(); ++j) {
+            if (!fits[j]) continue;
+            double v = fits[j]->Eval(k);
+            if (!std::isfinite(v)) continue;
+            lo[i] = std::min(lo[i], v);
+            hi[i] = std::max(hi[i], v);
+        }
+    }
+    const double yFrameMin = 0., yFrameMax = 5.;
+    auto clampY = [&](double y) { return std::min(std::max(y, yFrameMin), yFrameMax); };
+    TGraph* gb = new TGraph(2*N);
+    gb->SetName(Form("%s_band", cname));
+    for (int i = 0; i < N; ++i) {
+        gb->SetPoint(i,   xs[i],     clampY(hi[i]));
+        gb->SetPoint(N+i, xs[N-1-i], clampY(lo[N-1-i]));
+    }
+    gb->SetFillColor(fillCol); gb->SetFillStyle(3001); gb->SetLineColor(fillCol);
+
+    // ---- ratio points and ratio band (per bin) ----
+    TGraph*            gR  = new TGraph();             // nominal ratio, no errors
+    TGraphAsymmErrors* gRb = new TGraphAsymmErrors();  // envelope of the ratios over all the fits
+    double maxExt = 0.;
+    for (int ib = 1; ib <= h->GetNbinsX(); ++ib) {
+        const double xc = h->GetBinCenter(ib);
+        const double d  = h->GetBinContent(ib);
+        const double hw = 0.5*h->GetBinWidth(ib);
+        if (h->GetBinError(ib) <= 0.) continue;        // same bins as the fit
+        const double fnom = fits[0]->Eval(xc);
+        if (!std::isfinite(fnom) || fnom == 0.) continue;
+
+        const double rnom = (fnom - d)/fnom;
+        double rmin = rnom, rmax = rnom;
+        for (size_t j = 1; j < fits.size(); ++j) {
+            if (!fits[j]) continue;
+            const double fj = fits[j]->Eval(xc);
+            if (!std::isfinite(fj) || fj == 0.) continue;
+            const double rj = (fj - d)/fj;
+            rmin = std::min(rmin, rj);
+            rmax = std::max(rmax, rj);
+        }
+        int n = gR->GetN();
+        gR->SetPoint(n, xc, rnom);
+        gRb->SetPoint(n, xc, rnom);
+        gRb->SetPointError(n, hw, hw, rnom - rmin, rmax - rnom);
+        maxExt = std::max(maxExt, std::max(fabs(rmin), fabs(rmax)));
+    }
+    const double yR = std::max(1.2*maxExt, 0.05);      // symmetric automatic range of the ratio pad
+
+    // ---------------- canvas ----------------
+    TCanvas* c = new TCanvas(cname, cname, 800, 800);
+    c->cd();
+    TPad* pad1 = new TPad(Form("%s_p1", cname), "", 0., 0.30, 1., 1.);
+    TPad* pad2 = new TPad(Form("%s_p2", cname), "", 0., 0.00, 1., 0.30);
+    pad1->SetBottomMargin(0.02);
+    pad2->SetTopMargin(0.02);
+    pad2->SetBottomMargin(0.35);
+    pad1->Draw(); pad2->Draw();
+
+    // ---- top pad: data + fit + band ----
+    pad1->cd();
+    TH1F* fr1 = (TH1F*)gPad->DrawFrame(0., yFrameMin, kmax, yFrameMax, title);
+    fr1->GetXaxis()->SetLabelSize(0.);
+    fr1->GetXaxis()->SetTitleSize(0.);
+    if (doFill) gb->Draw("F same");
+    fits[0]->SetLineColor(fillCol); fits[0]->SetLineWidth(2); fits[0]->SetLineStyle(1);
+    fits[0]->Draw("L same");
+    h->SetMarkerStyle(20); h->SetMarkerColor(kBlack); h->SetLineColor(kBlack);
+    h->Draw("E same");
+    TLegend* l = new TLegend(0.6, 0.72, 0.9, 0.9);
+    l->AddEntry(h, "Data", "lep");
+    l->AddEntry(fits[0], "default fit", "l");
+    if (doFill) l->AddEntry(gb, "Systematics variations", "f");
+    l->SetBorderSize(0);
+    l->Draw();
+    gPad->RedrawAxis();
+
+    // ---- bottom pad: (model - data)/model ----
+    pad2->cd();
+    TH1F* fr2 = (TH1F*)gPad->DrawFrame(0., -yR, kmax, yR, ";k* (MeV/c);(model - data) / model");
+    fr2->GetXaxis()->SetLabelSize(0.10);
+    fr2->GetXaxis()->SetTitleSize(0.12);
+    fr2->GetXaxis()->SetTitleOffset(1.0);
+    fr2->GetYaxis()->SetLabelSize(0.09);
+    fr2->GetYaxis()->SetTitleSize(0.09);
+    fr2->GetYaxis()->SetTitleOffset(0.50);
+    fr2->GetYaxis()->SetNdivisions(505);
+
+    gRb->SetFillColor(fillCol); gRb->SetFillStyle(3001); gRb->SetLineColor(fillCol);
+    if (doFill) gRb->Draw("2 same");                   // per-bin boxes: envelope of the model variations
+
+    TLine* l0 = new TLine(0., 0., kmax, 0.);
+    l0->SetLineColor(kBlack); l0->SetLineStyle(1); l0->Draw("same");
+
+    gR->SetMarkerStyle(20); gR->SetMarkerSize(0.8);
+    gR->SetMarkerColor(kBlack);
+    gR->Draw("P same");
+    gPad->RedrawAxis();
+
+    gR->SetName(Form("%s_ratio", cname));
+    gRb->SetName(Form("%s_ratioBand", cname));
+    gR->Write();
+    gRb->Write();
+    c->Write();
+
+}
+
+
 void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
 {
     const double a    = isMC ? r.normMC  : r.normSC;
@@ -701,7 +829,8 @@ void CF_Fit_pipi_Combined_Syst()
     printf("MC histogram range: [%.3f, %.3f] MeV/c, %d bins, bin width %.3f\n",
            hMC->GetXaxis()->GetXmin(), kmaxMC, hMC->GetNbinsX(), hMC->GetXaxis()->GetBinWidth(1));
 // ===================== output =====================
-    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST33.root", "RECREATE");
+    const TString outPath = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1ComponentsFinRatio.root";
+    TFile* outputFile = new TFile(outPath.Data(), "RECREATE");
     outputFile->cd();
     TGraph *gCorrelation_rp_rr = new TGraph();
     gCorrelation_rp_rr->SetName("gCorrelation_rp_rr");
@@ -842,13 +971,24 @@ printf("Configurations: %zu variations + 2 nominal references\n", cfgs.size()-2)
     printf("\n===== Baseline parameters: min / max per baseline type =====\n");
     reportBaseline("pol0 (a), nominal included", false);
     reportBaseline("pol1 (a + b*k*)",true);
+        // txt with all the values of r_p and r_r (same name as the .root)
+    TString txtPath = outPath;
+    txtPath.ReplaceAll(".root", ".txt");
+    FILE* ftxt = fopen(txtPath.Data(), "w");
+    fprintf(ftxt, "# config  r_p  err_r_p  r_r  err_r_r  chi2  ndf  valid   (first row = nominal)\n");
+    for (auto& c : cfgs)
+        fprintf(ftxt, "%-28s %9.5f %9.5f %9.5f %9.5f %9.3f %5.0f %d\n", c.name.Data(),
+                c.res.rp, c.res.drp, c.res.rr, c.res.drr, c.res.chi2, c.res.ndf, (int)c.res.valid);
+    fclose(ftxt);
 
 // ===================== plots =====================
     outputFile->cd();
-    ComponentBands(cfgs, true, wfSC, hSC, fitsSC[0], "cComponents_SC", "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", kAzure+1,    fillSC);
-    ComponentBands(cfgs, false,  wfMC, hMC, fitsMC[0], "cComponents_MC", "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", kAzure+1, fillMC);
+    ComponentBands(cfgs, false, wfSC, hSC, fitsSC[0], "cComponents_SC", "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", kAzure+1,    fillSC);
+    ComponentBands(cfgs, true,  wfMC, hMC, fitsMC[0], "cComponents_MC", "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", kAzure+1, fillMC);
     DrawBandCanvas(hMC, fitsMC, "cBand_MC", "CF #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillMC);
     DrawBandCanvas(hSC, fitsSC, "cBand_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillSC);
+    DrawBandRatioCanvas(hMC, fitsMC, "cBandRatio_MC", "CF #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillMC);
+    DrawBandRatioCanvas(hSC, fitsSC, "cBandRatio_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillSC);
     gCorrelation_rp_rr->SetMarkerStyle(20); gCorrelation_rp_rr->SetMarkerSize(1); gCorrelation_rp_rr->SetMarkerColor(kBlack);
     gCorrelation_rp_rr->SetTitle("Correlation r_{p} vs r_{r}; r_{p} (fm); r_{r} (fm)");
     gCorrelation_rp_rr->Write();
