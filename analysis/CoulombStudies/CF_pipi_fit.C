@@ -128,12 +128,16 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
        hData_SC->SetBinContent(idexBin,hData_qinv_SC->GetBinContent(idexBin));
        hData_SC->SetBinError(idexBin,hData_qinv_SC->GetBinError(idexBin));
     }
+    TGraphErrors *gData_SC = new TGraphErrors(hData_SC);
+    std::cout<<"data error poit 0: x, y "<<gData_SC->GetErrorX(0)<<", "<<gData_SC->GetErrorY(0)<<std::endl;
+
     TH1F *hData_MC = new TH1F("hData","hData",hData_qinv_MC->GetNbinsX(),hData_qinv_MC->GetXaxis()->GetXmin()*1000./2.,hData_qinv_MC->GetXaxis()->GetXmax()*1000./2.);
     for (int idexBin=1; idexBin<=hData_qinv_MC->GetNbinsX(); idexBin++){
        hData_MC->SetBinContent(idexBin,hData_qinv_MC->GetBinContent(idexBin));
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
-
+    TGraphErrors *gData_MC = new TGraphErrors(hData_MC);
+    std::cout<<"data error poit 0: x, y "<<gData_MC->GetErrorX(0)<<", "<<gData_MC->GetErrorY(0)<<std::endl;
     TFile *outputFile = new TFile("PhD_analysis/analysis/analysis_output_files/CoulomStudies/New_CF_pipi_CombinedFit_Frac_kstar.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};

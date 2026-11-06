@@ -73,9 +73,9 @@ struct Config {
 // Costruisce l'istogramma dei dati in k* (MeV/c) con errore stat (+) syst in quadratura
 TH1F* PrepareData(TFile* f, const char* table, const char* newName)
 {
-    TH1F* h  = (TH1F*)f->Get(Form("%s/Hist1D_y2",    table));
-    TH1F* hs = (TH1F*)f->Get(Form("%s/Hist1D_y2_e2", table));  // syst
-    TH1F* ht = (TH1F*)f->Get(Form("%s/Hist1D_y2_e1", table));  // stat
+    TH1F* h  = (TH1F*)f->Get(Form("%s/Hist1D_y1",    table));
+    TH1F* hs = (TH1F*)f->Get(Form("%s/Hist1D_y1_e2", table));  // syst
+    TH1F* ht = (TH1F*)f->Get(Form("%s/Hist1D_y1_e1", table));  // stat
     TH1F* out = new TH1F(newName, newName, h->GetNbinsX(),
                          h->GetXaxis()->GetXmin()*1000./2.,
                          h->GetXaxis()->GetXmax()*1000./2.);
@@ -126,7 +126,7 @@ FitRes FitOne(TH1F* h, TH2F* wf, double lambdaFlat, double p, bool normFree, boo
             return base*((1.-lf)*(pv*pv*Cp + 2.*pv*(1.-pv)*Cpr + (1.-pv)*(1.-pv)*Cr) + lf);
         }, 0., kmaxHist, 6);
     fOut->SetParNames("Norm", "p", "r_p", "r_r", "lambdaFlat", "slope");
-    fOut->SetParameters(1.0, p, 6.501, 14.74, lambdaFlat, 0.);
+    fOut->SetParameters(1.0, p, 6.348, 14.418, lambdaFlat, 0.);
 
     if (linBase) {
         if (normFree) fOut->SetParLimits(0, aLinMin, aLinMax);
@@ -138,8 +138,10 @@ FitRes FitOne(TH1F* h, TH2F* wf, double lambdaFlat, double p, bool normFree, boo
         fOut->FixParameter(5, 0.);                                            // b = 0
     }
     fOut->FixParameter(1, p);
-    fOut->SetParLimits(2, 3., 9.);
-    fOut->SetParLimits(3, 11., 17.);
+    //fOut->SetParLimits(2, 3., 9.);
+    //fOut->SetParLimits(3, 11., 17.);
+    fOut->FixParameter(2, 6.348);
+    fOut->FixParameter(3, 14.418);
     fOut->FixParameter(4, lambdaFlat);
 
     fOut->SetRange(kLo, kHi);                               // range del fit (ritagliato)
@@ -169,19 +171,24 @@ void CF_pipi_SingleFitSyst()
     // ===================== valori nominali =====================
     const double purityDCA_nom = 0.84*0.93;   // purity x fracDCA
     const double fracRes_nom   = 0.1197;      // fracResCut
-    const double p_nom         = 0.40;
+    //const double fracRes_nom   = 0.03047;      // fracResCut 50 fm
+    const double p_nom         = 0.40; // 5 fm
+    //const double p_nom = 0.3634; // 5 fm
 
     // ===================== 1) frazioni: range di variazione (DA ADATTARE) =====================
     const double relVarPD = 0.10;                       // +-10% sul prodotto purity x fracDCA
-    const double fResLow = 0.1187,  fResHigh = 0.12055; // estremi di fracResCut
-    const double pLow    = 0.386,   pHigh    = 0.4148;  // estremi di p_val
+    const double fResLow = 0.1187,  fResHigh = 0.12055; // estremi di fracResCut cut 5 fm
+    const double pLow    = 0.386,   pHigh    = 0.4148;  // estremi di p_val cut 5 fm
+    //const double fResLow = 0.03033,  fResHigh = 0.03058; // estremi di fracResCut cut 50 fm
+    //const double pLow    = 0.3502,   pHigh    = 0.377;  // estremi di p_val cut 50 fm
+
 
     // ===================== range di fit: IMPOSTALI A MANO (valori in MeV/c) =====================
     // Stessi valori per SC e MC.
     const double kMinNom = 0.;                          // minimo del fit nominale (di riferimento)
     const double kMaxNom = -1.;                         // massimo del fit nominale (-1 = massimo dell'istogramma)
-    const double kMinVals[2] = {0., 4.};              // SEGNAPOSTO: i 2 valori di kmin della griglia
-    const double kMaxVals[2] = {40., 29.};            // SEGNAPOSTO: i 2 valori di kmax della griglia
+    const double kMinVals[1] = {0.};              // SEGNAPOSTO: i 2 valori di kmin della griglia
+    const double kMaxVals[2] = {40., 24.};            // SEGNAPOSTO: i 2 valori di kmax della griglia
 
     // ===================== input =====================
     TFile* fWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
@@ -201,7 +208,7 @@ void CF_pipi_SingleFitSyst()
     printf("Range istogramma MC: [%.3f, %.3f] MeV/c, %d bin, larghezza %.3f\n",
            hMC->GetXaxis()->GetXmin(), kmaxMC, hMC->GetNbinsX(), hMC->GetXaxis()->GetBinWidth(1));
     {
-        const double allKmin[3] = { kMinNom, kMinVals[0], kMinVals[1] };
+        const double allKmin[1] = { kMinNom};
         const double allKmax[3] = { kMaxNom, kMaxVals[0], kMaxVals[1] };   // kMaxNom = -1 -> massimo istogramma
         for (int ch = 0; ch < 2; ++ch) {
             TH1F* hh = (ch == 0) ? hSC : hMC;
@@ -220,7 +227,7 @@ void CF_pipi_SingleFitSyst()
         }
     }
 
-    TFile* out = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SystFractions_5_TOTSyst.root","RECREATE");
+    TFile* out = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SystFractions_TOTSyst_bin1_FullrangeFractionB.root","RECREATE");
 
     // ===================== lista delle configurazioni =====================
     std::vector<Config> cfgs;
@@ -237,13 +244,13 @@ void CF_pipi_SingleFitSyst()
 
     // --- griglia completa: 3 x 2 x 2 x 2 x 2 x 2 = 96 configurazioni ---
     const double pdVals[3] = { purityDCA_nom*(1.-relVarPD), purityDCA_nom, purityDCA_nom*(1.+relVarPD) };
-    const double frVals[2] = { fResLow, fResHigh };
-    const double pVals[2]  = { pLow, pHigh };
+    const double frVals[3] = { fResLow, fResHigh,fracRes_nom }; // 2 estremi + nominale
+    const double pVals[3]  = { pLow, pHigh, p_nom };
     for (int ipd = 0; ipd < 3; ++ipd)                  // purity x fracDCA: -10%, nominale, +10%
-      for (int ifr = 0; ifr < 2; ++ifr)                // fracResCut: estremo basso / alto
-        for (int ip = 0; ip < 2; ++ip)                 // p_val: estremo basso / alto
-          for (int ilin = 0; ilin < 2; ++ilin)         // baseline: 0 = costante, 1 = a + b*k
-            for (int ikmin = 0; ikmin < 2; ++ikmin)    // kmin del fit
+      for (int ifr = 0; ifr < 3; ++ifr)                // fracResCut: estremo basso / alto
+        for (int ip = 0; ip < 3; ++ip)                 // p_val: estremo basso / alto
+          for (int ilin = 0; ilin < 1; ++ilin)         // baseline: 0 = costante, 1 = a + b*k
+            for (int ikmin = 0; ikmin < 1; ++ikmin)    // kmin del fit
               for (int ikmax = 0; ikmax < 2; ++ikmax) {// kmax del fit
                   Config& c = add(Form("pd%d_fr%d_p%d_lin%d_kmin%d_kmax%d", ipd, ifr, ip, ilin, ikmin, ikmax),
                                   1, pdVals[ipd], frVals[ifr], pVals[ip]);

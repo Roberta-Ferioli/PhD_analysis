@@ -56,9 +56,9 @@ void WFpipi()
     const int nBins = 1000;
     const double kmin = 0.;
     const double kmax = 50;
-    const int nRadBins = 40000;
-    const double rmax = 10000; //fm
-    bool SameCharge=true; // true for pp, false for pLambda
+    const int nRadBins = 4000;
+    const double rmax = 200; //fm
+    bool SameCharge=false; // true for pp, false for pLambda
 
     CATS Kitty;
     Kitty.SetMomBins(nBins, kmin, kmax);
@@ -119,7 +119,7 @@ void WFpipi()
         hSource->SetBinContent(iRad+1,SourceValue);
     }
 
-    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC2.root","recreate");
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","recreate");
     OutputFile->cd();
     gCFpp->Write("gCFpipi");
     hWFpp->GetXaxis()->SetTitle("r (fm)");

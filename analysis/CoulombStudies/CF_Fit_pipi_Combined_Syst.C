@@ -221,8 +221,11 @@ FitRes FitCombined(const Config& cfg, bool freeFractions, TH1F* hSC, TH1F* hMC,
     if (freeFractions) setupOK &= minim->SetLimitedVariable(2, "p_val", 0.4100, 0.001, 0.39, 0.43);
     else               setupOK &= minim->SetFixedVariable  (2, "p_val", cfg.p);
 
-    setupOK &= minim->SetLimitedVariable(3, "r_p", 6.72,  0.01, 1., 10.);
-    setupOK &= minim->SetLimitedVariable(4, "r_r", 15.16, 0.01, 10., 20.);
+    setupOK &= minim->SetLimitedVariable(3, "r_p", 6.348,  0.01, 1., 10.);
+    setupOK &= minim->SetLimitedVariable(4, "r_r", 14.418, 0.01, 10., 20.);
+
+    //minim->SetFixedVariable(3, "r_p", 6.348);
+    //minim->SetFixedVariable(4, "r_r", 14.418);
 
     if (freeFractions) setupOK &= minim->SetLimitedVariable(5, "lambda", 0.399, 0.001, 0.36, 0.44);
     else               setupOK &= minim->SetFixedVariable  (5, "lambda", cfg.lambdaFlat);
@@ -445,7 +448,8 @@ Int_t LightColor(int col, float w = 0.65f)
 //   out[3] = baseline * (1-lambda) * (1-p)^2   * CF_r     (resonance-resonance)
 //   out[4] = baseline * lambda                             (flat)
 // so that out[1] + out[2] + out[3] + out[4] = fit
-void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
+
+/*void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
 {
     const double a    = isMC ? r.normMC  : r.normSC;
     const double b    = isMC ? r.slopeMC : r.slopeSC;
@@ -459,6 +463,26 @@ void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
     out[2] = base*(1.-lam)*2.*p*(1.-p)*GetCorrFunc(k, rpr, wf);
     out[3] = base*(1.-lam)*(1.-p)*(1.-p)*GetCorrFunc(k, r.rr, wf);
     out[4] = base*lam;
+}*/
+
+void EvalComponents(double k, const FitRes& r, bool isMC, TH2F* wf, double* out)
+{
+    const double a    = isMC ? r.normMC  : r.normSC;
+    const double b    = isMC ? r.slopeMC : r.slopeSC;
+    const double base = a + b*k;
+    const double p    = r.p;
+    const double lam  = r.lambda;
+    const double rpr  = sqrt((r.rp*r.rp + r.rr*r.rr)/2.);   // effective radius for the mixed pairs
+
+    const double w_pp = (1.-lam)*p*p;
+    const double w_pr = (1.-lam)*2.*p*(1.-p);
+    const double w_rr = (1.-lam)*(1.-p)*(1.-p);
+
+    out[0] = base;
+    out[1] = (1. + w_pp*(GetCorrFunc(k, r.rp, wf) - 1.));
+    out[2] = (1. + w_pr*(GetCorrFunc(k, rpr,  wf) - 1.));
+    out[3] = (1. + w_rr*(GetCorrFunc(k, r.rr, wf) - 1.));
+    out[4] = base;                                           // flat: no correlation
 }
 // Variation bands of the components: min/max over all the valid fits (nominal included).
 // Exception: the Baseline pad shows TWO bands, one for the pol0 fits (around cfgs[0])
@@ -645,12 +669,14 @@ void CF_Fit_pipi_Combined_Syst()
     //const double pLow    = 0.386,   pHigh    = 0.4148;   // 5 fm extremes of p_val
     const double fResLow = 0.03033,  fResHigh = 0.03058;  // extremes of fracResCut
     const double pLow    = 0.3502,   pHigh    = 0.377;   // extremes of p_val
+    const double frVals[3] = {fResLow, fracRes_nom, fResHigh};
+    const double pVals[3]  = {pLow, p_nom, pHigh};
 // ===================== fit range: SET BY HAND (values in MeV/c, same for SC and MC) =====================
 // Parts of the range outside the histogram are ignored (clipped to the data range).
     const double kMinNom = 0.;                           // kmin of the nominal reference fit
     const double kMaxNom = -1.;                          // kmax of the nominal reference fit (-1 = histogram maximum)
     const double kMinVals[1] = {0.};                 // single kmin value in the grid
-    const double kMaxVals[2] = {35., 29.};               // PLACEHOLDER: the 2 kmax values of the grid
+    const double kMaxVals[2] = {35., 24.};               // PLACEHOLDER: the 2 kmax values of the grid
 // Nominal reference fit: p and lambda fixed to the nominal values (false)
 // or free with the limits of the original combined fit (true)
     const bool nominalFreeFractions = false;
@@ -675,8 +701,10 @@ void CF_Fit_pipi_Combined_Syst()
     printf("MC histogram range: [%.3f, %.3f] MeV/c, %d bins, bin width %.3f\n",
            hMC->GetXaxis()->GetXmin(), kmaxMC, hMC->GetNbinsX(), hMC->GetXaxis()->GetBinWidth(1));
 // ===================== output =====================
-    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST2.root", "RECREATE");
+    TFile* outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST33.root", "RECREATE");
     outputFile->cd();
+    TGraph *gCorrelation_rp_rr = new TGraph();
+    gCorrelation_rp_rr->SetName("gCorrelation_rp_rr");
 // ===================== list of configurations =====================
     std::vector<Config> cfgs;
     auto add = [&](const TString& n, double pd, double fr, double p) -> Config& {
@@ -692,28 +720,30 @@ void CF_Fit_pipi_Combined_Syst()
 
     add("nominal", 1.-purityDCA_nom, fracRes_nom, p_nom);   // index 0 = nominal reference fit
 // full grid: 3 x 2 x 2 x 2 x 1 x 2 = 48 configurations                   // index 0 = nominal pol0
-    add("nominal_pol1", 1.-purityDCA_nom, fracRes_nom, p_nom).linBase = true;   // index 1 = nominal pol1
+    //add("nominal_pol1", 1.-purityDCA_nom, fracRes_nom, p_nom).linBase = true;   // index 1 = nominal pol1
     const double pdVals[3] = { purityDCA_nom*(1.-relVarPD), purityDCA_nom, purityDCA_nom*(1.+relVarPD) };
     const double LambdaFlatDataVals[3] = {(1.-purityDCA_nom)*(1.-relVarPD),(1.-purityDCA_nom),(1.-purityDCA_nom)*(1.+relVarPD)}; // to var 10% lambdaPar
-    const double frVals[2] = { fResLow, fResHigh };
-    const double pVals[2]  = { pLow, pHigh };
-    for (int ipd = 0; ipd < 3; ++ipd)                  // purity x fracDCA: -10%, nominal, +10%
-      for (int ifr = 0; ifr < 2; ++ifr)                // fracResCut: low / high extreme
-        for (int ip = 0; ip < 2; ++ip)                 // p_val: low / high extreme
-          for (int ilin = 0; ilin < 2; ++ilin)         // baseline: 0 = constant, 1 = a + b*k
-            for (int ikmin = 0; ikmin < 1; ++ikmin)    // kmin of the fitv//giusto che sia 1, gli altri 2
-              for (int ikmax = 0; ikmax < 2; ++ikmax) {// kmax of the fit
-                  Config& c = add(Form("pd%d_fr%d_p%d_lin%d_kmin%d_kmax%d", ipd, ifr, ip, ilin, ikmin, ikmax),
-                                  LambdaFlatDataVals[ipd], frVals[ifr], pVals[ip]);
-                  c.linBase = (ilin == 1);
-                  c.kFitMin = kMinVals[ikmin];
-                  c.kFitMax = kMaxVals[ikmax];
-                  std::cout << "Added configuration: " << c.name << std::endl;
-                  std::cout << "LambdaFlatdata: " << c.LambdaFlatData << std::endl;
-                  std::cout << "LambdaGenVar: " << 1.- c.LambdaFlatData << std::endl;
-                  std::cout << "LambdaFlat: " << c.lambdaFlat << std::endl;
-              }
-    printf("Configurations: %zu variations + 1 nominal\n", cfgs.size()-1);
+
+  
+    for (int ipd = 0; ipd < 3; ++ipd)
+        for (int ifr = 0; ifr < 3; ++ifr)
+            for (int ip = 0; ip < 3; ++ip)
+                for (int ilin = 0; ilin < 1; ++ilin)
+                for (int ikmin = 0; ikmin < 1; ++ikmin)
+                    for (int ikmax = 0; ikmax < 2; ++ikmax) {
+                    Config& c = add(Form("pd%d_fr%d_p%d_lin%d_kmin%d_kmax%d",
+                                    ipd, ifr, ip, ilin, ikmin, ikmax),
+                                LambdaFlatDataVals[ipd], frVals[ifr], pVals[ip]);
+                    c.linBase = (ilin == 1);
+                    c.kFitMin = kMinVals[ikmin];
+                    c.kFitMax = kMaxVals[ikmax];
+                    std::cout << "Added configuration: " << c.name << std::endl;
+                    std::cout << "LambdaFlatdata: " << c.LambdaFlatData << std::endl;
+                    std::cout << "LambdaGenVar: " << 1.-c.LambdaFlatData << std::endl;
+                    std::cout << "LambdaFlat: " << c.lambdaFlat << std::endl;
+                }
+
+printf("Configurations: %zu variations + 2 nominal references\n", cfgs.size()-2);
 // ===================== fits =====================
 // models used inside the chi2 (parameters are passed explicitly through EvalPar)
     TF1* modelSC = MakeModel("model_SC", wfSC, kmaxSC);
@@ -751,6 +781,7 @@ void CF_Fit_pipi_Combined_Syst()
         printf("%-28s %7.4f %6.3f %3d %6.1f %6.1f | %7.3f %7.3f | %9.2f %5.0f %8.3f | %9.2f %9.2f | %4d\n",
                c.name.Data(), r.lambda, r.p, (int)c.linBase, c.kFitMin, (c.kFitMax > 0. ? c.kFitMax : kmaxSC),
                r.rp, r.rr, r.chi2, r.ndf, r.chi2/r.ndf, r.chi2SC, r.chi2MC, r.minStatus);
+               gCorrelation_rp_rr->SetPoint(gCorrelation_rp_rr->GetN(), r.rp, r.rr);
     }
     printf("(NB: the fit range and the baseline change the NDF, so compare chi2/ndf, not the raw chi2)\n");
 // ===================== systematics: real envelope of ALL the variations =====================
@@ -766,6 +797,7 @@ void CF_Fit_pipi_Combined_Syst()
         printf("%-14s nominal = %8.3f   +%.3f / -%.3f   (min = %.3f, max = %.3f)\n",
                label, nom, vmax-nom, nom-vmin, vmin, vmax);
     };
+ 
     printf("\n===== Systematic variation (envelope of all the variations) =====\n");
     report("r_p",      [](const Config& c){ return c.res.rp; });
     report("r_r",      [](const Config& c){ return c.res.rr; });
@@ -810,14 +842,16 @@ void CF_Fit_pipi_Combined_Syst()
     printf("\n===== Baseline parameters: min / max per baseline type =====\n");
     reportBaseline("pol0 (a), nominal included", false);
     reportBaseline("pol1 (a + b*k*)",true);
-// ===================== plots =====================
-    outputFile->cd();
+
 // ===================== plots =====================
     outputFile->cd();
     ComponentBands(cfgs, true, wfSC, hSC, fitsSC[0], "cComponents_SC", "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", kAzure+1,    fillSC);
     ComponentBands(cfgs, false,  wfMC, hMC, fitsMC[0], "cComponents_MC", "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", kAzure+1, fillMC);
     DrawBandCanvas(hMC, fitsMC, "cBand_MC", "CF #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillMC);
     DrawBandCanvas(hSC, fitsSC, "cBand_SC", "CF #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}: systematic band; k* (MeV/c); C(k*)", kAzure+1, fillSC);
+    gCorrelation_rp_rr->SetMarkerStyle(20); gCorrelation_rp_rr->SetMarkerSize(1); gCorrelation_rp_rr->SetMarkerColor(kBlack);
+    gCorrelation_rp_rr->SetTitle("Correlation r_{p} vs r_{r}; r_{p} (fm); r_{r} (fm)");
+    gCorrelation_rp_rr->Write();
     std::cout << "All fits completed. Saving output file..." << std::endl;
     outputFile->Close();
 }

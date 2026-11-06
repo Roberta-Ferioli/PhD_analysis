@@ -107,12 +107,14 @@ void CF_pipi_SingleGauss() // take a TH2 with WF value, integrate the source wit
        hData_SC->SetBinContent(idexBin,hData_qinv_SC->GetBinContent(idexBin));
        hData_SC->SetBinError(idexBin,hData_qinv_SC->GetBinError(idexBin));
     }
+    TGraphErrors *gData_SC = new TGraphErrors(hData_SC);
 
     TH1F *hData_MC = new TH1F("hData","hData",hData_qinv_MC->GetNbinsX(),hData_qinv_MC->GetXaxis()->GetXmin()*1000./2.,hData_qinv_MC->GetXaxis()->GetXmax()*1000./2.);
     for (int idexBin=1; idexBin<=hData_qinv_MC->GetNbinsX(); idexBin++){
        hData_MC->SetBinContent(idexBin,hData_qinv_MC->GetBinContent(idexBin));
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
+    TGraphErrors *gData_MC = new TGraphErrors(hData_MC);
 
     TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFit_SingleGauss.root", "RECREATE");
 
@@ -145,7 +147,7 @@ void CF_pipi_SingleGauss() // take a TH2 with WF value, integrate the source wit
     fit_pipi_SC->SetParLimits(2, 1., 20.); // r_p limits
 
     std::cout << "Fitting same charge pairs..." << std::endl;
-    TFitResultPtr fitResult_SC = hData_SC->Fit(fit_pipi_SC, "MRNS", "", 0., hData_SC->GetXaxis()->GetXmax()); 
+    TFitResultPtr fitResult_SC = gData_SC->Fit(fit_pipi_SC, "MRNS", "", 0., hData_SC->GetXaxis()->GetXmax()); 
     std::cout << "Fit status: " << fitResult_SC->Status() << " (0 = OK)" << std::endl;
 
     double chi2 = fit_pipi_SC->GetChisquare();
@@ -192,7 +194,7 @@ void CF_pipi_SingleGauss() // take a TH2 with WF value, integrate the source wit
     fit_pipi_MC->SetParLimits(2, 1., 20.); // r_p limits
 
     std::cout << "Fitting mixed charge pairs..." << std::endl;
-    TFitResultPtr fitResult_MC = hData_MC->Fit(fit_pipi_MC, "MRNS", "", 0., hData_MC->GetXaxis()->GetXmax()); 
+    TFitResultPtr fitResult_MC = gData_MC->Fit(fit_pipi_MC, "MRNS", "", 0., hData_MC->GetXaxis()->GetXmax()); 
     std::cout << "Fit status: " << fitResult_MC->Status() << " (0 = OK)" << std::endl; 
 
     double chi2_MC = fit_pipi_MC->GetChisquare();
