@@ -14,6 +14,8 @@
 #include <gsl/gsl_sf_bessel.h>
 #include <gsl/gsl_sf_coupling.h>
 #include <gsl/gsl_sf_legendre.h>
+#include "gsl/gsl_sf_hyperg.h"
+#include "gsl/gsl_sf_gamma.h"
 #include <gsl/gsl_math.h>
 #include <gsl/gsl_sf_coulomb.h>
 //#include <gsl/gsl_eigen.h>
@@ -673,58 +675,37 @@ double Source_ppp_rrr_func(double *xx, double *par){ // no normalization p*p*p
 }
 
 
-double Source_prr_func(double *xx, double *par)
+double Source_Mixed_func(double *xx, double *par) //rrp --> R1=Rr R2=Rp ppr --> R1=Rp R2=Rr
 {
     double rho  = xx[0];
     double phi  = xx[1];
-    double Rr   = par[0];
-    double Rp   = par[1];
+    double R1   = par[0];
+    double R2   = par[1];
 
     double prefactor = std::pow(rho, 5) *
                         (3.0 * std::sqrt(3.0) / (64.0 * TMath::Pi()*TMath::Pi()*TMath::Pi())) /
-                        (std::pow(Rr, 3) * std::pow(2.0 * Rp * Rp + Rr * Rr, 1.5));
+                        (std::pow(R1, 3) * std::pow(2.0 * R2 * R2 + R1 * R1, 1.5));
 
     double c2 = std::cos(phi) * std::cos(phi);
     double s2 = std::sin(phi) * std::sin(phi);
 
     double expo = -(rho * rho / 4.0) *
-                  (c2 / (Rr * Rr) + 3.0 * s2 / (2.0 * Rp * Rp + Rr * Rr));
+                  (c2 / (R1 * R1) + 3.0 * s2 / (2.0 * R2 * R2 + R1 * R1));
 
     return prefactor * std::exp(expo);
 }
 
-
-double Source_ppr_func(double *xx, double *par)
-{
-    double rho  = xx[0];
-    double phi  = xx[1];
-    double Rr   = par[0];
-    double Rp   = par[1];
-
-    double prefactor = std::pow(rho, 5) *
-                        (3.0 * std::sqrt(3.0) / (64.0 * TMath::Pi()*TMath::Pi()*TMath::Pi())) /
-                        (std::pow(Rp, 3) * std::pow(2.0 * Rr * Rr + Rp * Rp, 1.5));
-
-    double c2 = std::cos(phi) * std::cos(phi);
-    double s2 = std::sin(phi) * std::sin(phi);
-
-    double expo = -(rho * rho / 4.0) *
-                  (c2 / (Rp * Rp) + 3.0 * s2 / (2.0 * Rr * Rr + Rp * Rp));
-
-    return prefactor * std::exp(expo);
-}
 
 /* Source corrected for phi*/
-double I_func_prr(double *xx, double *par) //function integrated
+double I_func_Mixed(double *xx, double *par) //function integrated prr -> R1=Rr R2=Rp ppr --> R1=Rp R2=Rr
 {
     double rho  = xx[0];
-    double Rr   = par[0];
-    double Rp   = par[1];
+    double R1   = par[0];
+    double R2   = par[1];
 
-    double prefactor = 3.0 * std::sqrt(3.0) * std::pow(rho, 5) /(64.*std::pow(TMath::Pi(), 3) * std::pow(Rr, 3) * std::pow(2.0 * Rp * Rp + Rr * Rr, 1.5));
-    double factor_fromIntegral = TMath::Pi() / 16.0; 
-    double a = 1./(Rr*Rr);
-    double b = 3./(2.*Rp*Rp + Rr*Rr);
+    double prefactor = 3.0 * std::sqrt(3.0) * std::pow(rho, 5) /(64.*std::pow(TMath::Pi(), 3) * std::pow(R1, 3) * std::pow(2.0 * R2 * R2 + R1 * R1, 1.5));
+    double a = 1./(R1*R1);
+    double b = 3./(2.*R2*R2 + R1*R1);
     double expo = -(rho * rho / 8.0) * (a+b);
 
     double hyp = gsl_sf_hyperg_0F1(2.,(1./256.)*std::pow((a-b),2)*std::pow(rho,4)); // 0F1[2, (1/256)*(a-b)^2*rho^4]
@@ -732,43 +713,44 @@ double I_func_prr(double *xx, double *par) //function integrated
     //std::cout << "hyp = " << hyp << std::endl;
     //std::cout << "gamma = " << gamma << std::endl;
 
-    return  prefactor * factor_fromIntegral * std::exp(expo) * hyp/gamma;
+    return  prefactor *  std::exp(expo) * hyp/gamma;
 }
 
 
-double I_func_ppr(double *xx, double *par) //function integrated
+//TGraph* CorrelationFunctionPiPiPi(double rho0, double lambda,double Rp, double Rr){
+TGraph* CorrelationFunctionPiPiPi(double lambda,double R1, double R2, TFile *output)
 {
-    double rho  = xx[0];
-    double Rr   = par[0];
-    double Rp   = par[1];
-
-    double prefactor = 3.0 * std::sqrt(3.0) * std::pow(rho, 5) /(64.*std::pow(TMath::Pi(), 3) * std::pow(Rp, 3) * std::pow(2.0 * Rr * Rr + Rp * Rp, 1.5));
-    double factor_fromIntegral = TMath::Pi() / 16.0;
-    double a = 1./(Rp*Rp);
-    double b = 3./(2.*Rr*Rr + Rp*Rp);
-    double expo = -(rho * rho / 8.0) * (a+b);
-
-    double hyp = gsl_sf_hyperg_0F1(2.,(1./256.)*std::pow((a-b),2)*std::pow(rho,4)); // 0F1[2, (1/256)*(a-b)^2*rho^4]
-    double gamma   = gsl_sf_gamma(2.);
-
-    return  prefactor * factor_fromIntegral * std::exp(expo) * hyp/gamma;
-}
-
-TGraph* CorrelationFunctionPiPiPi(double rho0, double lambda,double Rp, double Rr){
-
+    TF1 *Source_integrated = nullptr;
+    double rho_min = 0.0;
+    double rho_max = 100.0;
     //TGraph *hSource = SourceHC(rho0);
     double other_integration_angles = std::pow(4.*TMath::Pi(), 2); 
-    if(Rp==Rr)
+    if(R1==R2)
     {
-          TF1 *Source_ppp_integrated = new TF1(
-            Form("Source_SameCharge_integrated_%f", Rp),
+        TF1 *Source_ppp = new TF1(Form("Source_ppp_%f", R1), Source_ppp_rrr_func, rho_min, rho_max, 2);
+        Source_ppp->SetParameters(R1);
+
+        Source_integrated = new TF1(
+            Form("Source_ppp_integrated_%f", R1),
             [=](double *x, double *par) {
                 return (TMath::Pi()/16.) * other_integration_angles * Source_ppp->Eval(x[0]); //integral on phi = TMath::Pi()/2
             },
             rho_min, rho_max,
-            0
+            2
         );
     }
+    else{
+        Source_integrated = new TF1(
+            Form("Source_MixedCharge_integrated_2%f_%f", R1, R2),
+            [=](double *x, double *par) {
+                return (TMath::Pi()/16.) * other_integration_angles * (I_func_Mixed(x, par)); //integral on phi = TMath::Pi()/2
+            },
+            rho_min, rho_max,
+            2
+        );
+        Source_integrated->SetParameters(R1, R2);
+    }
+
     TGraph *hCF = new TGraph();
     TGraph *hCFmodel = new TGraph();
     double lambda3B = pow(lambda,3./2.);
@@ -782,24 +764,19 @@ TGraph* CorrelationFunctionPiPiPi(double rho0, double lambda,double Rp, double R
         for (int u = 0; u < 10000; u++)
         {
             double r = 0.05 + u*0.05;
-            CF = CF + hWF[i]->Eval(r)*hSource->Eval(r)*0.05;
-            if(r>200) CF = CF + hSource->Eval(r)*0.05;
-            //if(i==39) cout<<r<<"    "<<hSource->Eval(r)<<"  "<<hWF[i]->Eval(r)<<"   "<<CF<<endl;
+            CF = CF + hWF[i]->Eval(r)*Source_integrated->Eval(r)*0.05;
+            if(r>200) CF = CF + Source_integrated->Eval(r)*0.05;
         }
         hCF->SetPoint(i,Q*sqrt(6.)/1000.,CF);
         //cout <<Q<<" "<<CF<<endl;
         hCFmodel->SetPoint(i,Q*sqrt(6.)/1000.,lambda3B*CF+1-lambda3B);
     }
     
-    TFile *output = new TFile(Form("Out3B_rho%.1ffm_l%.2f.root",rho0,lambda),"recreate");
     output->cd();
-        hCF->Write("hCF_genuine");
-        hCFmodel->Write("hCF_model");
-        hWF[0]->Write("WF0");
-        hWF[39]->Write("WF39");
-        hSource->Write("Source");
-    output->Close();
-
+    hCF->Write(Form("hCF_genuine_R1%.1f_R2%.1f", R1, R2));
+    hCFmodel->Write(Form("hCF_model_R1%.1f_R2%.1f", R1, R2));
+    Source_integrated->Write(Form("Source_R1%.1f_R2%.1f", R1, R2));
+    std::cout << "Correlation function for R1 = " << R1 << " and R2 = " << R2 << " written to output file." << std::endl;
 
     return hCFmodel;
 }
@@ -829,7 +806,7 @@ TGraph* CorrelationFunctionPiPiPiModified(double rho0, double lambda){
         hCFmodel->SetPoint(i,Q*sqrt(6.)/1000.,lambda3B*CF+1-lambda3B);
     }
     
-    TFile *output = new TFile(Form("Out3B_rho%.1ffm_l%.2f.root",rho0,lambda),"recreate");
+    TFile *output = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/3bodyKt1RaffaCode.root","recreate");
     output->cd();
         hCF->Write("hCF_genuine");
         hCFmodel->Write("hCF_model");
@@ -881,10 +858,41 @@ TGraph* CorrelationFunctionPi0Pi0Pi0(double rho0, double lambda){
     return hCFmodel;
 }
 
-TGraph* CorrelationFunctionPiPiPiOC(double rho0, double lambda){
+TGraph* CorrelationFunctionPiPiPiOC(double lambda,double R1, double R2, TFile *output){
+
 
     CalculateSymmStates();
-    TGraph *hSource = SourceHC(rho0);
+    TF1 *Source_integrated = nullptr;
+    double rho_min = 0.0;
+    double rho_max = 100.0;
+    //TGraph *hSource = SourceHC(rho0);
+    double other_integration_angles = std::pow(4.*TMath::Pi(), 2); 
+    if(R1==R2)
+    {
+        TF1 *Source_ppp = new TF1(Form("Source_ppp_%f", R1), Source_ppp_rrr_func, rho_min, rho_max, 2);
+        Source_ppp->SetParameters(R1);
+
+        Source_integrated = new TF1(
+            Form("Source_ppp_integrated_%f", R1),
+            [=](double *x, double *par) {
+                return (TMath::Pi()/16.) * other_integration_angles * Source_ppp->Eval(x[0]); //integral on phi = TMath::Pi()/2
+            },
+            rho_min, rho_max,
+            2
+        );
+    }
+    else{
+        Source_integrated = new TF1(
+            Form("Source_MixedCharge_integrated_2%f_%f", R1, R2),
+            [=](double *x, double *par) {
+                return (TMath::Pi()/16.) * other_integration_angles * (I_func_Mixed(x, par)); //integral on phi = TMath::Pi()/2
+            },
+            rho_min, rho_max,
+            2
+        );
+        Source_integrated->SetParameters(R1, R2);
+    }
+
     TGraph *hCF = new TGraph();
     TGraph *hCFmodel = new TGraph();
     double lambda3B = pow(lambda,3./2.);
@@ -894,28 +902,25 @@ TGraph* CorrelationFunctionPiPiPiOC(double rho0, double lambda){
     {
         double Q = 2.*(1. + i);
         hWF[i] = PiPiPiOCWF(Q);
-        //cout<<"OK"<<endl;
         double CF = 0;
         for (int u = 0; u < 10000; u++)
         {
             double r = 0.05 + u*0.05;
-            CF = CF + hWF[i]->Eval(r)*hSource->Eval(r)*0.05;
-            if(r>200) CF = CF + hSource->Eval(r)*0.05;
-            //if(i==39) cout<<r<<"    "<<hSource->Eval(r)<<"  "<<hWF[i]->Eval(r)<<"   "<<CF<<endl;
+            CF = CF + hWF[i]->Eval(r)*Source_integrated->Eval(r)*0.05;
+            if(r>200) CF = CF + Source_integrated->Eval(r)*0.05;
         }
         hCF->SetPoint(i,Q*sqrt(6.)/1000.,CF);
         //cout <<Q<<" "<<CF<<endl;
         hCFmodel->SetPoint(i,Q*sqrt(6.)/1000.,lambda3B*CF+1-lambda3B);
     }
     
-    TFile *output = new TFile(Form("Out3BOC_rho%.1ffm_l%.2f.root",rho0,lambda),"recreate");
     output->cd();
-        hCF->Write("hCF_genuine");
-        hCFmodel->Write("hCF_model");
-        hWF[0]->Write("WF0");
-        hWF[39]->Write("WF39");
-        hSource->Write("Source");
-    output->Close();
+    hCF->Write(Form("hCF_genuine_OC_R1%.1f_R2%.1f", R1, R2));
+    hCFmodel->Write(Form("hCF_model_OC_R1%.1f_R2%.1f", R1, R2));
+    Source_integrated->Write(Form("Source_OC_R1%.1f_R2%.1f", R1, R2));
+    std::cout << "Correlation function for R1 = " << R1 << " and R2 = " << R2 << " written to output file." << std::endl;
+
+    
 
 
     return hCFmodel;
@@ -962,10 +967,13 @@ TGraph* CorrelationFunctionPi0Pi0AntiPi0(double rho0, double lambda){
 }
 
 
-TGraph* SumCF(double R0, double R1){
+void SumCF(double R0=0., double R1=0.){
 
     R0 = 6.224;
     R1 = 14.52;
+
+    double Rp = 6.224;
+    double Rr = 14.52;
 
     double rho0PPP = 2*R0;
     double rho0PPR = 2*sqrt(1./3.*R0*R0 + 2./3.*R1*R1);
@@ -973,23 +981,48 @@ TGraph* SumCF(double R0, double R1){
     double rho0RRR = 2*R1;
     double lambda = 1.;
 
-    TGraph *hCFPPP = CorrelationFunctionPiPiPi(rho0PPP, lambda);
+    TFile *output = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/3bodyKt1RaffaCode2.root","recreate");
+    output->cd();
+
+    TGraph *gCFPPP = CorrelationFunctionPiPiPi(lambda,Rp,Rp,output); /// to keep the same output of the function
+    TGraph *gCFRRR = CorrelationFunctionPiPiPi(lambda,Rr,Rr,output);
+    TGraph *gCFPPR = CorrelationFunctionPiPiPi(lambda,Rp,Rr,output); //mixed case
+    TGraph *gCFPRR = CorrelationFunctionPiPiPi(lambda,Rr,Rp,output);
+
+    TGraph *gCFPPP_OC = CorrelationFunctionPiPiPiOC(lambda,Rp,Rp,output); /// to keep the same output of the function
+    TGraph *gCFRRR_OC = CorrelationFunctionPiPiPiOC(lambda,Rr,Rr,output);
+    TGraph *gCFPPR_OC = CorrelationFunctionPiPiPiOC(lambda,Rp,Rr,output); //mixed case
+    TGraph *gCFPRR_OC = CorrelationFunctionPiPiPiOC(lambda,Rr,Rp,output);
+
+    /*TGraph *hCFPPP = CorrelationFunctionPiPiPi(rho0PPP, lambda);
     TGraph *hCFPPR = CorrelationFunctionPiPiPi(rho0PPR, lambda);
     TGraph *hCFPRR = CorrelationFunctionPiPiPi(rho0PRR, lambda);
-    TGraph *hCFRRR = CorrelationFunctionPiPiPi(rho0RRR, lambda);
+    TGraph *hCFRRR = CorrelationFunctionPiPiPi(rho0RRR, lambda);*/
+
 
     double Pp = 0.3679;//0.31890661;
 
 
     TGraph *hCFtotal = new TGraph();
-    for (int i = 0; i < hCFPPP->GetN(); i++)
+    for (int i = 0; i < gCFPPP->GetN(); i++)
     {
-        double Q3 = hCFPPP->GetPointX(i);
-        double CF = pow(Pp,3)*hCFPPP->Eval(Q3) + 3.*Pp*pow(1-Pp,2)*hCFPRR->Eval(Q3)+ 3.*pow(Pp,2)*(1-Pp)*hCFPPR->Eval(Q3) + pow(1-Pp,3)*hCFRRR->Eval(Q3);
+        double Q3 = gCFPPP->GetPointX(i);
+        double CF = pow(Pp,3)*gCFPPP->Eval(Q3) + 3.*Pp*pow(1-Pp,2)*gCFPRR->Eval(Q3)+ 3.*pow(Pp,2)*(1-Pp)*gCFPPR->Eval(Q3) + pow(1-Pp,3)*gCFRRR->Eval(Q3);
         hCFtotal->SetPoint(i,Q3*1000.,CF);
     }
+
+    TGraph *hCFtotal_OC = new TGraph();
+    for (int i = 0; i < gCFPPP_OC->GetN(); i++)
+    {
+        double Q3 = gCFPPP_OC->GetPointX(i);
+        double CF = pow(Pp,3)*gCFPPP_OC->Eval(Q3) + 3.*Pp*pow(1-Pp,2)*gCFPRR_OC->Eval(Q3)+ 3.*pow(Pp,2)*(1-Pp)*gCFPPR_OC->Eval(Q3) + pow(1-Pp,3)*gCFRRR_OC->Eval(Q3);
+        hCFtotal_OC->SetPoint(i,Q3*1000.,CF);
+    }
     
-    return hCFtotal;
+    hCFtotal->Write("hCFtotal");
+    hCFtotal_OC->Write("hCFtotal_OC");
+    output->Close();
+    std::cout<<"Done"<<std::endl;
 }
 
 TGraph* SumCFModified(double R0, double R1){
@@ -1046,7 +1079,7 @@ TGraph* SumCF0(double R0, double R1){
     return hCFtotal;
 }
 
-TGraph* SumCFOC(double R0, double R1){
+/*TGraph* SumCFOC(double R0, double R1){
 
     double rho0PPP = 2*R0;
     double rho0PPR = 2*sqrt(1./3.*R0*R0 + 2./3.*R1*R1);
@@ -1071,7 +1104,7 @@ TGraph* SumCFOC(double R0, double R1){
     }
     
     return hCFtotal;
-}
+}*/
 
 TGraph* SumCFAnti0(double R0, double R1){
 
