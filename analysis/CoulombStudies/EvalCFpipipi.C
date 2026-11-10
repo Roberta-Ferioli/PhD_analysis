@@ -706,9 +706,20 @@ double I_func_Mixed(double *xx, double *par) //function integrated prr -> R1=Rr 
     double prefactor = 3.0 * std::sqrt(3.0) * std::pow(rho, 5) /(64.*std::pow(TMath::Pi(), 3) * std::pow(R1, 3) * std::pow(2.0 * R2 * R2 + R1 * R1, 1.5));
     double a = 1./(R1*R1);
     double b = 3./(2.*R2*R2 + R1*R1);
+    if (a < b) {
+        std::cout << "AAAAABB" << std::endl;
+        //exit(1);
+    }
+    if (rho < 0) {
+        std::cout << "AAAAA" << std::endl;
+        exit(1);
+    }
+
+    std::cout << Form("I_func_Mixed: %f %f %f", rho, R1, R2) << std::endl;
     double expo = -(rho * rho / 8.0) * (a+b);
 
     double hyp = gsl_sf_hyperg_0F1(2.,(1./256.)*std::pow((a-b),2)*std::pow(rho,4)); // 0F1[2, (1/256)*(a-b)^2*rho^4]
+    std::cout << "hyp = " << hyp << std::endl;
     double gamma   = gsl_sf_gamma(2.);
     //std::cout << "hyp = " << hyp << std::endl;
     //std::cout << "gamma = " << gamma << std::endl;
@@ -721,7 +732,7 @@ double I_func_Mixed(double *xx, double *par) //function integrated prr -> R1=Rr 
 TGraph* CorrelationFunctionPiPiPi(double lambda,double R1, double R2, TFile *output)
 {
     TF1 *Source_integrated = nullptr;
-    double rho_min = 0.0;
+    double rho_min = 0.01;
     double rho_max = 100.0;
     //TGraph *hSource = SourceHC(rho0);
     double other_integration_angles = std::pow(4.*TMath::Pi(), 2); 
@@ -761,7 +772,7 @@ TGraph* CorrelationFunctionPiPiPi(double lambda,double R1, double R2, TFile *out
         double Q = 2.*(1. + i);
         hWF[i] = PiPiPiWF(Q);
         double CF = 0;
-        for (int u = 0; u < 10000; u++)
+        for (int u = 0; u < 5000; u++)
         {
             double r = 0.05 + u*0.05;
             CF = CF + hWF[i]->Eval(r)*Source_integrated->Eval(r)*0.05;
@@ -972,8 +983,8 @@ void SumCF(double R0=0., double R1=0.){
     R0 = 6.224;
     R1 = 14.52;
 
-    double Rp = 6.224;
-    double Rr = 14.52;
+    double Rp =6.4;
+    double Rr = 14.9;
 
     double rho0PPP = 2*R0;
     double rho0PPR = 2*sqrt(1./3.*R0*R0 + 2./3.*R1*R1);
@@ -981,7 +992,7 @@ void SumCF(double R0=0., double R1=0.){
     double rho0RRR = 2*R1;
     double lambda = 1.;
 
-    TFile *output = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/3bodyKt1RaffaCode2.root","recreate");
+    TFile *output = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/3bodyKt1RaffaCodeMaxP_val.root","recreate");
     output->cd();
 
     TGraph *gCFPPP = CorrelationFunctionPiPiPi(lambda,Rp,Rp,output); /// to keep the same output of the function
@@ -989,7 +1000,7 @@ void SumCF(double R0=0., double R1=0.){
     TGraph *gCFPPR = CorrelationFunctionPiPiPi(lambda,Rp,Rr,output); //mixed case
     TGraph *gCFPRR = CorrelationFunctionPiPiPi(lambda,Rr,Rp,output);
 
-    TGraph *gCFPPP_OC = CorrelationFunctionPiPiPiOC(lambda,Rp,Rp,output); /// to keep the same output of the function
+    /*TGraph *gCFPPP_OC = CorrelationFunctionPiPiPiOC(lambda,Rp,Rp,output); /// to keep the same output of the function
     TGraph *gCFRRR_OC = CorrelationFunctionPiPiPiOC(lambda,Rr,Rr,output);
     TGraph *gCFPPR_OC = CorrelationFunctionPiPiPiOC(lambda,Rp,Rr,output); //mixed case
     TGraph *gCFPRR_OC = CorrelationFunctionPiPiPiOC(lambda,Rr,Rp,output);
@@ -1000,7 +1011,7 @@ void SumCF(double R0=0., double R1=0.){
     TGraph *hCFRRR = CorrelationFunctionPiPiPi(rho0RRR, lambda);*/
 
 
-    double Pp = 0.3679;//0.31890661;
+    double Pp = 0.377;//0.31890661;
 
 
     TGraph *hCFtotal = new TGraph();
@@ -1011,16 +1022,16 @@ void SumCF(double R0=0., double R1=0.){
         hCFtotal->SetPoint(i,Q3*1000.,CF);
     }
 
-    TGraph *hCFtotal_OC = new TGraph();
+    /*TGraph *hCFtotal_OC = new TGraph();
     for (int i = 0; i < gCFPPP_OC->GetN(); i++)
     {
         double Q3 = gCFPPP_OC->GetPointX(i);
         double CF = pow(Pp,3)*gCFPPP_OC->Eval(Q3) + 3.*Pp*pow(1-Pp,2)*gCFPRR_OC->Eval(Q3)+ 3.*pow(Pp,2)*(1-Pp)*gCFPPR_OC->Eval(Q3) + pow(1-Pp,3)*gCFRRR_OC->Eval(Q3);
         hCFtotal_OC->SetPoint(i,Q3*1000.,CF);
-    }
+    }*/
     
     hCFtotal->Write("hCFtotal");
-    hCFtotal_OC->Write("hCFtotal_OC");
+    //hCFtotal_OC->Write("hCFtotal_OC");
     output->Close();
     std::cout<<"Done"<<std::endl;
 }
