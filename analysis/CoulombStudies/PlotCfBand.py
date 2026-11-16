@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """
 Read the systematic bands written by CF_Fit_pipi_Combined_Syst.C and draw,
-for each channel (SC, MC), ONE canvas split in two pads:
+for each channel (SC, MC), canvases split in two pads:
 
   upper pad : - the data: markers without error, statistical errors as lines,
                 systematic errors as grey boxes (read from DATA_FILE)
               - the total band (+ nominal fit line)
-              - the bands of the 4 components (+ nominal lines)
-              - the 2 baseline bands, pol0 and pol1 (+ nominal lines)
-  lower pad : n-sigma pull, read from the second pad of cBand_<tag>, as points
+              - the bands of the components (+ nominal lines)
+              - the baseline bands (+ nominal lines)
+  lower pad : either
+              - "pull"  : n-sigma pull, read from the second pad of
+                          cBand_<tag>, as points            -> cBands_<tag>
+              - "ratio" : data / model. Band = data / (edges of the total
+                          band), central line = data / nominal fit
+                                                              -> cBandsRatio_<tag>
 
 Expected input (produced by the macro):
   cBand_<tag>        pad "cBand_<tag>_p1": total band polygon + data histogram
@@ -21,6 +26,7 @@ Expected input (produced by the macro):
 
 Usage:
   python PlotCfBand.py input.root --out /path/to/output.root
+  python PlotCfBand.py input.root --lower ratio --rmin 0.95 --rmax 1.05
   python PlotCfBand.py input.root --no-baseline-lines --no-component-lines
   python PlotCfBand.py --pmin -3 --pmax 3
 """
@@ -41,8 +47,8 @@ ROOT.gROOT.SetBatch(True)
 # =============================================================================
 
 # Default output file (can be overridden with --out)
-OUTPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_FinalResultsBin1_50fmTEST.root"
-INPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1ComponentsTEST.root"
+OUTPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/Bin1_2body_FinalResults1.root"
+INPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1ComponentsFinRatio2.root"
 
 # ---- original data: central values, statistical and systematic errors ----
 # Same file / tables read by the fit macro. The points are drawn WITHOUT the
@@ -59,7 +65,7 @@ SHOW_SYST = True                    # systematic errors (boxes)
 SYST_COLOR = ROOT.kGray + 1
 SYST_ALPHA = 0.5
 SYST_BOX_WIDTH_FRAC = 0.6           # full width of a box as a fraction of the bin width
-DATA_LABEL = "Data"
+DATA_LABEL = ""
 SYST_LABEL = "Syst. unc."
 
 # The KEYS ("SC", "MC") must not be changed: they select the canvases in the
@@ -68,28 +74,55 @@ CHANNELS = {
     "SC": {
         "title": "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}",
         "color": ROOT.kAzure + 1,
-        "xtitle": "#it{k}^{*} (GeV/#it{c})",
-        "ytitle": "C_{2}(k^{*})",
+        "xtitle": "#it{k}* (MeV/#it{c})",
+        "ytitle": "C_{2}(#it{k}*)",
     },
     "MC": {
-        "title": "#pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}",
+        "title": "#pi^{+}#pi^{-}",
         "color": ROOT.kAzure + 1,
-        "xtitle": "#it{k}^{*} (GeV/#it{c})",
-        "ytitle": "C_{2}(k^{*})",
+        "xtitle": "#it{k}* (MeV/#it{c})",
+        "ytitle": "C_{2}(#it{k}*)",
     },
 }
 
 # Components, in the order of pads 2..5 of cComponents_<tag>: (label, colour)
 COMPONENTS = [
     ("Primary-Primary",     ROOT.kViolet + 1),
-    ("Primary-Resonance",   ROOT.kGreen + 2),
-    ("Resonance-Resonance", ROOT.kOrange +7),
+    ("Primary-Resonance",   ROOT.kGreen + 1),
+    ("Resonance-Resonance", ROOT.kOrange),
 ]
+
+# Pads 2..5 of cComponents_<tag> are ALWAYS read (PP, PR, RR, Flat): the Flat
+# one is needed to rebuild the nominal total fit (PP + PR + RR - 2*Flat), even
+# if it is not listed in COMPONENTS (i.e. not drawn).
+N_COMPONENT_PADS = 4
+COMPONENT_PAD_NAMES = ["Primary-Primary", "Primary-Resonance",
+                       "Resonance-Resonance", "Flat"]
+
+# Which items to draw. Set False to hide one (band, line and legend entry).
+# Do NOT delete/comment lines in COMPONENTS: labels are matched to the pads by
+# position. Use these switches instead.
+SHOW_ITEMS = {
+    "Total Model":           True,
+    "Primary-Primary":     False,
+    "Primary-Resonance":   False,
+    "Resonance-Resonance": False,
+    "Baseline pol0":       False,
+}
+
+# Colour of the central (default/nominal) lines. None = colour of the channel
+# (same as the band). Examples: ROOT.kBlack, ROOT.kBlue + 2, ROOT.kRed.
+TOTAL_LINE_COLOR = ROOT.kAzure +2    # nominal fit line in the UPPER pad
+RATIO_LINE_COLOR = ROOT.kAzure +2     # central line (data/default) in the RATIO pad
+
+# Nominal fit: TF1 stored in the input file (top level or inside a canvas).
+# Name = NOMINAL_FIT_NAME.format(tag=tag). Used for the total line and ratio.
+NOMINAL_FIT_NAME = "fit_{tag}_nominal"
+NOMINAL_FIT_NPOINTS = 500          # points used to draw the TF1 as a line
 
 # Baselines, in the order they are drawn in pad 1: pol0 first, pol1 second
 BASELINES = [
     ("Baseline pol0", ROOT.kGray + 2),
-    ("Baseline pol1", ROOT.kYellow - 5),
 ]
 
 # Style of the three groups, independent from each other.
@@ -108,23 +141,31 @@ STYLE = {
 INFO_TEXT = [
     "#bf{ALICE, Phys. Rev. C 89, 024911}",
     "#bf{Pb-Pb #sqrt{#it{s}_{NN}} = 2.76 TeV}",
-    "0-5%",
-    "0.2 < #it{k}_{T} < 0.3 GeV/#it{c}",
+    "0-5% centrality",
+    "0.2 < #it{k}_{T} < 0.2 GeV/#it{c}",
 ]
-INFO_TEXT_POS     = (0.47, 0.90)   # (x, y) NDC of the first line (top-left of the block)
-INFO_TEXT_SIZE    = 0.035
-INFO_TEXT_SPACING = 0.05
+INFO_TEXT_POS     = (0.5, 0.90)   # (x, y) NDC of the first line (top-left of the block)
+INFO_TEXT_SIZE    = 0.06
+INFO_TEXT_SPACING = 0.08
 
 # ---- layout (measures from the reference macro) ----
-CANVAS_WIDTH, CANVAS_HEIGHT = 840, 914
+CANVAS_WIDTH, CANVAS_HEIGHT = 840, 640
 PAD_SPLIT   = 0.3        # lower pad = [0, PAD_SPLIT], upper pad = [PAD_SPLIT, 1]
-LABEL_SIZE  = 0.045      # axis label size in the UPPER pad
-TITLE_SIZE  = 0.05       # axis title size in the UPPER pad
-LEFT_MARGIN, RIGHT_MARGIN = 0.13, 0.05   # same in both pads, so the axes line up
-UPPER_TOP_MARGIN    = 0.09               # upper pad: bottom margin is 0
-LOWER_BOTTOM_MARGIN = 0.36               # lower pad: top margin is 0
-Y_TITLE_OFFSET      = 1.2                # y title offset in the UPPER pad
+LABEL_SIZE  = 0.045/0.7     # axis label size in the UPPER pad
+TITLE_SIZE  = 0.05/0.7       # axis title size in the UPPER pad
+LEFT_MARGIN, RIGHT_MARGIN = 0.13, 0.03
+UPPER_TOP_MARGIN    = 0.05
+LOWER_BOTTOM_MARGIN = 0.4              # lower pad: top margin is 0
+Y_TITLE_OFFSET      = 0.8              # y title offset in the UPPER pad
 X_TITLE_OFFSET_LOWER = 1.0               # x title offset in the LOWER pad
+X_NDIV = 515
+LOWER_LABEL_SIZE     = 0.045/0.3
+LOWER_TITLE_SIZE     = 0.05/0.3
+LOWER_X_TITLE_OFFSET = 1.0
+LOWER_Y_TITLE_OFFSET = 0.4
+LOWER_X_TICK = 0.06
+LOWER_Y_TICK = 0.025
+LOWER_Y_NDIV = 503
 
 # ---- pull pad (n-sigma read from cBand_<tag>, second pad) ----
 PULL_YMIN, PULL_YMAX = -5., 5.           # can be overridden with --pmin / --pmax
@@ -133,6 +174,22 @@ PULL_LINES = [0.]                        # y values of the dashed reference line
 PULL_MARKER_SIZE = 0.8
 PULL_COLOR = None                        # None = colour of the total band
 
+# ---- ratio pad (data / model) ----
+RATIO_YMIN, RATIO_YMAX = 0.95, 1.03       # can be overridden with --rmin / --rmax
+RATIO_YTITLE = "Data / Model"
+RATIO_LINES = [1.]                       # y values of the dashed reference lines
+RATIO_LINE_WIDTH = 2                    # width of the central line (data/default)
+
+
+LOWER_LABEL_SIZE   = 0.045/0.3
+LOWER_TITLE_SIZE   = 0.05/0.3
+LOWER_X_TITLE_OFFSET = 1.0
+LOWER_Y_TITLE_OFFSET = 0.4
+LOWER_X_TICK = 0.06
+LOWER_Y_TICK = 0.025
+LOWER_Y_NDIV = 503
+LOWER_BOTTOM_MARGIN = 0.4
+
 # The lower pad is shorter, so text sizes (fractions of the pad height) are
 # scaled to keep the same size in pixels as in the upper pad.
 PAD_SCALE = (1. - PAD_SPLIT) / PAD_SPLIT
@@ -140,6 +197,50 @@ PAD_SCALE = (1. - PAD_SPLIT) / PAD_SPLIT
 # =============================================================================
 # Reading helpers
 # =============================================================================
+
+
+def set_style(graypalette=False):
+    print("Setting style!")
+    st = ROOT.gStyle
+    st.Reset("Plain")
+    st.SetOptTitle(0)
+    st.SetOptStat(0)
+    if graypalette:
+        st.SetPalette(8, 0)
+    else:
+        st.SetPalette(1)
+    st.SetCanvasColor(10)
+    st.SetCanvasBorderMode(0)
+    st.SetFrameLineWidth(1)
+    st.SetFrameFillColor(ROOT.kWhite)
+    st.SetPadColor(10)
+    st.SetPadTickX(1)
+    st.SetPadTickY(1)
+    st.SetHistLineWidth(1)
+    st.SetHistLineColor(ROOT.kRed)
+    st.SetFuncWidth(2)
+    st.SetFuncColor(ROOT.kGreen)
+    st.SetLineWidth(2)
+    st.SetLabelSize(0.045, "xyz")
+    st.SetLabelOffset(0.01, "y")
+    st.SetLabelOffset(0.01, "x")
+    st.SetLabelColor(ROOT.kBlack, "xyz")
+    st.SetTitleSize(0.05, "xyz")
+    st.SetTitleOffset(1.25, "y")
+    st.SetTitleOffset(1.2, "x")
+    st.SetTitleFillColor(ROOT.kWhite)
+    st.SetTextSizePixels(26)
+    st.SetTextFont(42)
+    st.SetLegendBorderSize(0)
+    st.SetLegendFillColor(ROOT.kWhite)
+    st.SetLegendFont(42)
+    st.SetLegendTextSize(0.04)
+    # i valori finali dei margini sovrascrivono quelli precedenti (0.15)
+    st.SetPadBottomMargin(0.08)
+    st.SetPadLeftMargin(0.11)
+    st.SetPadRightMargin(0.03)
+    st.SetPadTopMargin(0.03)
+    st.SetEndErrorSize(0)      # come nella macro: barre d'errore senza cappelli
 
 
 def get_point(graph, i):
@@ -212,6 +313,46 @@ def interpolate(xp, yp, xs):
     return out
 
 
+def _search_function(pad, name):
+    """Recursively look for a TF1 called `name` in the primitives of a pad."""
+    for obj in primitives(pad):
+        if obj.InheritsFrom("TF1") and obj.GetName() == name:
+            return obj
+        if obj.InheritsFrom("TPad"):
+            found = _search_function(obj, name)
+            if found is not None:
+                return found
+    return None
+
+
+def find_nominal_function(root_file, tag):
+    """Find the nominal fit TF1 (fit_<tag>_nominal): first as a top-level
+    object of the file, then inside the canvases of the file."""
+    name = NOMINAL_FIT_NAME.format(tag=tag)
+    obj = root_file.Get(name)
+    if obj and obj.InheritsFrom("TF1"):
+        return obj
+    for key in root_file.GetListOfKeys():
+        if key.GetClassName() != "TCanvas":
+            continue
+        canvas = key.ReadObj()
+        if not canvas:
+            continue
+        found = _search_function(canvas, name)
+        if found is not None:
+            return found
+    print(f"[plot_bands] {tag}: TF1 '{name}' not found in the input file",
+          file=sys.stderr)
+    return None
+
+
+def function_xy(func, npoints=NOMINAL_FIT_NPOINTS):
+    """Sample a TF1 on a regular grid over its own range."""
+    xmin, xmax = func.GetXmin(), func.GetXmax()
+    xs = [xmin + (xmax - xmin) * i / (npoints - 1) for i in range(npoints)]
+    return xs, [func.Eval(x) for x in xs]
+
+
 def read_baselines(pad, tag):
     """Baseline pad: N-point graphs = nominals, 2N-point graphs = bands.
     Both are taken in drawing order (pol0 first, pol1 second)."""
@@ -246,11 +387,18 @@ def read_channel(root_file, tag):
     out = {
         "total": None,
         "nominal_total": None,
-        "components": [None] * len(COMPONENTS),
+        "components": [None] * N_COMPONENT_PADS,
         "baselines": [None] * len(BASELINES),
         "data": None,
         "pull": None,
+        "nominal_func": None,
     }
+
+    # ---- nominal fit: TF1 stored in the input file ----
+    func = find_nominal_function(root_file, tag)
+    if func is not None:
+        out["nominal_func"] = func
+        out["nominal_total"] = function_xy(func)
 
     # ---- total band and data from cBand_<tag> ----
     cband = root_file.Get(f"cBand_{tag}")
@@ -290,7 +438,7 @@ def read_channel(root_file, tag):
     if pad:
         out["baselines"] = read_baselines(pad, tag)
 
-    for ic in range(len(COMPONENTS)):
+    for ic in range(N_COMPONENT_PADS):
         pad = ccomp.GetPad(ic + 2)
         if not pad:
             continue
@@ -305,12 +453,12 @@ def read_channel(root_file, tag):
             entry["band"] = decode_polygon(graphs[-1])
         else:
             print(f"[plot_bands] {tag}: no band polygon for "
-                  f"{COMPONENTS[ic][0]} (was the fill drawn in the macro?)",
+                  f"{COMPONENT_PAD_NAMES[ic]} (was the fill drawn in the macro?)",
                   file=sys.stderr)
         out["components"][ic] = entry
 
     if out["data"] is None:
-        pad6 = ccomp.GetPad(len(COMPONENTS) + 2)
+        pad6 = ccomp.GetPad(N_COMPONENT_PADS + 2)
         if pad6:
             out["data"] = find_data_hist(pad6)
 
@@ -319,7 +467,8 @@ def read_channel(root_file, tag):
     #   fit = PP + PR + RR - 2*Flat
     # (pads 2..5 = PP, PR, RR, Flat, in this order).
     comps4 = out["components"][:4]
-    if len(comps4) == 4 and all(c is not None for c in comps4):
+    if (out["nominal_total"] is None and len(comps4) == 4
+            and all(c is not None for c in comps4)):
         x0 = comps4[0]["x"]
         ys = [interpolate(c["x"], c["nom"], x0) for c in comps4]
         total = [a + b + c - 2. * d for a, b, c, d in zip(*ys)]
@@ -421,6 +570,37 @@ def select_points(pts, xmax):
             for k, v in pts.items()}
 
 
+def compute_ratio_band(pts, total, nominal, func=None):
+    """Ratio data/model on the data points.
+    Returns (x, low, high, central) or None.
+    central = data / nominal fit; band = data / (upper, lower edge of model),
+    sorted so that low <= high."""
+    if pts is None or not pts["x"] or total is None or nominal is None:
+        return None
+    xb, lo, hi = total
+    xn, yn = nominal
+    x = pts["x"]
+    lo_i = interpolate(xb, lo, x)
+    hi_i = interpolate(xb, hi, x)
+    if func is not None:
+        nom_i = [func.Eval(xi) for xi in x]      # exact value of the TF1
+    else:
+        nom_i = interpolate(xn, yn, x)
+
+    xs, rlow, rhigh, rcen = [], [], [], []
+    for xi, d, l, h, n in zip(x, pts["y"], lo_i, hi_i, nom_i):
+        if l <= 0. or h <= 0. or n <= 0.:
+            continue
+        a, b = d / h, d / l
+        xs.append(xi)
+        rlow.append(min(a, b))
+        rhigh.append(max(a, b))
+        rcen.append(d / n)
+    if not xs:
+        return None
+    return xs, rlow, rhigh, rcen
+
+
 def draw_data_points(pts, name, keep_alive):
     """Draw the data in the current pad: grey boxes = systematic errors,
     markers (no own error) with vertical lines = statistical errors.
@@ -445,7 +625,7 @@ def draw_data_points(pts, name, keep_alive):
     gdata = ROOT.TGraphErrors(n, xs, ys, ex, ey)
     gdata.SetName(f"{name}_data")
     gdata.SetMarkerStyle(20)
-    gdata.SetMarkerSize(0.9)
+    gdata.SetMarkerSize(2)
     gdata.SetMarkerColor(ROOT.kBlack)
     gdata.SetLineColor(ROOT.kBlack)
     gdata.SetLineWidth(1)
@@ -455,7 +635,9 @@ def draw_data_points(pts, name, keep_alive):
 
 
 def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
-                 style, pmin, pmax):
+                 style, pmin, pmax, lower="pull", rmin=RATIO_YMIN,
+                 rmax=RATIO_YMAX):
+    cname = f"cBands_{tag}" if lower == "pull" else f"cBandsRatio_{tag}"
     info = CHANNELS[tag]
     data = read_channel(root_file, tag)
 
@@ -473,6 +655,7 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
     # ---- list of everything to draw (order = legend order) ----
     items = [{
         "label": "Total fit", "color": info["color"], "style": style["total"],
+        "line_color": TOTAL_LINE_COLOR,
         "band": data["total"], "nominal": data["nominal_total"],
     }]
     for (label, color), comp in zip(COMPONENTS, data["components"]):
@@ -489,21 +672,22 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
             "label": label, "color": color, "style": style["baselines"],
             "band": base["band"], "nominal": (base["x"], base["nom"]),
         })
-    items = [it for it in items if it["band"] is not None
-             or it["nominal"] is not None]
+    items = [it for it in items
+             if SHOW_ITEMS.get(it["label"], True)
+             and (it["band"] is not None or it["nominal"] is not None)]
 
     if not items:
         print(f"[plot_bands] channel {tag}: nothing to draw", file=sys.stderr)
         return None
 
     # ---- canvas with two pads ----
-    canvas = ROOT.TCanvas(f"cBands_{tag}", f"Systematic bands {tag}",
+    canvas = ROOT.TCanvas(cname, f"Systematic bands {tag} ({lower})",
                           CANVAS_WIDTH, CANVAS_HEIGHT)
-    pad1 = ROOT.TPad(f"cBands_{tag}_p1", "pad1", 0., PAD_SPLIT, 1., 1.)
-    pad2 = ROOT.TPad(f"cBands_{tag}_p2", "pad2", 0., 0., 1., PAD_SPLIT)
+    pad1 = ROOT.TPad(f"{cname}_p1", "pad1", 0., PAD_SPLIT, 1., 1.)
+    pad2 = ROOT.TPad(f"{cname}_p2", "pad2", 0., 0., 1., PAD_SPLIT)
     pad1.SetBottomMargin(0.)
     pad1.SetTopMargin(UPPER_TOP_MARGIN)
-    pad2.SetTopMargin(0.)
+    pad2.SetTopMargin(0.06)
     pad2.SetBottomMargin(LOWER_BOTTOM_MARGIN)
     for p in (pad1, pad2):
         p.SetLeftMargin(LEFT_MARGIN)
@@ -534,11 +718,20 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
     frame.SetTitle("")
     frame.GetXaxis().SetLabelSize(0.)         # the x axis is shown in the lower pad
     frame.GetXaxis().SetTitleSize(0.)
+    frame.GetXaxis().SetNdivisions(505)
+    frame.GetYaxis().SetTickSize(0.015)
     frame.GetYaxis().SetTitle(info["ytitle"])
     frame.GetYaxis().SetLabelSize(LABEL_SIZE)
     frame.GetYaxis().SetTitleSize(TITLE_SIZE)
     frame.GetYaxis().SetTitleOffset(Y_TITLE_OFFSET)
+    frame.SetLineWidth(1)
     keep_alive.append(frame)
+    
+    # ---- horizontal reference line at y = 1 ----
+    line_y1 = ROOT.TLine(0., 1., xmax_use, 1.)
+    line_y1.SetLineColor(ROOT.kGray+1)
+    line_y1.SetLineStyle(2)  # dashed
+    line_y1.SetLineWidth(2)
 
     # ---- pass 1: all the bands (below the lines) ----
     for i, it in enumerate(items):
@@ -557,32 +750,37 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
             continue
         x, y = it["nominal"]
         g = make_graph(x, y, f"nominal_{tag}_{i}")
-        g.SetLineColor(it["color"])
+        lc = it.get("line_color")
+        g.SetLineColor(lc if lc is not None else it["color"])
         g.SetLineWidth(st["line_width"])
         g.SetLineStyle(st["line_style"])
         g.SetFillStyle(0)
         g.Draw("L SAME")
         keep_alive.append(g)
+        
 
     # ---- data on top: systematic boxes, then markers + statistical lines ----
+    line_y1.Draw("SAME")
+    keep_alive.append(line_y1)
     gdata = gsyst = None
     if pts is not None and pts["x"]:
         gdata, gsyst = draw_data_points(pts, f"data_{tag}", keep_alive)
 
     # ---- title ----
-    title = ROOT.TLatex()
-    title.SetNDC(True)
-    title.SetTextSize(0.035)
-    title.SetTextAlign(22)
-    title.DrawLatex(0.55, 0.96, info["title"])
-    keep_alive.append(title)
+    #title = ROOT.TLatex()
+    #title.SetNDC(True)
+    #title.SetTextSize(0.035)
+    #title.SetTextAlign(22)
+    #title.DrawLatex(0.57, 0.96, info["title"])
+    #keep_alive.append(title)
 
     # ---- legend ----
     if show_legend:
-        legend = ROOT.TLegend(0.47, 0.4, 0.8, 0.7)
+        legend = ROOT.TLegend(0.485, 0.38, 0.92, 0.58)
         legend.SetBorderSize(0)
         legend.SetFillStyle(0)
-        legend.SetTextSize(0.035)
+        legend.SetTextSize(0.06)
+        legend.SetMargin(0.25)
         for i, it in enumerate(items):
             opt = ("l" if it["has_line"] else "") + \
                   ("f" if it["band"] is not None else "")
@@ -592,21 +790,25 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
             proxy = make_legend_proxy(f"legend_{tag}_{i}", it["color"],
                                       st["band_alpha"], st["line_width"],
                                       st["line_style"])
+            if it.get("line_color") is not None:
+                proxy.SetLineColor(it["line_color"])
             legend.AddEntry(proxy, it["label"], opt)
             keep_alive.append(proxy)
+            
+        data_label = "#pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}" if tag == "SC" else "#pi^{+}#pi^{-}"
         if gdata is not None and gsyst is not None:
             proxy = ROOT.TGraphErrors(1)
             proxy.SetPoint(0, 0., 0.)
             proxy.SetPointError(0, 0., 0.)
-            proxy.SetFillColorAlpha(gsyst.GetFillColor(), 0.35)
-            proxy.SetLineColor(gdata.GetLineColor())
+            proxy.SetFillColorAlpha(SYST_COLOR, SYST_ALPHA)
+            proxy.SetLineColor(SYST_COLOR)
             proxy.SetMarkerStyle(gdata.GetMarkerStyle())
             proxy.SetMarkerColor(gdata.GetMarkerColor())
             proxy.SetMarkerSize(gdata.GetMarkerSize())
-            legend.AddEntry(proxy, DATA_LABEL, "pf")
+            legend.AddEntry(proxy, data_label, "pf")
             keep_alive.append(proxy)
         elif gdata is not None:
-            legend.AddEntry(gdata, DATA_LABEL, "pe" if SHOW_STAT else "p")
+            legend.AddEntry(gdata, data_label, "pe" if SHOW_STAT else "p")
         legend.Draw()
         keep_alive.append(legend)
 
@@ -626,23 +828,37 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
     pad1.RedrawAxis()
 
     # =========================================================================
-    # Lower pad: n-sigma pull (points)
+    # Lower pad: n-sigma pull (points) or data/model ratio (band + line)
     # =========================================================================
     pad2.cd()
-    pframe = pad2.DrawFrame(0.0, pmin, xmax_use, pmax)
+    pad2.SetTopMargin(0.)
+    pad2.SetBottomMargin(0.4)
+    if lower == "pull":
+        ylo, yhi, ytit, hlines = pmin, pmax, PULL_YTITLE, PULL_LINES
+    else:
+        ylo, yhi, ytit, hlines = rmin, rmax, RATIO_YTITLE, RATIO_LINES
+
+    pad2.cd()
+    pad2.SetTopMargin(0.)
+    pad2.SetBottomMargin(LOWER_BOTTOM_MARGIN)
+    
+    pframe = pad2.DrawFrame(0.0, ylo, xmax_use, yhi)
     pframe.SetTitle("")
     pframe.GetXaxis().SetTitle(info["xtitle"])
-    pframe.GetYaxis().SetTitle(PULL_YTITLE)
-    pframe.GetXaxis().SetLabelSize(LABEL_SIZE * PAD_SCALE)
-    pframe.GetYaxis().SetLabelSize(LABEL_SIZE * PAD_SCALE)
-    pframe.GetXaxis().SetTitleSize(TITLE_SIZE * PAD_SCALE)
-    pframe.GetYaxis().SetTitleSize(TITLE_SIZE * PAD_SCALE)
-    pframe.GetXaxis().SetTitleOffset(X_TITLE_OFFSET_LOWER)
-    pframe.GetYaxis().SetTitleOffset(Y_TITLE_OFFSET / PAD_SCALE)
-    pframe.GetYaxis().SetNdivisions(504)
+    pframe.GetYaxis().SetTitle(ytit)
+    pframe.GetXaxis().SetLabelSize(LOWER_LABEL_SIZE)
+    pframe.GetYaxis().SetLabelSize(LOWER_LABEL_SIZE)
+    pframe.GetXaxis().SetTitleSize(LOWER_TITLE_SIZE)
+    pframe.GetYaxis().SetTitleSize(LOWER_TITLE_SIZE)
+    pframe.GetXaxis().SetTitleOffset(LOWER_X_TITLE_OFFSET)
+    pframe.GetYaxis().SetTitleOffset(LOWER_Y_TITLE_OFFSET)
+    pframe.GetXaxis().SetTickSize(LOWER_X_TICK)
+    pframe.GetYaxis().SetTickSize(LOWER_Y_TICK)
+    pframe.GetXaxis().SetNdivisions(X_NDIV)
+    pframe.GetYaxis().SetNdivisions(LOWER_Y_NDIV if lower == "pull" else 505)
     keep_alive.append(pframe)
 
-    for yline in PULL_LINES:
+    for yline in hlines:
         ln = ROOT.TLine(0., yline, xmax_use, yline)
         ln.SetLineColor(ROOT.kGray + 1)
         ln.SetLineStyle(2)
@@ -650,15 +866,44 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
         ln.Draw("SAME")
         keep_alive.append(ln)
 
-    if data["pull"] is not None and data["pull"][0]:
-        xp, yp = data["pull"]
-        gpull = make_graph(xp, yp, f"pull_{tag}")
-        gpull.SetMarkerStyle(20)
-        gpull.SetMarkerSize(PULL_MARKER_SIZE)
-        gpull.SetMarkerColor(PULL_COLOR if PULL_COLOR is not None
-                             else info["color"])
-        gpull.Draw("P SAME")             # points only, no line
-        keep_alive.append(gpull)
+    if lower == "pull":
+        if data["pull"] is not None and data["pull"][0]:
+            xp, yp = data["pull"]
+            gpull = make_graph(xp, yp, f"pull_{tag}")
+            gpull.SetMarkerStyle(20)
+            gpull.SetMarkerSize(PULL_MARKER_SIZE)
+            gpull.SetMarkerColor(PULL_COLOR if PULL_COLOR is not None
+                                 else info["color"])
+            gpull.Draw("P SAME")             # points only, no line
+            keep_alive.append(gpull)
+    else:
+        nominal_for_ratio = data["nominal_total"]
+        if nominal_for_ratio is None and data["total"] is not None:
+            print(f"[plot_bands] {tag}: nominal total not available, "
+                  f"using the middle of the total band as default",
+                  file=sys.stderr)
+            xb, lob, hib = data["total"]
+            nominal_for_ratio = (xb, [0.5 * (a + b)
+                                      for a, b in zip(lob, hib)])
+        rb = compute_ratio_band(pts, data["total"], nominal_for_ratio,
+                                func=data["nominal_func"])
+        if rb is None:
+            print(f"[plot_bands] {tag}: cannot build the ratio band "
+                  f"(missing data, total band or nominal)", file=sys.stderr)
+        else:
+            xr, rlow, rhigh, rcen = rb
+            gband = make_band_graph((xr, rlow, rhigh), f"ratioband_{tag}",
+                                    info["color"],
+                                    style["total"]["band_alpha"])
+            gband.Draw("F SAME")
+            keep_alive.append(gband)
+            gcen = make_graph(xr, rcen, f"ratiocentral_{tag}")
+            gcen.SetLineColor(RATIO_LINE_COLOR if RATIO_LINE_COLOR is not None
+                              else info["color"])
+            gcen.SetLineWidth(RATIO_LINE_WIDTH)
+            gcen.SetFillStyle(0)
+            gcen.Draw("L SAME")
+            keep_alive.append(gcen)
 
     pad2.RedrawAxis()
 
@@ -667,10 +912,10 @@ def plot_channel(root_file, output_file, tag, ymin, ymax, xmax, show_legend,
     canvas.Update()
 
     output_file.cd()
-    canvas.Write(f"cBands_{tag}", ROOT.TObject.kOverwrite)
+    canvas.Write(cname, ROOT.TObject.kOverwrite)
 
     canvas._keep_alive = keep_alive
-    print(f"[plot_bands] wrote canvas cBands_{tag} to ROOT file")
+    print(f"[plot_bands] wrote canvas {cname} to ROOT file")
     return canvas
 
 
@@ -696,14 +941,22 @@ def main():
     parser.add_argument(
         "--channels", nargs="+", default=["SC", "MC"], choices=["SC", "MC"]
     )
-    parser.add_argument("--ymin", type=float, default=0.8)
-    parser.add_argument("--ymax", type=float, default=1.4)
+    parser.add_argument("--ymin", type=float, default=0.952)
+    parser.add_argument("--ymax", type=float, default=1.3)
     parser.add_argument("--xmax", type=float, default=None)
     parser.add_argument("--pmin", type=float, default=PULL_YMIN,
                         help="lower y limit of the pull pad")
     parser.add_argument("--pmax", type=float, default=PULL_YMAX,
                         help="upper y limit of the pull pad")
+    parser.add_argument("--lower", nargs="+", default=["pull", "ratio"],
+                        choices=["pull", "ratio"],
+                        help="content of the lower pad (one canvas each)")
+    parser.add_argument("--rmin", type=float, default=RATIO_YMIN,
+                        help="lower y limit of the ratio pad")
+    parser.add_argument("--rmax", type=float, default=RATIO_YMAX,
+                        help="upper y limit of the ratio pad")
     parser.add_argument("--no-legend", action="store_true")
+    
 
     # Nominal-line switches; if not given, the value in STYLE is used.
     bo = argparse.BooleanOptionalAction
@@ -733,6 +986,7 @@ def main():
     input_file = ROOT.TFile.Open(args.input, "READ")
     if not input_file or input_file.IsZombie():
         sys.exit(f"Cannot open input file: {args.input}")
+    set_style()
 
     out_dir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(out_dir, exist_ok=True)
@@ -743,16 +997,20 @@ def main():
 
     canvases = []
     for tag in args.channels:
-        canvas = plot_channel(
-            input_file, output_file, tag, args.ymin, args.ymax, args.xmax,
-            not args.no_legend, style, args.pmin, args.pmax
-        )
-        if canvas:
-            canvases.append(canvas)
+        for lower in args.lower:
+            canvas = plot_channel(
+                input_file, output_file, tag, args.ymin, args.ymax, args.xmax,
+                not args.no_legend, style, args.pmin, args.pmax,
+                lower=lower, rmin=args.rmin, rmax=args.rmax
+            )
+            if canvas:
+                canvases.append(canvas)
 
     output_file.Write()
     output_file.Close()
     input_file.Close()
+    for canvas in canvases:
+        canvas.SaveAs(f"/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalPdfFigures/{canvas.GetName()}_bin1.pdf")
 
     print(f"[plot_bands] output saved in {args.out}")
 
