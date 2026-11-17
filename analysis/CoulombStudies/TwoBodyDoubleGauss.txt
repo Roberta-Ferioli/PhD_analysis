@@ -1,0 +1,22 @@
+# Canale: 0=1S0, 1=3S1, 2=3P0, 3=3P1
+channel 0
+
+# Scattering parameter target (fm). 
+# Convenzione: k cot(delta) = 1/f0 + d0 k^2 / 2
+f_goal  -0.0628
+d_goal   83
+f_err  0.001
+d_err 5
+
+
+# Potenziale: V(r) = V1 exp(-r^2/s1^2) + V2 exp(-r^2/s2^2)
+# Un numero = parametro fisso, due numeri = range di ricerca
+par1   0 1000       # V1 (MeV), core repulsivo
+par2   0.1 4.     # sigma1 (fm)
+par3  -1000 0       # V2 (MeV), coda attrattiva
+par4   0.1 4.     # sigma2 (fm)
+
+# Intervallo di k* (MeV/c) in cui si estraggono f0, d0
+kmin 0
+kmax 20
+nstarts 20
