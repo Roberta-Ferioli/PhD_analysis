@@ -28,15 +28,16 @@
 // -----------------------------------------------------------------------
 const double baseline = 1.0;
 // i 3 valori di lambdaFlat (tabella: lam0, lam1, lam2). Modificali se servono.
-const int    NLAMBDA = 3;
-const double lambdaFlat2B[NLAMBDA] = {0.24511, 0.26568, 0.28625};
+const int    NLAMBDA = 1; //3;
+//const double lambdaFlat2B[NLAMBDA] = {0.24511, 0.26568, 0.28625};
+const double lambdaFlat2B[NLAMBDA] = {0.26568}; // 
 double lambdaFlat3B[NLAMBDA] = {
     1. - std::pow(1. - lambdaFlat2B[0], 1.5),
-    1. - std::pow(1. - lambdaFlat2B[1], 1.5),
-    1. - std::pow(1. - lambdaFlat2B[2], 1.5)
+    //1. - std::pow(1. - lambdaFlat2B[1], 1.5),
+    //1. - std::pow(1. - lambdaFlat2B[2], 1.5)
 };
 // indice del lambdaFlat usato per il grafico "nominal" con flat (1 = valore centrale)
-const int ILAMBDA_NOM = 1;
+const int ILAMBDA_NOM = 0;
 
 // -----------------------------------------------------------------------
 // Banda: min e max punto per punto
@@ -205,7 +206,7 @@ void BuildRatio(const Band &bTot, TGraphErrors *gData, const char *family, TGrap
 
     gRatio = new TGraphErrors();
     gRatio->SetName(Form("gRatio_%s", family));
-    gRatio->SetMarkerStyle(20); gRatio->SetMarkerColor(kBlack); gRatio->SetLineColor(kBlack);
+    gRatio->SetLineColor(kRed);
 
     std::vector<double> xs, rLo, rHi;
     int k = 0;
@@ -422,7 +423,12 @@ void ProcessFamily(TFile *in, TFile *out, const char *family, TGraphErrors *gDat
     pRatioBand->Draw("F SAME");
     TLine *l0 = new TLine(xmin, 0., xmax, 0.);
     l0->SetLineStyle(2); l0->Draw();
-    gRatio->Draw("PE SAME");
+        // solo linea rossa, senza barre d'errore (copia senza errori)
+    TGraph *gRatioLine = new TGraph(gRatio->GetN(), gRatio->GetX(), gRatio->GetY());
+    gRatioLine->SetName(Form("gRatioLine_%s", family));
+    gRatioLine->SetLineColor(kRed);
+    gRatioLine->SetLineWidth(1);
+    gRatioLine->Draw("L SAME");
 
     // --- salvataggio ---
     dOut->cd();
@@ -437,7 +443,7 @@ void ProcessFamily(TFile *in, TFile *out, const char *family, TGraphErrors *gDat
 // MAIN
 // -----------------------------------------------------------------------
 void Final3B_code(const char *inputFile = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/all3body.root",
-                  const char *outputFile = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/3bodyFinalComparison_noShift.root",
+                  const char *outputFile = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/3bodyFinalComparison_noShift2.root",
                   const char *dataFileName = "/home/feriorob/data/CoulombStudies/pipiRun1data.root",
                   const char *shiftFileName = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/DataME_shifted_3body.root",
                   bool shiftData = false)   // true: dati shiftati (canvas), false: dati dall'istogramma originale

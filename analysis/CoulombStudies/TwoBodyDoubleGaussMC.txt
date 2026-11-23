@@ -1,12 +1,15 @@
 # Canale: 0=1S0, 1=3S1, 2=3P0, 3=3P1
 channel 0
 
+m1 139.57039
+m2 139.57039
+
 # Scattering parameter target (fm). 
 # Convenzione: k cot(delta) = 1/f0 + d0 k^2 / 2
-f_goal  -0.0628
-d_goal   83
-f_err  0.001
-d_err 5
+f_goal  0.1864
+d_goal   -15.2
+f_err  0.005
+d_err 1.2
 
 
 # Potenziale: V(r) = V1 exp(-r^2/s1^2) + V2 exp(-r^2/s2^2)
@@ -18,5 +21,5 @@ par4   0.1 4.     # sigma2 (fm)
 
 # Intervallo di k* (MeV/c) in cui si estraggono f0, d0
 kmin 0
-kmax 20
-nstarts 20
+kmax 60
+nstarts 60

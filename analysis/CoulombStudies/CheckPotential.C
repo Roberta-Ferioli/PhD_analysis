@@ -102,9 +102,9 @@ bool GetScattParameters(CATS& Kitty, double& ScatLen, double& EffRan, TH1F*& hFi
     hFit->SetBinError(uMom+1,1.);
     LAST_POINT = CURRENT_POINT;
   }
-  TF1* fitSP2 = new TF1("fitSP2","0.5*[1]/197.327*x*x+197.327*[0]", 0,45);
-  TF1* fitSP4 = new TF1("fitSP4","[2]*pow(x,4.)+0.5*[1]/197.327*x*x+197.327*[0]", 0, 45);
-  TF1* fitSP6 = new TF1("fitSP6","[3]*pow(x,6.)+[2]*pow(x,4.)+0.5*[1]/197.327*x*x+197.327*[0]", 0, 45);
+  TF1* fitSP2 = new TF1("fitSP2","0.5*[1]/197.327*x*x+197.327*[0]", 0,60);
+  TF1* fitSP4 = new TF1("fitSP4","[2]*pow(x,4.)+0.5*[1]/197.327*x*x+197.327*[0]", 0, 60);
+  TF1* fitSP6 = new TF1("fitSP6","[3]*pow(x,6.)+[2]*pow(x,4.)+0.5*[1]/197.327*x*x+197.327*[0]", 0,60);
   double inv_f0 = ScatLen==0?0:1./ScatLen;
   if(Fixf0) {fitSP2->FixParameter(0,inv_f0);fitSP4->FixParameter(0,inv_f0);fitSP6->FixParameter(0,inv_f0);}
   else {fitSP2->SetParameter(0,inv_f0);fitSP2->SetParLimits(0,-100,100);
@@ -203,7 +203,7 @@ void CheckPotential()
 
     // Double Gauss potentia
     
-    double doubleGausPars[4] = {709.85, 0.7, -63.97, 1.40};
+    double doubleGausPars[4] = {419.865,1.15605, -966.667, 0.898793};
     CATSparameters catsDoubleGausPars(CATSparameters::tPotential, 4, true);
     catsDoubleGausPars.SetParameters(doubleGausPars);
     cats.SetShortRangePotential(0, 0, DoubleGaussSum, catsDoubleGausPars);

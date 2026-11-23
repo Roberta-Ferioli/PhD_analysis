@@ -47,8 +47,8 @@ ROOT.gROOT.SetBatch(True)
 # =============================================================================
 
 # Default output file (can be overridden with --out)
-OUTPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/Bin1_2body_FinalResults1.root"
-INPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1ComponentsFinRatio2.root"
+OUTPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/Bin1_2body_FinalResultsStrongInt.root"
+INPUT_FILE = "/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/CF_pipi_CombinedFit_Syst_50_bin1Components_strongInt.root"
 
 # ---- original data: central values, statistical and systematic errors ----
 # Same file / tables read by the fit macro. The points are drawn WITHOUT the
@@ -142,7 +142,7 @@ INFO_TEXT = [
     "#bf{ALICE, Phys. Rev. C 89, 024911}",
     "#bf{Pb-Pb #sqrt{#it{s}_{NN}} = 2.76 TeV}",
     "0-5% centrality",
-    "0.2 < #it{k}_{T} < 0.2 GeV/#it{c}",
+    "0.2 < #it{k}_{T} < 0.3 GeV/#it{c}",
 ]
 INFO_TEXT_POS     = (0.5, 0.90)   # (x, y) NDC of the first line (top-left of the block)
 INFO_TEXT_SIZE    = 0.06
@@ -175,7 +175,7 @@ PULL_MARKER_SIZE = 0.8
 PULL_COLOR = None                        # None = colour of the total band
 
 # ---- ratio pad (data / model) ----
-RATIO_YMIN, RATIO_YMAX = 0.95, 1.03       # can be overridden with --rmin / --rmax
+RATIO_YMIN, RATIO_YMAX = 0.97, 1.015       # can be overridden with --rmin / --rmax
 RATIO_YTITLE = "Data / Model"
 RATIO_LINES = [1.]                       # y values of the dashed reference lines
 RATIO_LINE_WIDTH = 2                    # width of the central line (data/default)

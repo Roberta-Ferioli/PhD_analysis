@@ -138,10 +138,10 @@ FitRes FitOne(TH1F* h, TH2F* wf, double lambdaFlat, double p, bool normFree, boo
         fOut->FixParameter(5, 0.);                                            // b = 0
     }
     fOut->FixParameter(1, p);
-    //fOut->SetParLimits(2, 3., 9.);
-    //fOut->SetParLimits(3, 11., 17.);
-    fOut->FixParameter(2, 6.348);
-    fOut->FixParameter(3, 14.418);
+    fOut->SetParLimits(2, 3., 9.);
+    fOut->SetParLimits(3, 11., 17.);
+    //fOut->FixParameter(2, 6.348);
+    //fOut->FixParameter(3, 14.418);
     fOut->FixParameter(4, lambdaFlat);
 
     fOut->SetRange(kLo, kHi);                               // range del fit (ritagliato)
@@ -170,17 +170,17 @@ void CF_pipi_SingleFitSyst()
 {
     // ===================== valori nominali =====================
     const double purityDCA_nom = 0.84*0.93;   // purity x fracDCA
-    const double fracRes_nom   = 0.1197;      // fracResCut
-    //const double fracRes_nom   = 0.03047;      // fracResCut 50 fm
-    const double p_nom         = 0.40; // 5 fm
-    //const double p_nom = 0.3634; // 5 fm
+    //const double fracRes_nom   = 0.1197;      // fracResCut
+    const double fracRes_nom   = 0.03047;      // fracResCut 50 fm
+    //const double p_nom         = 0.40; // 5 fm
+    const double p_nom = 0.3634; // 5 fm
 
     // ===================== 1) frazioni: range di variazione (DA ADATTARE) =====================
     const double relVarPD = 0.10;                       // +-10% sul prodotto purity x fracDCA
-    const double fResLow = 0.1187,  fResHigh = 0.12055; // estremi di fracResCut cut 5 fm
-    const double pLow    = 0.386,   pHigh    = 0.4148;  // estremi di p_val cut 5 fm
-    //const double fResLow = 0.03033,  fResHigh = 0.03058; // estremi di fracResCut cut 50 fm
-    //const double pLow    = 0.3502,   pHigh    = 0.377;  // estremi di p_val cut 50 fm
+    //const double fResLow = 0.1187,  fResHigh = 0.12055; // estremi di fracResCut cut 5 fm
+    //const double pLow    = 0.386,   pHigh    = 0.4148;  // estremi di p_val cut 5 fm
+    const double fResLow = 0.03033,  fResHigh = 0.03058; // estremi di fracResCut cut 50 fm
+    const double pLow    = 0.3502,   pHigh    = 0.377;  // estremi di p_val cut 50 fm
 
 
     // ===================== range di fit: IMPOSTALI A MANO (valori in MeV/c) =====================
@@ -188,10 +188,10 @@ void CF_pipi_SingleFitSyst()
     const double kMinNom = 0.;                          // minimo del fit nominale (di riferimento)
     const double kMaxNom = -1.;                         // massimo del fit nominale (-1 = massimo dell'istogramma)
     const double kMinVals[1] = {0.};              // SEGNAPOSTO: i 2 valori di kmin della griglia
-    const double kMaxVals[2] = {40., 24.};            // SEGNAPOSTO: i 2 valori di kmax della griglia
+    const double kMaxVals[2] = {40.};            // SEGNAPOSTO: i 2 valori di kmax della griglia
 
     // ===================== input =====================
-    TFile* fWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
+    TFile* fWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC_strongInt3.root","read");
     TFile* fWF_MC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","read");
     TH2F* wfSC = (TH2F*)fWF_SC->Get("hWFpipi");
     TH2F* wfMC = (TH2F*)fWF_MC->Get("hWFpipi");
@@ -216,10 +216,10 @@ void CF_pipi_SingleFitSyst()
             double hmin = hh->GetXaxis()->GetXmin(), hmax = hh->GetXaxis()->GetXmax();
             for (int i = 0; i < 3; ++i) {
                 if (allKmin[i] >= hmax)
-                    printf("NOTA [%s]: kmin = %.3f e' oltre il massimo dell'istogramma (%.3f): le configurazioni con questo kmin NON vengono fittate\n",
+                    printf("NOTA [%s]: kmin = %.5f e' oltre il massimo dell'istogramma (%.5f): le configurazioni con questo kmin NON vengono fittate\n",
                            nm, allKmin[i], hmax);
                 else if (allKmin[i] < hmin)
-                    printf("NOTA [%s]: kmin = %.3f sotto il minimo dell'istogramma: il fit parte da %.3f\n", nm, allKmin[i], hmin);
+                    printf("NOTA [%s]: kmin = %.5f sotto il minimo dell'istogramma: il fit parte da %.3f\n", nm, allKmin[i], hmin);
                 if (allKmax[i] > hmax)
                     printf("NOTA [%s]: kmax = %.3f oltre il massimo dell'istogramma: il fit arriva fino a %.3f (come il nominale)\n",
                            nm, allKmax[i], hmax);
@@ -227,7 +227,7 @@ void CF_pipi_SingleFitSyst()
         }
     }
 
-    TFile* out = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SystFractions_TOTSyst_bin1_FullrangeFractionB.root","RECREATE");
+    TFile* out = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFitStrongInt3.root","RECREATE");
 
     // ===================== lista delle configurazioni =====================
     std::vector<Config> cfgs;
@@ -243,15 +243,15 @@ void CF_pipi_SingleFitSyst()
     add("nominal", 0, purityDCA_nom, fracRes_nom, p_nom);   // indice 0 = nominale
 
     // --- griglia completa: 3 x 2 x 2 x 2 x 2 x 2 = 96 configurazioni ---
-    const double pdVals[3] = { purityDCA_nom*(1.-relVarPD), purityDCA_nom, purityDCA_nom*(1.+relVarPD) };
-    const double frVals[3] = { fResLow, fResHigh,fracRes_nom }; // 2 estremi + nominale
-    const double pVals[3]  = { pLow, pHigh, p_nom };
-    for (int ipd = 0; ipd < 3; ++ipd)                  // purity x fracDCA: -10%, nominale, +10%
-      for (int ifr = 0; ifr < 3; ++ifr)                // fracResCut: estremo basso / alto
-        for (int ip = 0; ip < 3; ++ip)                 // p_val: estremo basso / alto
+    const double pdVals[3] = { purityDCA_nom, purityDCA_nom*(1.-relVarPD) , purityDCA_nom*(1.+relVarPD) };
+    const double frVals[3] = { fracRes_nom,fResLow, fResHigh }; // 2 estremi + nominale
+    const double pVals[3]  = { p_nom, pLow, pHigh };
+    for (int ipd = 0; ipd < 1; ++ipd)                  // purity x fracDCA: -10%, nominale, +10%
+      for (int ifr = 0; ifr < 1; ++ifr)                // fracResCut: estremo basso / alto
+        for (int ip = 0; ip < 1; ++ip)                 // p_val: estremo basso / alto
           for (int ilin = 0; ilin < 1; ++ilin)         // baseline: 0 = costante, 1 = a + b*k
             for (int ikmin = 0; ikmin < 1; ++ikmin)    // kmin del fit
-              for (int ikmax = 0; ikmax < 2; ++ikmax) {// kmax del fit
+              for (int ikmax = 0; ikmax < 1; ++ikmax) {// kmax del fit
                   Config& c = add(Form("pd%d_fr%d_p%d_lin%d_kmin%d_kmax%d", ipd, ifr, ip, ilin, ikmin, ikmax),
                                   1, pdVals[ipd], frVals[ifr], pVals[ip]);
                   c.linBase = (ilin == 1);
@@ -278,6 +278,22 @@ void CF_pipi_SingleFitSyst()
             std::cerr << "ATTENZIONE: vincolo sulle frazioni violato in " << c.name << std::endl;
     }
 
+        // ===================== stampa del primo fit (nominale) =====================
+    {
+        const Config& c0 = cfgs[0];
+        printf("\n===== Risultati del primo fit (%s) =====\n", c0.name.Data());
+        printf("lambdaFlat = %.4f   p = %.4f   range fit: [%.1f, %.1f] MeV/c\n",
+               c0.lambdaFlat, c0.p, c0.kFitMin, kMaxOf(c0, kmaxSC));
+        auto pr = [](const char* ch, const FitRes& f) {
+            printf("[%s] Rp = %.5f +- %.5f (stat) fm | Rr = %.5f +- %.5f (stat) fm | "
+                   "norm = %.4f | chi2 = %.2f | ndf = %.0f | chi2/ndf = %.3f | status = %d\n",
+                   ch, f.rp, f.drp, f.rr, f.drr, f.norm, f.chi2, f.ndf, f.chi2/f.ndf, f.status);
+        };
+        pr("SC", c0.sc);
+        pr("MC", c0.mc);
+        printf("[TOT] chi2 = %.2f | ndf = %.0f | chi2/ndf = %.3f\n",
+               c0.chi2Tot(), c0.ndfTot(), c0.chi2Tot()/c0.ndfTot());
+    }
     // ===================== tabella =====================
     printf("\n%-16s %3s %7s %6s %3s %5s %6s | %7s %7s %9s | %7s %7s %9s | %8s %5s %9s\n",
            "config","grp","lamFlat","p","lin","kmin","kmax","rp_SC","rr_SC","chi2/ndfS","rp_MC","rr_MC","chi2/ndfM",

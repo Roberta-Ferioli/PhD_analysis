@@ -109,13 +109,7 @@ struct GlobalChi2 {
 
 void CombinedFit_kT()
 {
-    double f_hadTot=0.3523; //FPrim in formula = hadronization / all
-    double f_LLTot=0.1197; //Long lived total: cut at 5 fm = 0.1197, cut at 50 fm = 0,03047
-    double f_SlTot=0.52796; // 1 - f_hadTot - f_LLTot fraction of short lived total
- 
-    double purityPair = 0.93; // purity of the pair, from the purity of the single particle: purityPair = puritySingle^2
-    double primaryDcaFrac = 0.84; // pair fraction of primary from DCA
-    double lambdaGen = purityPair * primaryDcaFrac;
+
  
     TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root", "read");
     hWF_SC = (TH2F*)InputFileWF_SC->Get("hWFpipi");

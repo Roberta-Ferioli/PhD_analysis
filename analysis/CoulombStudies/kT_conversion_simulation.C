@@ -234,9 +234,9 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
                              Form("k_{T,3} (%s);k_{T,3} (GeV/c);Counts", chargeType.Data()),
                              kBins, 0, kMax);
 
-    TH1F *h_Q3_Tot = new TH1F(Form("h_Q3_Tot_%s", chargeType.Data()),Form("Q_{3,Tot} (%s);Q_{3,Tot} (GeV/c);Counts", chargeType.Data()),kBins/4, 0, kMax);
-    TH1F *h_Q3_FirstBin = new TH1F(Form("h_FirstBin_%s", chargeType.Data()),Form("Q_{3,FirstBin} (%s);Q_{3,FirstBin} (GeV/c);Counts", chargeType.Data()),kBins/4, 0, 0.2);
-    TH1F *h_Q3_SecondBin = new TH1F(Form("h_SecondBin_%s", chargeType.Data()),Form("Q_{3,SecondBin} (%s);Q_{3,SecondBin} (GeV/c);Counts", chargeType.Data()),kBins/4, 0, 0.2);
+    TH1F *h_Q3_Tot = new TH1F(Form("h_Q3_Tot_%s", chargeType.Data()),Form("Q_{3,Tot} (%s);Q_{3,Tot} (GeV/c);Counts", chargeType.Data()),kBins/4, 0,200);
+    TH1F *h_Q3_FirstBin = new TH1F(Form("h_FirstBin_%s", chargeType.Data()),Form("Q_{3,FirstBin} (%s);Q_{3,FirstBin} (GeV/c);Counts", chargeType.Data()),100, 0, 200);
+    TH1F *h_Q3_SecondBin = new TH1F(Form("h_SecondBin_%s", chargeType.Data()),Form("Q_{3,SecondBin} (%s);Q_{3,SecondBin} (GeV/c);Counts", chargeType.Data()),100, 0, 200);
 
     TH2F *h_kT_3B_vs_kT12 = new TH2F(Form("h_kT3_vs_kT12_%s", chargeType.Data()),
                                      Form("k_{T,3} vs k_{T,12} (%s);k_{T,12} (GeV/c);k_{T,3} (GeV/c)", chargeType.Data()),
@@ -300,11 +300,9 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
 
     for (Long64_t i_event = 0; i_event < number_of_events; i_event++)
     {
-        double pt1 = f_pT1->GetRandom(&rng);
-        double pt2 = f_pT2->GetRandom(&rng);
-        double pt3 = f_pT2->GetRandom(&rng);
-
-        if (pt1 < 0.16 || pt2 < 0.16 || pt3 < 0.16) continue;
+        double pt1 = f_pT1->GetRandom(0.16, f_pT1->GetXmax(), &rng);
+        double pt2 = f_pT2->GetRandom(0.16, f_pT2->GetXmax(), &rng);
+        double pt3 = f_pT2->GetRandom(0.16, f_pT2->GetXmax(), &rng);
 
 
         double phi1 = rng.Uniform(0., 2. * TMath::Pi());
@@ -342,7 +340,7 @@ void ThreeParticle_kT_conversion(TRandom3 &rng, TF1 *f_pT1, TF1 *f_pT2,
         TLorentzVector p2(px2, py2, pz2, mt2*cosh(y2));
         TLorentzVector p3(px3, py3, pz3, mt3*cosh(y3));
 
-        double Q3_Tot = ComputeQ3(p1, p2, p3);
+        double Q3_Tot = ComputeQ3(p1, p2, p3)*1000.; // MeV/c
         h_Q3_Tot->Fill(Q3_Tot);
         //if(Q3_Tot > 0.12) continue;
       

@@ -1,0 +1,5 @@
+# V(r) = V1 exp(-r^2/sigma1^2) + V2 exp(-r^2/sigma2^2)
+V1     419.865   # MeV
+sigma1 1.15605   # fm
+V2     -966.667   # MeV
+sigma2 0.898793   # fm

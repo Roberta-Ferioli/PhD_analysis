@@ -1,0 +1,18 @@
+f_goal	-0.063
+f_err	0.001
+d_goal  83
+d_err	5
+M1	139.57061
+M2	139.57061
+kMin	0
+kMax	20
+kBin	20
+par1	1. 1000.
+par2	0.2 3.
+par3   -1000. -1.
+par4	0.2 3.
+pw	s
+pot 	DoubleGauss
+CPU 5
+WakeUp  1
+TIMEOUT 15

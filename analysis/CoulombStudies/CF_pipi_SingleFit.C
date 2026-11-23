@@ -71,7 +71,7 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
     double lParFlat = 1. -LamParGen; // for systematic evaluation
     double p_val=0.40;
 
-    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC.root","read");
+    TFile *InputFileWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC_strongInt1.root","read");
     TH2F *h_WF_sc = (TH2F*)InputFileWF_SC -> Get("hWFpipi"); //WF histogram for pp
     hWF_SC = h_WF_sc; // assign to global variable for use in the fit function
 
@@ -116,7 +116,7 @@ void CF_pipi_SingleFit() // take a TH2 with WF value, integrate the source with 
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
 
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFit_Sc_5_NewOctober.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/systStudyOutput/CF_pipi_SingleFit_Sc_StrongInt.root", "RECREATE");
 
     TF1* fit_pipi_SC = new TF1(
         "fit_pipi_SC",

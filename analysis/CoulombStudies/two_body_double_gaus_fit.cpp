@@ -1,4 +1,4 @@
-#include "include/TwoBodyDoubleGaus.h"
+#include "/home/feriorob/PhD_analysis/analysis/CoulombStudies/TwoBodyDoubleGauss.h"
 
 #include <TCanvas.h>
 #include <TMultiGraph.h>

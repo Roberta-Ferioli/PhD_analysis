@@ -29,6 +29,8 @@
 #include <TCanvas.h>
 #include "TRandom.h"
 #include "TGraphErrors.h"
+#include "TGraphAsymmErrors.h"
+#include "TAxis.h"
 
 TH2F* hWF_MC = nullptr;
 TH2F* hWF_SC = nullptr;
@@ -64,6 +66,22 @@ double GetCorrFunc(double k, double r0, TH2F* hWaveFun)
 
 
 
+double meanInRange(TH1* hFine, double x1, double x2)
+{
+    TF1 f("fpol1", "pol1", x1, x2);
+    hFine->Fit(&f, "RQN");              // R: solo range, Q: silenzioso, N: non disegna
+
+    double a = f.GetParameter(0);
+    double b = f.GetParameter(1);
+
+    double num = a * (x2*x2 - x1*x1) / 2. + b * (x2*x2*x2 - x1*x1*x1) / 3.;
+    double den = a * (x2 - x1)         + b * (x2*x2 - x1*x1) / 2.;
+    return num / den;   // fallback: centro dell'intervallo
+
+}
+
+
+
 void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gauss and fit them
 {
     bool CombinedFit = true; // if true use same parameters for both, if false fit with indipendent parameters
@@ -94,6 +112,9 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
 
     TFile *InputTerminatorSourceFile = new TFile("/home/feriorob/data/CoulombStudies/Source_terminator.root","read");
 
+    TFile *inputMEFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/2body_kstar_simME.root","read");
+    TH1F *hME_SC = (TH1F*)inputMEFile->Get("hKstar_SameCharge"); //egual to mixed
+
     TH1F *hData_qinv_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1");  //table 1= same charge AAAA
     TH1F *hSystErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e2");
     TH1F *hStatErrData_SC = (TH1F*)InputDataFile -> Get("Table 1/Hist1D_y1_e1");
@@ -107,12 +128,14 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         double systErr = hSystErrData_SC->GetBinContent(idexBin);
         double statErr = hStatErrData_SC->GetBinContent(idexBin);
         double totalErr = sqrt(systErr*systErr + statErr*statErr);
+       //double totalErr = sqrt(systErr*systErr);
         hData_qinv_SC->SetBinError(idexBin, totalErr);
     }
     for (int idexBin=1; idexBin<=hData_qinv_MC->GetNbinsX(); idexBin++){
         double systErr = hSystErrData_MC->GetBinContent(idexBin);
         double statErr = hStatErrData_MC->GetBinContent(idexBin);
         double totalErr = sqrt(systErr*systErr + statErr*statErr);
+        //double totalErr = sqrt(systErr*systErr);
         hData_qinv_MC->SetBinError(idexBin, totalErr);
     }
 
@@ -128,17 +151,50 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
        hData_SC->SetBinContent(idexBin,hData_qinv_SC->GetBinContent(idexBin));
        hData_SC->SetBinError(idexBin,hData_qinv_SC->GetBinError(idexBin));
     }
-    TGraphErrors *gData_SC = new TGraphErrors(hData_SC);
-    std::cout<<"data error poit 0: x, y "<<gData_SC->GetErrorX(0)<<", "<<gData_SC->GetErrorY(0)<<std::endl;
+    TGraphErrors *gData_SC = new TGraphErrors("gData_sc");
+    gData_SC->SetName("gData_sc");
+    TGraphErrors *gData_SC_notCorrected = new TGraphErrors("gData_sc_notCorrected");
+    gData_SC_notCorrected->SetName("gData_sc_notCorrected");
+    TGraphErrors *gData_MC = new TGraphErrors("gData_mc");
+    gData_MC->SetName("gData_mc");
+    TGraphErrors *gData_MC_notCorrected = new TGraphErrors("gData_mc_notCorrected");
+    gData_MC_notCorrected->SetName("gData_mc_notCorrected");
 
     TH1F *hData_MC = new TH1F("hData","hData",hData_qinv_MC->GetNbinsX(),hData_qinv_MC->GetXaxis()->GetXmin()*1000./2.,hData_qinv_MC->GetXaxis()->GetXmax()*1000./2.);
     for (int idexBin=1; idexBin<=hData_qinv_MC->GetNbinsX(); idexBin++){
        hData_MC->SetBinContent(idexBin,hData_qinv_MC->GetBinContent(idexBin));
        hData_MC->SetBinError(idexBin,hData_qinv_MC->GetBinError(idexBin));
     }
-    TGraphErrors *gData_MC = new TGraphErrors(hData_MC);
-    std::cout<<"data error poit 0: x, y "<<gData_MC->GetErrorX(0)<<", "<<gData_MC->GetErrorY(0)<<std::endl;
-    TFile *outputFile = new TFile("PhD_analysis/analysis/analysis_output_files/CoulomStudies/New_CF_pipi_CombinedFit_Frac_kstar.root", "RECREATE");
+
+    for(int idexBin=1; idexBin<=hData_MC->GetNbinsX(); idexBin++){
+        float mink=hData_MC->GetXaxis()->GetBinLowEdge(idexBin);
+        float maxk=mink+hData_MC->GetXaxis()->GetBinWidth(idexBin);
+        float meankNotCor =hData_MC->GetBinCenter(idexBin);
+        float new_mean=meanInRange(hME_SC, mink, maxk);
+        std::cout<<"bin "<<idexBin<<": mink="<<mink<<", maxk="<<maxk<<", meankNotCor="<<meankNotCor<<", new_mean="<<new_mean<<std::endl;
+        gData_MC->SetPoint(idexBin-1, new_mean, hData_MC->GetBinContent(idexBin));
+        gData_MC->SetPointError(idexBin-1, 0., hData_MC->GetBinError(idexBin));
+        gData_MC_notCorrected->SetPoint(idexBin-1, meankNotCor, hData_MC->GetBinContent(idexBin));
+        gData_MC_notCorrected->SetPointError(idexBin-1, 0., hData_MC->GetBinError(idexBin));
+    }
+
+    for(int indexBin=1; indexBin<=hData_SC->GetNbinsX(); indexBin++){
+        float mink=hData_SC->GetXaxis()->GetBinLowEdge(indexBin);
+        float maxk=mink+hData_SC->GetXaxis()->GetBinWidth(indexBin);
+        float meankNotCor =hData_SC->GetBinCenter(indexBin);
+        float new_mean=meanInRange(hME_SC, mink, maxk);
+        gData_SC->SetPoint(indexBin-1, new_mean, hData_SC->GetBinContent(indexBin));
+        gData_SC->SetPointError(indexBin-1, 0., hData_SC->GetBinError(indexBin));
+        gData_SC_notCorrected->SetPoint(indexBin-1, meankNotCor, hData_SC->GetBinContent(indexBin));
+        gData_SC_notCorrected->SetPointError(indexBin-1, 0., hData_SC->GetBinError(indexBin));
+    }
+
+    gData_SC->SetMarkerColor(kBlack);
+    gData_SC_notCorrected->SetMarkerColor(kMagenta);
+    gData_MC->SetMarkerColor(kBlack);
+    gData_MC_notCorrected->SetMarkerColor(kMagenta);
+
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/Fit_pipi_shioftedData.root", "RECREATE");
 
     std::vector<double> lambda_variations = {1.};
     //std::vector<double> lambda_variations = {0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0,1.01,1.02,1.03,1.04,1.05,1.06,1.07,1.08,1.09,1.1,1.11,1.12,1.13,1.14,1.15,1.16,1.17,1.18,1.19,1.2}; //10% variations on lambda parameters
@@ -240,19 +296,23 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         
         struct GlobalChi2 {
 
-            TH1F* hMC;
-            TH1F* hSC;
+            TGraphErrors* gMC;
+            TGraphErrors* gSC;
             TF1* fMC;
             TF1* fSC;
 
             GlobalChi2(
-                TH1F* hMC_,
-                TH1F* hSC_,
+                TGraphErrors* gMC_,
+                TGraphErrors* gSC_,
+                //TH1F* hMC_,
+                //TH1F* hSC_,
                 TF1* fMC_,
                 TF1* fSC_)
                 :
-                hMC(hMC_),
-                hSC(hSC_),
+                gMC(gMC_),
+                gSC(gSC_),
+                //hMC(hMC_),
+                //hSC(hSC_),
                 fMC(fMC_),
                 fSC(fSC_)
             {}
@@ -282,24 +342,31 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
                     P[5]  // lambda
                 };
                 // individual chi2
-                for(int ib=1; ib<=hMC->GetNbinsX(); ib++)
+                for(int ib=1; ib<=gMC->GetN(); ib++)
                 {
-                    double err=hMC->GetBinError(ib);
+                    /*double err=hMC->GetBinError(ib);
                     if(err<=0)
                         continue;
                     double x=hMC->GetBinCenter(ib);
                     double y=hMC->GetBinContent(ib);
                     double model=fMC->EvalPar(&x,parsMC);
+                    chi2 += pow((y-model)/err,2);*/
+                    double x, y, err;
+                    gMC->GetPoint(ib-1, x, y);
+                    err = gMC->GetErrorY(ib-1);
+                    if(err<=0)
+                        continue;
+                    double model=fMC->EvalPar(&x,parsMC);
                     chi2 += pow((y-model)/err,2);
                 }
 
-                for(int ib=1; ib<=hSC->GetNbinsX(); ib++)
+                for(int ib=1; ib<=gSC->GetN(); ib++)
                 {
-                    double err=hSC->GetBinError(ib);
+                    double err=gSC->GetErrorY(ib-1);
                     if(err<=0)
                         continue;
-                    double x=hSC->GetBinCenter(ib);
-                    double y=hSC->GetBinContent(ib);
+                    double x, y;
+                    gSC->GetPoint(ib-1, x, y);
                     double model=fSC->EvalPar(&x,parsSC);
                     chi2 += pow((y-model)/err,2);
                 }
@@ -308,8 +375,8 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         };
 
         GlobalChi2 combinedChi2(
-            hData_MC,
-            hData_SC,
+            gData_MC,
+            gData_SC,
             fit_pipi_MC,
             fit_pipi_SC
         );
@@ -336,28 +403,28 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         minim->SetVariable(
             2,
             "p_val",
-            0.4100,
+            0.3634,
             0.001
         );
 
         minim->SetVariable(
             3,
             "r_p",
-            6.72,
+            6.2,
             0.01
         );
 
         minim->SetVariable(
             4,
             "r_r",
-            15.16,
+            14.5,
             0.01
         );
 
         minim->SetVariable(
             5,
             "lambda",
-            0.399,
+            1.-0.84*0.93*(1-0.03)*(1-0.03),
             0.001
         );
 
@@ -365,13 +432,13 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         minim->SetVariableLimits(1, 0.99, 1.01); // Norm_SC
         //minim->FixVariable(0); // Fix Norm_MC
         //minim->FixVariable(1); // Fix Norm_SC
-        minim->SetVariableLimits(2, 0.39, 0.43); // p_val
-        //minim->FixVariable(2); // Fix p_val
+        //minim->SetVariableLimits(2, 0.39, 0.43); // p_val
+        minim->FixVariable(2); // Fix p_val
         //minim->SetVariableLimits(2, 0.33, 0.39); // p_val
-        minim->SetVariableLimits(3, 6.6, 6.8); // r_p
-        minim->SetVariableLimits(4, 13., 16.); // r_r
-        //minim->FixVariable(5); // Fix lambda
-        minim->SetVariableLimits(5, 0.36, 0.44); // lambda
+        minim->SetVariableLimits(3, 1., 10.); // r_p
+        minim->SetVariableLimits(4, 5., 16.); // r_r
+        minim->FixVariable(5); // Fix lambda
+        //minim->SetVariableLimits(5, 0.36, 0.44); // lambda
 
         minim->Minimize();
         // **** checks ******
@@ -386,7 +453,7 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         double chi2 = minim->MinValue();
         std::cout << "Chi2 = " << chi2 << std::endl;
         int nFreePars = 6; // number of free parameters in the combined fit
-        int ndf = hData_MC->GetNbinsX() + hData_SC->GetNbinsX() -nFreePars; // sum of the degrees of freedom from both histograms
+        int ndf = gData_MC->GetN() + gData_SC->GetN() - nFreePars; // sum of the degrees of freedom from both histograms
         std::cout << "NDF = " << ndf << std::endl;
         std::cout <<"Norm_MC = " << results[0] << std::endl;
         std::cout <<"Norm_SC = " << results[1] << std::endl;
@@ -750,6 +817,9 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         gPad->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-} without weight; k* (MeV/c); C(k*)");
         SetHistInfo(hData_SC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{+} #oplus #pi^{-}# pi^{-}", "k* (MeV/c)", "C(k*)", 1);
         hData_SC->Draw("E same");
+        gData_SC->SetMarkerColor(kGray);
+        gData_SC->SetMarkerStyle(23);
+        gData_SC->Draw("P same");
         SetTF1info(fit_pipi_SC, kRed, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
         fit_pipi_SC->Draw("L same");
         SetTF1info(fPrim_SC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
@@ -780,6 +850,9 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
         gPad->DrawFrame(0., 0., 35., 5., "Fit of CF for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+} without weight; k* (MeV/c); C(k*)");
         SetHistInfo(hData_MC, kBlack, 20, 1.0, "Data #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}", "k* (MeV/c)", "C(k*)", 1);
         hData_MC->Draw("E same");
+        gData_MC->SetMarkerColor(kGray);
+        gData_MC->SetMarkerStyle(23);
+        gData_MC->Draw("P same");
         SetTF1info(fit_pipi_MC, kOrange, 20, 1.0, "Fit with CF", "r (fm)", "S(r)", 1);
         fit_pipi_MC->Draw("L same");
         SetTF1info(fPrim_MC_noWeight, kViolet-1, 20, 1.0, "Primary-Primary", "r (fm)", "S(r)", 2);
@@ -899,6 +972,30 @@ void CF_pipi_fit() // take a TH2 with WF value, integrate the source with 3 Gaus
             cCanvasSource_MC_noWeight->Write();
         }
     }
+    TCanvas *dataComparisonCanvas = new TCanvas("dataComparisonCanvas", "Data Comparison", 800, 600);
+    dataComparisonCanvas->Divide(2, 1);
+    dataComparisonCanvas->cd(1);
+    gPad->DrawFrame(0., 0., 35., 5., "Data Comparison for #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}; k* (MeV/c); C(k*)");
+    gData_SC->SetMarkerStyle(20);
+    gData_SC->SetMarkerSize(1.0);
+    gData_SC_notCorrected->SetMarkerStyle(21);
+    gData_SC_notCorrected->SetMarkerSize(1.0);
+    gData_SC->Draw("P same");
+    gData_SC_notCorrected->Draw("P same");
+    dataComparisonCanvas->cd(2);
+    gPad->DrawFrame(0., 0., 35., 5., "Data Comparison for #pi^{+}#pi^{-} #oplus #pi^{-}#pi^{+}; k* (MeV/c); C(k*)");
+    gData_MC->SetMarkerStyle(20);
+    gData_MC->SetMarkerSize(1.0);
+    gData_MC_notCorrected->SetMarkerStyle(21);
+    gData_MC_notCorrected->SetMarkerSize(1.0);
+    gData_MC->Draw("P same");
+    gData_MC_notCorrected->Draw("P same");
+    TLegend *legendDataComparison = new TLegend(0.6, 0.7, 0.9, 0.9);
+    legendDataComparison->AddEntry(gData_SC, "Corrected Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "p");
+    legendDataComparison->AddEntry(gData_SC_notCorrected, "Not Corrected Data #pi^{+}#pi^{+} #oplus #pi^{-}#pi^{-}", "p");
+    legendDataComparison->Draw();
+    dataComparisonCanvas->Write();
+
 
     //hChi2Map->Write();
     std::cout<<"All repetitions completed. Saving output file..."<<std::endl;

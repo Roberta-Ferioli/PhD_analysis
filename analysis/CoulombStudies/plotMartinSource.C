@@ -152,14 +152,7 @@ void plotMartinSource()
         double statErr = hStatErrData_MC->GetBinContent(idexBin);
         hData_qinv_MC->SetBinError(idexBin, sqrt(systErr * systErr + statErr * statErr));
     }
-
-    TH1F *hData_SC = new TH1F("hData_SC", "hData_SC", hData_qinv_SC->GetNbinsX(),
-        hData_qinv_SC->GetXaxis()->GetXmin() * 1000., hData_qinv_SC->GetXaxis()->GetXmax() * 1000.);
-    for (int idexBin = 1; idexBin <= hData_qinv_SC->GetNbinsX(); idexBin++) {
-        hData_SC->SetBinContent(idexBin, hData_qinv_SC->GetBinContent(idexBin));
-        hData_SC->SetBinError(idexBin, hData_qinv_SC->GetBinError(idexBin));
-    }
-
+ 
     TH1F *hData_MC = new TH1F("hData_MC", "hData_MC", hData_qinv_MC->GetNbinsX(),
         hData_qinv_MC->GetXaxis()->GetXmin() * 1000., hData_qinv_MC->GetXaxis()->GetXmax() * 1000.);
     for (int idexBin = 1; idexBin <= hData_qinv_MC->GetNbinsX(); idexBin++) {
@@ -167,6 +160,12 @@ void plotMartinSource()
         hData_MC->SetBinError(idexBin, hData_qinv_MC->GetBinError(idexBin));
     }
 
+    TH1F *hData_SC = new TH1F("hData_SC", "hData_SC", hData_qinv_SC->GetNbinsX(),
+        hData_qinv_SC->GetXaxis()->GetXmin() * 1000., hData_qinv_SC->GetXaxis()->GetXmax() * 1000.);
+        for (int idexBin = 1; idexBin <= hData_qinv_SC->GetNbinsX(); idexBin++) {
+        hData_SC->SetBinContent(idexBin, hData_qinv_SC->GetBinContent(idexBin));
+        hData_SC->SetBinError(idexBin, hData_qinv_SC->GetBinError(idexBin));
+        }
     std::cout << "Dati sperimentali caricati e processati." << std::endl;
 
     //*************************+ TGraph delle colonne 2 e 3 (le prime due y) di ogni file ***********************+/
@@ -281,7 +280,7 @@ void plotMartinSource()
     hData_MC->SetMarkerStyle(20); hData_MC->SetMarkerColor(kBlack); hData_MC->SetLineColor(kBlack);
 
     //*************************+ File di output ***********************+/
-    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipipiDecompose_Total.root", "RECREATE");
+    TFile *outputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipipiDecompose_Total2.root", "RECREATE");
 
     //*************************+ Canvas 1: C3p vs dati SC ***********************+/
     TCanvas *c1 = new TCanvas("c1", "C3p vs SC data", 900, 700);
@@ -499,8 +498,6 @@ void plotMartinSource()
     // -----------------------------------------------------------------------
 
     c2->Write();
-    c2->SaveAs("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/CF_pipipiDecompose_Total_C2p1m_vs_MCdata.png");
-
 
     outputFile->Close();
 }

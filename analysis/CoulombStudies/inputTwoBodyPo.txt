@@ -1,0 +1,26 @@
+# Due pioni, onda s, canale neutro (pi0 pi0 o combinazione I=0 senza Coulomb)
+# Masse in MeV: pi+- = 139.57039, pi0 = 134.9768
+m1 139.57039
+m2 139.57039
+coulomb +1          # prodotto delle cariche: pi+pi- = -1, pi+pi+ = +1, pi0pi0 = 0
+pw s               # s, p, d, f
+
+# Scattering parameter target, in fm.
+# Convenzione: k cot(delta) = 1/f0 + d0 k^2 / 2   (f0>0: attrattivo, delta>0)
+# SEGNAPOSTO: f0 ~ 0.31 fm e' l'ordine di grandezza di a_0^0 (0.22/m_pi) per I=0.
+# d_goal e' un segnaposto: metti il valore della tua fonte, nella stessa convenzione.
+f_goal  -0.063
+d_goal  83
+# f_err e d_err opzionali (default: max(1% del valore, 0.01) fm)
+
+# Potenziale: V(r) = V1 exp(-r^2/s1^2) + V2 exp(-r^2/s2^2)
+# Un numero = parametro fisso, due numeri = range di ricerca. Intervalli di partenza non tarati.
+par1   0.1 1000       # V1 (MeV)
+par2   0.3 1.0     # sigma1 (fm)
+par3   0.1 1000     # V2 (MeV)
+par4   0.8 2.0     # sigma2 (fm)
+
+# Intervallo di k* (MeV/c) in cui si estraggono f0 e d0
+kmin 0
+kmax 20
+nstarts 20

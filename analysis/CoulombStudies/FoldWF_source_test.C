@@ -70,12 +70,12 @@ void FoldWF_source_test(double r0 = 10.)
     gStyle->SetOptTitle(0);
 
     // NB: i file NON vanno chiusi: i TF1 (lambda) leggono gli istogrammi a ogni valutazione
-    TFile* fWF_SC_StrongInt = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC_strongInt4.root","read");
-    TFile* fWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC_strongInt3.root","read");
+    TFile* fWF_SC_StrongInt = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC_strongInt4.root","read");
+    TFile* fWF_SC = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC.root","read");
     TH2F* hWF_SC_StrongInt = (TH2F*)fWF_SC_StrongInt->Get("hWFpipi");
     TH2F* hWF_SC = (TH2F*)fWF_SC->Get("hWFpipi");
 
-    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_SC_FoldedCats_chat.root","recreate");
+    TFile* outFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC_Folded_chat.root","recreate");
 
     const double xmin = 0., xmax = 50.;
 
@@ -157,8 +157,8 @@ void FoldWF_source_test(double r0 = 10.)
     leg->SetFillStyle(0);
     leg->SetTextFont(43);
     leg->SetTextSize(16);
-    leg->AddEntry(fCorrFunc_SC, "chat", "l");
-    leg->AddEntry(fCorrFunc_SC_StrongInt, "cats", "l");
+    leg->AddEntry(fCorrFunc_SC, "no strong ", "l");
+    leg->AddEntry(fCorrFunc_SC_StrongInt, "With strong int", "l");
     leg->Draw();
 
     // pad basso: rapporto
