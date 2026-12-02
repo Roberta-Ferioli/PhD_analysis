@@ -94,7 +94,7 @@ void WFpipi_strongInt()
     Kitty.SetSpin(0, 0);
     Kitty.SetChannelWeight(0, 1);
 
-    double doubleGausPars[4] = {-765.32, 0.70, 74.6261, 1.4};
+    double doubleGausPars[4] = {-2999.999999640, 0.5271498061, 678.5750920941, 0.8669499950 };
     //double doubleGausPars[4] = {0., 0., 0.,0.};
     CATSparameters catsDoubleGausPars(CATSparameters::tPotential, 4, true);
     catsDoubleGausPars.SetParameters(doubleGausPars);
@@ -138,7 +138,7 @@ void WFpipi_strongInt()
         hSource->SetBinContent(iRad+1,SourceValue);
     }
 
-    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC_strongInt4.root","recreate");
+    TFile *OutputFile = new TFile("/home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/WFpipi_MC_FINAL.root","recreate");
     OutputFile->cd();
     gCFpp->Write("gCFpipi");
     hWFpp->GetXaxis()->SetTitle("r (fm)");
