@@ -1,0 +1,201 @@
+# =============================================================================
+# config.yaml for restyle_canvas.py
+# General rule: null / missing key / empty section  =>  NOTHING is modified.
+# Colours: ROOT integer (e.g. 857), ROOT name string ("kAzure+1", "kRed"), or "#rrggbb".
+# Pre-filled values = the ones of the PlotSourceBand.py macro.
+# =============================================================================
+
+input:
+  file: /home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/Bin2_Source_FinalResults_MartinStrongInt.root
+  canvas: cSource_SC_final        # a name, a list [a, b], or "all"
+  # (use --list to see the canvases and --dump to see object names/classes)
+
+output:
+  root_file: /home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalResults/Restyled.root
+  canvas_name: "{name}"           # name of the canvas in the output root file
+  pdf_dir: /home/feriorob/PhD_analysis/analysis/analysis_output_files/CoulomStudies/FinalPdfFigures
+  suffix: "_bin2"                 # files: <pdf_dir>/<canvas><suffix>.<format>
+  formats: [pdf]                  # e.g. [pdf, png, eps]; [] = no image files
+
+# -----------------------------------------------------------------------------
+# gStyle (set_style of the macro). Applied BEFORE opening/redrawing.
+# calls: list of [TStyleMethod, arg1, arg2, ...]
+# force: true = gROOT.ForceStyle(True) -> WARNING: may overwrite the style of
+#        objects already saved in the canvas (normally leave it false).
+# -----------------------------------------------------------------------------
+gstyle:
+  enabled: true
+  force: false
+  reset: Plain
+  calls:
+    - [SetOptTitle, 0]
+    - [SetOptStat, 0]
+    - [SetPalette, 1]
+    - [SetCanvasColor, 10]
+    - [SetCanvasBorderMode, 0]
+    - [SetFrameLineWidth, 1]
+    - [SetFrameFillColor, kWhite]
+    - [SetPadColor, 10]
+    - [SetPadTickX, 1]
+    - [SetPadTickY, 1]
+    - [SetHistLineWidth, 1]
+    - [SetHistLineColor, kRed]
+    - [SetFuncWidth, 2]
+    - [SetFuncColor, kGreen]
+    - [SetLineWidth, 2]
+    - [SetLabelSize, 0.045, xyz]
+    - [SetLabelOffset, 0.01, y]
+    - [SetLabelOffset, 0.01, x]
+    - [SetLabelColor, kBlack, xyz]
+    - [SetTitleSize, 0.05, xyz]
+    - [SetTitleOffset, 1.25, y]
+    - [SetTitleOffset, 1.2, x]
+    - [SetTitleFillColor, kWhite]
+    - [SetTextSizePixels, 26]
+    - [SetTextFont, 42]
+    - [SetLegendBorderSize, 0]
+    - [SetLegendFillColor, kWhite]
+    - [SetLegendFont, 42]
+    - [SetLegendTextSize, 0.04]
+    - [SetPadBottomMargin, 0.08]
+    - [SetPadLeftMargin, 0.11]
+    - [SetPadRightMargin, 0.03]
+    - [SetPadTopMargin, 0.03]
+    - [SetEndErrorSize, 0]
+
+# -----------------------------------------------------------------------------
+# Canvas (size in pixels)
+# -----------------------------------------------------------------------------
+canvas:
+  enabled: true
+  width: 840
+  height: 640
+
+# -----------------------------------------------------------------------------
+# Settings applied to EVERY "leaf" pad of the canvas (if the canvas contains a
+# single full-size pad, as in the macro, that is the one).
+# -----------------------------------------------------------------------------
+pad:
+  margins: {left: 0.13, right: 0.03, top: 0.05, bottom: 0.13}
+  ticks: {x: 1, y: 1}
+  log: {x: null, y: null, z: null}      # true/false
+  grid: {x: null, y: null}
+  fill_color: null
+  fill_style: null
+
+  # style of the frame / of the histogram that carries the axes
+  frame:
+    line_width: 1
+
+  # axis ranges: [min, max]; use null to leave one end unchanged
+  # (NB: on the x axis this is a zoom inside the original limits of the frame)
+  range:
+    x: [0.0, 100]
+    y: [0.0, 0.032]
+
+  axes:
+    x:
+      title: "#it{r*} (fm)"      # null = keep the existing title
+      label_size: 0.045
+      title_size: 0.05
+      label_offset: null
+      title_offset: 1.0
+      ndivisions: 515
+      label_font: null
+      title_font: null
+      tick_length: null
+      center_title: null
+      no_exponent: null
+      more_log_labels: null
+      label_color: null
+      title_color: null
+    y:
+      title: "4#pi#it{S}(#it{r*}) (fm^{-1})"
+      label_size: 0.045
+      title_size: 0.05
+      title_offset: 1.4
+      ndivisions: null
+    z: {}
+
+# Per-pad override (key = 1-based index of the leaf pad, or its name).
+# Same keys as "pad" (+ optionally legend / texts).
+pad_overrides: {}
+  # 2:
+  #   range: {y: [0, 0.05]}
+  #   axes: {y: {title: "another title"}}
+
+# -----------------------------------------------------------------------------
+# Legend (acts on the TLegend(s) already present in the pad)
+# -----------------------------------------------------------------------------
+legend:
+  enabled: true
+  hide: false
+  pos: [0.49, 0.5, 0.92, 0.76]     # x1, y1, x2, y2 in NDC
+  text_size: 0.042                  # 0.06 * 0.7
+  text_font: null
+  text_color: null
+  margin: 0.25
+  border_size: 0
+  fill_style: 0
+  fill_color: null
+  ncolumns: null
+  entry_separation: null
+  header: null
+
+  # rules on individual entries. match: label (regex) and/or index. Options:
+  #   label: new text | option: "l", "f", "lf", "p"... | hide: true
+  #   style: same keys as "objects.style" (applied to the entry and its linked object)
+  entries: []
+  # - match: {label: "Total"}
+  #   label: "Total source"
+  #   option: "lf"
+  #   style: {line_color: kBlack, line_width: 4}
+
+# -----------------------------------------------------------------------------
+# Text (TLatex). mode: keep    = keep the existing ones and add the blocks;
+#                      replace = remove the existing TLatex and draw only the blocks.
+# Positions are in the pad's NDC. If the canvas already contains this text, use
+# mode: replace (as here) to avoid duplicates; for a generic canvas set
+# enabled: false.
+# -----------------------------------------------------------------------------
+texts:
+  enabled: true
+  mode: replace
+  blocks:
+    - enabled: true
+      pos: [0.505, 0.92]
+      size: 0.042                  # 0.06 * 0.7
+      spacing: 0.056               # 0.08 * 0.7
+      font: 42
+      align: 13
+      color: null
+      lines:
+        - "#bf{Pb-Pb #sqrt{#it{s}_{NN}} = 2.76 TeV}"
+        - "0-5% centrality"
+        - "0.3 < #it{k}_{T} < 0.4 GeV/#it{c}"
+
+# -----------------------------------------------------------------------------
+# Style rules on the drawn objects (TGraph, TH1, TF1, ...).
+# Default: no rules => no modification.
+# Each rule:
+#   match: (all optional, combined with AND)
+#     name:  regex on the name        title: regex on the title
+#     class: "TGraph" | [TGraph, TH1]  (base classes are accepted)
+#     index: 0 | [0,2]  (position among the pad primitives, see --dump)
+#     pad:   1 | "name" | [1,2]
+#   style: line_color/line_width/line_style/line_alpha,
+#          fill_color/fill_style/fill_alpha,
+#          marker_color/marker_style/marker_size/marker_alpha,
+#          text_color/text_size/text_font/text_align/text_angle
+#   draw_option: "F SAME" | "L SAME" | ...
+#   hide: true  (removes the object from the pad)
+#   enabled: false (disables the rule without deleting it)
+# -----------------------------------------------------------------------------
+objects: []
+  # Examples:
+  # - match: {name: "^band_", class: TGraph}
+  #   style: {fill_alpha: 0.4}
+  # - match: {name: "^nominal_.*_0$"}
+  #   style: {line_color: kBlack, line_width: 4, line_style: 2}
+  # - match: {name: "^nominal_"}
+  #   hide: true
